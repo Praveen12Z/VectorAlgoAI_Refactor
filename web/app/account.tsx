@@ -125,9 +125,10 @@ export function Account({
       {db ? (
         <Login db={db} />
       ) : (
-        <a className="btn primary" href="https://vectoralgoai.streamlit.app/">
-          Sign in on the live MVP <ArrowRight size={16} />
-        </a>
+        <p role="alert">
+          Sign-in is temporarily unavailable. Please refresh or contact
+          info@vectoralgoai.com.
+        </p>
       )}
       <button className="textbtn" onClick={examples}>
         Explore example results

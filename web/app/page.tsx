@@ -39,7 +39,6 @@ import { CircleUserRound } from "lucide-react";
 import ledger from "./ledger.json";
 import { date, signed, number, summarize, type Trade } from "./model";
 
-const member = "https://vectoralgoai.streamlit.app/";
 const pages = [
   "Example results",
   "Strategy library",
@@ -149,11 +148,6 @@ export default function Page() {
   const limit = page === 3 ? 12 : 5;
   const dd = metric === "drawdown";
   const color = dd ? "#d66954" : "#315ff6";
-  const access = (
-    <a className="btn" href={member} target="_blank" rel="noopener">
-      Open live MVP <ExternalLink size={15} />
-    </a>
-  );
   const settings = (
     <div className="flex items-center flex-wrap gap-2">
       <label className="select">
@@ -282,8 +276,27 @@ export default function Page() {
         <div className="sideFoot">
           <FlaskConical size={22} />
           <b>Strategy Lab</b>
-          <p>Build and test strategies here. Manage billing in the live MVP.</p>
-          {access}
+          <p>Review your rules, run a backtest and explore each trade.</p>
+          <button
+            className="btn"
+            onClick={() => {
+              setDrawer(false);
+              setModal("Guide");
+            }}
+          >
+            How it works <ChevronRight size={15} />
+          </button>
+          <a
+            style={{
+              display: "block",
+              marginTop: 12,
+              fontSize: 12,
+              color: "#dceaff",
+            }}
+            href="mailto:info@vectoralgoai.com?subject=Billing%20support"
+          >
+            Billing support
+          </a>
         </div>
       </aside>
       <main>
@@ -725,7 +738,9 @@ export default function Page() {
               rules before running a test. My dashboard shows your latest saved
               tests.
             </p>
-            {access}
+            <button className="btn primary" onClick={() => navigate(5)}>
+              Open strategy builder <ChevronRight size={15} />
+            </button>
           </>
         ) : (
           detail && (

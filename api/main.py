@@ -115,7 +115,7 @@ def allowance(db, user):
         if not slots:
             raise HTTPException(
                 402,
-                "Both free tests have been used. Open the live MVP for subscription options.",
+                "Both free tests have been used. Contact info@vectoralgoai.com for subscription options.",
             )
         return slots
     except AccessServiceError:

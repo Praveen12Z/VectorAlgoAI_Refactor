@@ -334,9 +334,8 @@ export function Builder({
             ) : (
               <>
                 <p>
-                  Draft mode · The Python service is awaiting deployment. Copy
-                  your rules into the live builder and match the market,
-                  timeframe and costs there.
+                  Testing is temporarily unavailable. Copy your rules before
+                  refreshing this page.
                 </p>
                 <button
                   type="button"
@@ -354,15 +353,7 @@ export function Builder({
                 >
                   <Copy size={15} />
                   {copy ? "Copied" : "Copy rules"}
-                </button>{" "}
-                <a
-                  className="btn primary"
-                  href="https://vectoralgoai.streamlit.app/"
-                  target="_blank"
-                  rel="noopener"
-                >
-                  Open live builder <ArrowRight size={15} />
-                </a>
+                </button>
               </>
             )}
           </section>
