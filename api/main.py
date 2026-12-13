@@ -33,7 +33,10 @@ from core.validation_engine import run_chronological_validation
 app = FastAPI(title="VectorAlgoAI research", docs_url=None, redoc_url=None)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[os.getenv("WEB_ORIGIN", "http://localhost:3000")],
+    allow_origins=[
+        "https://app.vectoralgoai.com",
+        os.getenv("WEB_ORIGIN", "http://localhost:3000"),
+    ],
     allow_methods=["GET", "POST"],
     allow_headers=["Authorization", "Content-Type"],
 )

@@ -149,3 +149,30 @@ def test_duplicate_returns_only_owned_saved_reference(env):
             dict(match()[0], user_id="foreign")
         ]
         assert c.post("/run", json=approved(c)).status_code == 409
+
+
+def test_dashboard_origins():
+    with TestClient(m.app) as c:
+        for origin, expected in [
+            ("https://app.vectoralgoai.com", 200),
+            (m.os.getenv("WEB_ORIGIN", "http://localhost:3000"), 200),
+            ("https://app.vectoralgoai.com.invalid", 400),
+        ]:
+            r = c.options(
+                "/run",
+                headers={
+                    "Origin": origin,
+                    "Access-Control-Request-Method": "POST",
+                    "Access-Control-Request-Headers": "authorization,content-type",
+                },
+            )
+            assert r.status_code == expected
+            assert r.headers.get("access-control-allow-origin") == (
+                origin if expected == 200 else None
+            )
+        assert (
+            c.post(
+                "/run", json={}, headers={"Origin": "https://app.vectoralgoai.com"}
+            ).status_code
+            == 401
+        )
