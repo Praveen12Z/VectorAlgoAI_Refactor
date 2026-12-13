@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ArrowRight, Copy } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import catalog from "./starters.json";
-const {groups,starters}=catalog;
+const { groups, starters } = catalog;
 
 const endpoint = process.env.NEXT_PUBLIC_BACKTEST_API?.replace(/\/$/, "");
 const enabled =
@@ -23,7 +23,7 @@ type Review = {
 };
 const defaults = {
   name: starters[0].name,
-  text: starters[0].prompt,
+  text: starters[0].prompt.replace("NAS100 ", "").replace("on 1h ", ""),
   market: "NAS100",
   timeframe: "1h",
   years: 2,

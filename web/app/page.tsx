@@ -280,7 +280,7 @@ export default function Page() {
         <div className="sideFoot">
           <FlaskConical size={22} />
           <b>Strategy Lab</b>
-          <p>Use the live builder for new backtests and account settings.</p>
+          <p>Build and test strategies here. Manage billing in the live MVP.</p>
           {access}
         </div>
       </aside>
@@ -312,14 +312,19 @@ export default function Page() {
           )}
         </header>
         <div className="wrap">
-          {page === 5 ? (
+          <div hidden={page !== 5}>
             <Builder
               db={account.db}
               uid={account.user?.id}
               home={() => navigate(4)}
             />
-          ) : page === 4 ? (
-            <Account account={account} examples={() => navigate(0)} />
+          </div>
+          {page === 5 ? null : page === 4 ? (
+            <Account
+              account={account}
+              build={() => navigate(5)}
+              examples={() => navigate(0)}
+            />
           ) : (
             <>
               {" "}
@@ -710,21 +715,10 @@ export default function Page() {
               drawdown excludes open losses.
             </p>
             <p>
-              Use Indicator Lab for local simulations. New backtests and billing
-              remain in the live MVP. My dashboard shows your latest saved
+              Use Indicator Lab for practice. In Strategy builder, review your
+              rules before running a test. My dashboard shows your latest saved
               tests.
             </p>
-            {access}
-          </>
-        ) : modal === "New strategy" ? (
-          <>
-            <p>
-              Explore indicators locally or describe a strategy in the signed-in
-              builder. Practice runs use no free tests.
-            </p>
-            <button className="btn primary" onClick={() => navigate(2)}>
-              Practice in Indicator Lab
-            </button>{" "}
             {access}
           </>
         ) : (

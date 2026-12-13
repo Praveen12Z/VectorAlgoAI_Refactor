@@ -86,13 +86,16 @@ export function useAccount(open: () => void) {
 export function Account({
   account,
   examples,
+  build,
 }: {
   account: ReturnType<typeof useAccount>;
   examples: () => void;
+  build: () => void;
 }) {
   const { db, user, checking, fault } = account;
   if (checking) return <p role="status">Checking your session…</p>;
-  if (user && db) return <Saved key={user.id} db={db} user={user} />;
+  if (user && db)
+    return <Saved build={build} key={user.id} db={db} user={user} />;
   return (
     <section className="signin">
       <div className="authIcon">
@@ -243,7 +246,15 @@ function Login({ db }: { db: SupabaseClient }) {
     </form>
   );
 }
-function Saved({ db, user }: { db: SupabaseClient; user: User }) {
+function Saved({
+  db,
+  user,
+  build,
+}: {
+  db: SupabaseClient;
+  user: User;
+  build: () => void;
+}) {
   const [runs, setRuns] = useState<Run[] | null>(null),
     [failed, setFailed] = useState(false),
     [retry, setRetry] = useState(0),
@@ -289,8 +300,7 @@ function Saved({ db, user }: { db: SupabaseClient; user: User }) {
         <section>
           <h2>Your first backtest starts here</h2>
           <p>
-            Run a test in the live builder, then refresh this dashboard to see
-            your results.
+            Open Strategy builder to review your rules and run your first test.
           </p>
         </section>
       ) : (
@@ -319,6 +329,11 @@ function Saved({ db, user }: { db: SupabaseClient; user: User }) {
               {run.data_end?.slice(0, 10)}
             </p>
             <strong>{run.validation_status}</strong>
+            <p>
+              {run.data_bars} historical bars ·{" "}
+              {run.full_metrics?.data_coverage?.source ?? "Source not recorded"}{" "}
+              · {run.full_metrics?.data_coverage?.symbol ?? run.market}
+            </p>
           </section>
           <div className="switch">
             {(
@@ -359,15 +374,9 @@ function Saved({ db, user }: { db: SupabaseClient; user: User }) {
           </div>
         </>
       )}
-      <a
-        className="btn primary"
-        href="https://vectoralgoai.streamlit.app/"
-        target="_blank"
-        rel="noopener"
-      >
-        Open live builder <ArrowRight size={16} />
-      </a>
-      <p>The builder may ask you to sign in separately.</p>
+      <button className="btn primary" onClick={build}>
+        Open Strategy builder <ArrowRight size={16} />
+      </button>
     </div>
   );
 }

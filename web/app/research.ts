@@ -10,7 +10,10 @@ export type Run = {
   data_start: string;
   data_end: string;
   created_at: string;
-  full_metrics: Metrics;
+  data_bars: number;
+  full_metrics: Metrics & {
+    data_coverage?: { source?: string; symbol?: string };
+  };
   holdout_metrics: Metrics;
   development_metrics: Metrics;
 };
@@ -29,7 +32,7 @@ export async function research(
   const { data, error } = await db
     .from("research_records")
     .select(
-      "id,user_id,record_hash,strategy_name,market,timeframe,validation_status,data_start,data_end,created_at,full_metrics,holdout_metrics,development_metrics",
+      "id,user_id,record_hash,strategy_name,market,timeframe,validation_status,data_start,data_end,created_at,data_bars,full_metrics,holdout_metrics,development_metrics",
     )
     .eq("user_id", uid)
     .not("record_hash", "in", "(" + reserved.join(",") + ")")
