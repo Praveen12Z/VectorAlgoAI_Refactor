@@ -1,4 +1,5 @@
 "use client";
+import { Replay } from "./replay";
 import { useEffect, useState } from "react";
 import {
   Area,
@@ -41,6 +42,7 @@ export function Journal({
   run: Run;
 }) {
   const count = run.full_metrics?.num_trades;
+  const [selected, setSelected] = useState(Math.max(0, (count ?? 1) - 1));
   const [data, setData] = useState<Awaited<ReturnType<typeof readLedger>>>(),
     [failed, setFailed] = useState(false),
     [dd, setDd] = useState(false),
@@ -170,6 +172,13 @@ export function Journal({
           can also include open losses. Amounts are in account units.
         </p>
       </section>
+      <Replay
+        db={db}
+        run={run}
+        fills={fills}
+        index={selected}
+        choose={setSelected}
+      />
       <section className="journal privateJournal">
         <div className="between">
           <h2>Trade journal</h2>
@@ -221,6 +230,17 @@ export function Journal({
             </button>
             {active === i && (
               <div className="tradeDetails">
+                <button
+                  className="btn"
+                  onClick={() => {
+                    setSelected(i);
+                    document
+                      .getElementById("replay")
+                      ?.scrollIntoView({ block: "start" });
+                  }}
+                >
+                  Show on chart
+                </button>
                 {[
                   ["Signal", stamp(t.signal_time)],
                   ["Entry", stamp(t.entry_time)],
