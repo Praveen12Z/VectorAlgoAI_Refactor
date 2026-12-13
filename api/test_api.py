@@ -226,3 +226,25 @@ def test_indicator_history(env):
         db.free_slots.assert_not_called()
         del m.app.dependency_overrides[m.account]
         assert c.post("/indicator-history", json=args).status_code == 401
+
+
+def test_sandbox():
+    m.guest_summary.cache_clear()
+    with (
+        TestClient(m.app) as c,
+        patch.object(m, "load_ohlcv", return_value=prices()),
+        patch.object(m, "save") as save,
+    ):
+        args = {"starter": 0, "market": "AAPL", "costs": 1}
+        for change in (
+            {"starter": -1},
+            {"market": "OTHER"},
+            {"text": "other"},
+            {"costs": 3},
+        ):
+            assert c.post("/sandbox", json={**args, **change}).status_code == 422
+        r = c.post("/sandbox", json=args)
+        assert r.status_code == 200
+        assert len(r.json()["metrics"]) == 3 and "trade_records" not in r.text
+        save.assert_not_called()
+    m.guest_summary.cache_clear()

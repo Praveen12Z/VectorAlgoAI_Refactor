@@ -2,8 +2,10 @@
 
 import json
 import os
+from functools import lru_cache
 from hashlib import sha256
 from threading import BoundedSemaphore
+from time import monotonic
 from typing import Literal
 
 import pandas as pd
@@ -29,6 +31,7 @@ from core.market_catalog import GROUPS, SYMBOLS, normalize_market, source_note
 from core.regime_analyzer import analyze_regime_shift
 from core.research_record import build_research_record
 from core.schema_to_yaml_compiler import compile_schema_to_yaml
+from core.strategy_catalog import CATALOG
 from core.strategy_config import parse_strategy_yaml
 from core.strategy_contract import (
     approve_strategy_contract,
@@ -209,6 +212,10 @@ def simulate(idea, d):
         cfg=cfg,
         validation=validation,
     )
+    record["execution_assumptions"]["holdout_start"] = str(
+        validation["holdout"]["period"][0]
+    )
+    record["execution_assumptions"]["input"] = idea.model_dump()
     if record["trade_records"]:
         record["regime_analysis"]["replay_v1"] = snapshot(
             features, cfg, record["trade_records"]
@@ -401,5 +408,60 @@ def history(body: History, user=user_dependency):
         }
     except Exception as e:
         raise HTTPException(422, "History unavailable. Try daily bars or a CSV.") from e
+    finally:
+        capacity.release()
+
+
+class Sandbox(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    starter: int = Field(ge=0, le=3)
+    market: Literal["AAPL", "MNQ"]
+    costs: Literal[1, 2]
+
+
+@lru_cache(maxsize=32)
+def guest_summary(starter, market, costs, hour):
+    item = CATALOG[starter]
+    idea = Idea(
+        name=item["name"],
+        text=item["prompt"],
+        market=market,
+        timeframe="1d",
+        years=1,
+        holdout=30,
+        spread=costs * (0.01 if market == "AAPL" else 0.25),
+        slippage=costs * (0.005 if market == "AAPL" else 0.25),
+        commission=0,
+    )
+    record = simulate(idea, compile_idea(idea))
+    keys = [
+        "total_return_pct",
+        "profit_factor",
+        "num_trades",
+        "max_drawdown_pct",
+        "win_rate_pct",
+    ]
+    return {
+        "dates": [record["data_start"], record["data_end"]],
+        "status": record["validation_status"],
+        "reason": record["full_metrics"].get("validation_reason"),
+        "metrics": [
+            {k: record[segment + "_metrics"].get(k) for k in keys}
+            for segment in ["full", "development", "holdout"]
+        ],
+    }
+
+
+@app.post("/sandbox")
+def sandbox(body: Sandbox):
+    # Only sixteen bounded public scenarios. No user text, database access or ledger.
+    if not capacity.acquire(blocking=False):
+        raise HTTPException(429, "Research service busy. Retry shortly.")
+    try:
+        return guest_summary(
+            body.starter, body.market, body.costs, int(monotonic() // 3600)
+        )
+    except Exception as exc:
+        raise HTTPException(422, "Daily history unavailable for this example.") from exc
     finally:
         capacity.release()
