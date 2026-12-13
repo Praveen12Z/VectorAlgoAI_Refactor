@@ -72,6 +72,8 @@ from core.mutation_evaluator import evaluate_mutations
 from components.mutation_panel import render_mutation_panel
 from components.ai_strategy_builder_panel import render_ai_strategy_builder_panel
 from components.trader_home import render_home
+from components.market_tools import market_picker, render_lab
+from core.market_catalog import source_note
 from components.workspace_ui import (
     inject_workspace_styles,
     render_workspace_header,
@@ -274,20 +276,7 @@ def _render_workspace_landing(view: str) -> None:
         dashboard_view = st.radio("Dashboard view", ("Overview", "Indicator Lab", "MNQ EMA Reclaim"),
                                   horizontal=True, key="dashboard_view", label_visibility="collapsed")
         if dashboard_view == "Indicator Lab":
-            st.subheader("Indicator Lab")
-            st.caption(
-                "Free practice · Uses no strategy tests. Explore 140 indicators and statistical studies. This browser simulation "
-                "runs separately from saved backtests and never changes readiness scores. "
-                "Use your own OHLCV file for volume and range studies or try synthetic practice bars."
-            )
-            lab_url = "https://www.vectoralgoai.com/demo.html"
-            st.link_button("Open full screen", lab_url)
-            if hasattr(st, "iframe"):
-                st.iframe(lab_url + "?embed=1", height=1100)
-            else:
-                from streamlit.components.v1 import iframe
-
-                iframe(lab_url + "?embed=1", height=1100, scrolling=True)
+            render_lab()
             return
         if dashboard_view == "MNQ EMA Reclaim":
             render_dashboard_ema_reclaim()
@@ -312,8 +301,7 @@ def _render_workspace_landing(view: str) -> None:
     else:
         st.subheader("Workspace settings")
         st.caption("Choose defaults for new ideas in this session. Existing drafts keep their settings.")
-        st.selectbox("Default market", ["NAS100", "XAUUSD", "US30", "BTCUSD", "ETHUSD"],
-                     key="preferred_market")
+        market_picker("preferred_market")
         st.selectbox("Default timeframe", ["15m", "1h", "4h", "1d"], index=1,
                      key="preferred_timeframe")
         st.info("Change history, spread, slippage and commission in the sidebar at the Backtest step.")
@@ -490,7 +478,7 @@ Capital readiness is based on the evidence available today. {verdict}
 
 def run_mvp_dashboard():
     # Preserve draft fields when Streamlit removes widgets on a different step.
-    for field in ("preferred_market", "preferred_timeframe", "ai_text", "ai_market", "ai_timeframe", "current_strategy_name",
+    for field in ("lab_asset", "lab_tf", "preferred_market", "preferred_timeframe", "ai_text", "ai_market", "ai_timeframe", "current_strategy_name",
                   "experiment_hypothesis", "experiment_version"):
         if field in st.session_state:
             st.session_state[field] = st.session_state[field]
@@ -515,6 +503,9 @@ def run_mvp_dashboard():
     years, show_trade_lines, show_rr_labels, validation_settings = render_workspace_sidebar(timeframe)
     render_workspace_header(active_stage)
 
+    if active_stage == "indicators":
+        render_lab()
+        return
     if active_stage in {"home", "library", "settings"}:
         _render_workspace_landing(active_stage)
         return
@@ -718,6 +709,7 @@ def run_mvp_dashboard():
 
     st.markdown('<div class="va-section-title">Results after modeled costs</div>', unsafe_allow_html=True)
     st.caption(f"Price source: Yahoo Finance / local cache · {get_symbol(cfg.market)} · {cfg.timeframe}. Cache freshness and missing sessions are not independently verified.")
+    st.caption(source_note(cfg.market))
     if cfg.market == "NAS100":
         st.info("NAS100 currently uses the Nasdaq-100 cash index (^NDX) as a research proxy. It is not a broker CFD or NQ/MNQ futures execution feed.")
     st.markdown('<div class="va-section-copy">This full-window result includes the selected execution-cost assumptions. Deployment still depends on the separate hold-out decision below.</div>', unsafe_allow_html=True)

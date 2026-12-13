@@ -18,10 +18,11 @@ WORKSPACE_ITEMS = (
     ("home", ":material/dashboard:", "Dashboard"),
     ("thesis", ":material/add_circle:", "Strategy builder"),
     ("library", ":material/auto_stories:", "Strategy Library"),
-    ("journal", ":material/receipt_long:", "Trade Journal"),
+    ("indicators", ":material/candlestick_chart:", "Indicator Lab"),
 )
 
 INTELLIGENCE_ITEMS = (
+    ("journal", ":material/receipt_long:", "Trade Journal"),
     ("regimes", ":material/monitoring:", "Market Regimes"),
     ("experiments", ":material/science:", "Experiments"),
 )
@@ -201,6 +202,34 @@ def inject_workspace_styles() -> None:
       [class*="st-key-route_"]{transition:transform .18s ease,box-shadow .18s ease}
       [class*="st-key-route_"]:hover{transform:translateY(-2px);box-shadow:0 10px 24px #1a477510}}
       @media(max-width:850px){.va-lab-banner svg{display:none}.va-choice p{min-height:0}.va-top-actions{display:none!important}}
+      [data-testid="stSidebar"]{background:#0d2040!important;border-right:1px solid #1b385d!important}
+      [data-testid="stSidebarUserContent"]{padding:0 .45rem .6rem!important}
+      [data-testid="stSidebarUserContent"] > div, [data-testid="stSidebarUserContent"] [data-testid="stVerticalBlock"]{gap:.35rem!important}
+      [data-testid="stSidebar"] .va-brand-wrap{padding:.3rem .6rem 1rem;margin-bottom:.3rem;border-bottom:1px solid #284262}
+      [data-testid="stSidebar"] .va-brand{color:white;font-size:1.15rem}
+      [data-testid="stSidebar"] .va-brand b{color:#8babff}
+      [data-testid="stSidebar"] .va-brand-sub{color:#a7bbda}
+      [data-testid="stSidebar"] .va-side-label{color:#8faed6;font-size:.67rem;letter-spacing:.14em;margin:.9rem .65rem .28rem}
+      [data-testid="stSidebar"] .va-side-separator{border-color:#284262;margin:.7rem 0 .45rem}
+      [data-testid="stSidebar"] [class*="st-key-nav_"] button{color:#dbe8ff!important;display:flex!important;justify-content:flex-start!important;width:100%;padding:.46rem .65rem;min-height:44px;transition:background .16s ease}
+      [data-testid="stSidebar"] [class*="st-key-nav_"] button > div{justify-content:flex-start!important}
+      [data-testid="stSidebar"] [class*="st-key-nav_"] button p{color:inherit!important;font-size:.9rem;font-weight:550}
+      [data-testid="stSidebar"] [class*="st-key-nav_"] button:hover{background:#193458!important}
+      [data-testid="stSidebar"] [class*="st-key-nav_"] button[kind="primary"]{background:linear-gradient(110deg,#2357cf,#24619e)!important;color:white!important;box-shadow:inset 3px 0 #57e6d4!important}
+      [data-testid="stSidebar"] [class*="st-key-nav_"] button [data-testid="stIconMaterial"]{color:#b6d3ff;background:#ffffff0d;border-radius:9px}
+      [data-testid="stSidebar"] [class*="st-key-nav_"] button[kind="primary"] [data-testid="stIconMaterial"]{color:#fff;background:#ffffff1a}
+      [data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button{color:#ccdefa!important}
+      [data-testid="stSidebar"] [data-testid="stVerticalBlock"] > div:has(> .st-key-account_panel),
+      [data-testid="stSidebar"] .st-key-account_panel{order:10}
+      [data-testid="stSidebar"] .st-key-account_panel{padding:0;background:transparent;margin-top:1rem}
+      [data-testid="stSidebar"] [data-testid="stExpander"]{border-radius:11px;background:white;color:#10233f}
+      [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p{color:#d6e5ff}
+      [data-testid="stSidebar"] details [data-testid="stWidgetLabel"] p,[data-testid="stSidebar"] details [data-testid="stCaptionContainer"] p{color:#334967!important}
+      [data-testid="stSidebar"] [data-testid="stSlider"] [data-testid="stTickBar"]{color:#d6e5ff}
+      [data-testid="stSidebar"] [data-testid="stSidebarHeader"] button span{color:#c3d7fa!important}
+      [data-testid="stSidebar"] details [data-testid="stSlider"] [data-testid="stTickBar"]{color:#334967!important}
+      [data-testid="stMain"] [data-testid="stCaptionContainer"] p{color:#526784!important}
+      [data-testid="stSidebar"] [class*="st-key-nav_"] button:focus-visible{outline:2px solid #70ebd9!important}
     </style>
     """, unsafe_allow_html=True)
 
@@ -221,7 +250,7 @@ def render_workspace_header(active_stage: str = "thesis") -> None:
                 "diagnosis": tested, "readiness": tested}
     compact_brand = '<div class="va-main-brand"><div class="va-main-brand-mark"><svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><circle cx="14" cy="15" r="7" fill="currentColor"/><circle cx="28" cy="59" r="5" fill="currentColor"/><circle cx="46" cy="14" r="4" fill="currentColor"/><circle cx="9" cy="39" r="4" fill="currentColor"/><path d="M22 33 38 11" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><path d="M35 42 48 24" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><path d="M40 58 56 36" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><path d="M55 29 66 14" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg></div><div class="va-main-brand-copy">Vector Algo<b>AI</b></div></div>'
     if active_stage not in {key for key, _, _, _ in STAGES}:
-        section = {"home": "Dashboard", "library": "Strategy library", "settings": "Settings",
+        section = {"indicators": "Indicator Lab", "home": "Dashboard", "library": "Strategy library", "settings": "Settings",
                    "journal": "Trade Journal", "regimes": "Market Regimes", "experiments": "Experiments"}.get(active_stage, "Workspace")
         st.markdown(
             f'<div class="va-topbar"><div class="va-topbar-left">{compact_brand}<div class="va-top-divider"></div><div class="va-crumb"><b>{section}</b></div></div>'
@@ -258,15 +287,16 @@ def render_workspace_sidebar(timeframe: str = "1h") -> tuple[int, bool, bool, di
     with st.sidebar:
         st.markdown('<div class="va-brand-wrap"><div class="va-mark"><svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><circle cx="14" cy="15" r="7" fill="currentColor"/><circle cx="28" cy="59" r="5" fill="currentColor"/><circle cx="46" cy="14" r="4" fill="currentColor"/><circle cx="9" cy="39" r="4" fill="currentColor"/><path d="M22 33 38 11" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><path d="M35 42 48 24" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><path d="M40 58 56 36" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><path d="M55 29 66 14" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg></div><div><div class="va-brand">Vector Algo<b>AI</b></div><div class="va-brand-sub">“Edge Over Ego.”</div></div></div>', unsafe_allow_html=True)
         active = st.session_state.get("active_workspace_stage", "home")
-        st.markdown('<div class="va-side-label">Research</div>', unsafe_allow_html=True)
+        st.markdown('<div class="va-side-label">Workspace</div>', unsafe_allow_html=True)
         for destination, icon, label in WORKSPACE_ITEMS:
             target = destination
-            if st.button(label, icon=icon, key=f"nav_workspace_{destination}", use_container_width=True, type="primary" if active == target else "secondary"):
+            selected = active == target or (target == "thesis" and active in {"blueprint", "evidence", "readiness", "diagnosis"})
+            if st.button(label, icon=icon, key=f"nav_workspace_{destination}", use_container_width=True, type="primary" if selected else "secondary"):
                 if target == "home":
                     st.session_state["return_overview"] = True
                 _set_stage(target)
                 st.rerun()
-        st.markdown('<div class="va-side-label">Intelligence</div>', unsafe_allow_html=True)
+        st.markdown('<div class="va-side-label">Review & analysis</div>', unsafe_allow_html=True)
         for destination, icon, label in INTELLIGENCE_ITEMS:
             if st.button(label, icon=icon, key=f"nav_intelligence_{destination}", use_container_width=True,
                          type="primary" if active == destination else "secondary"):

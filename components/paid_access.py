@@ -105,7 +105,7 @@ def _style(authenticated: bool = False) -> None:
     <section class="vai-gate">
       <div class="vai-kicker">STRATEGY LAB &nbsp; / &nbsp; BACKTESTING</div>
       <h1>Test your trading idea</h1>
-      <p>Describe your rules. See how they performed after costs and where the strategy struggled.</p>
+      <p>Choose a market, describe your rules and check results after costs. Explore 140 studies in the free Indicator Lab.</p>
       <span class="vai-price">2 free tests · Then €18.99/month</span>
     </section>
     """, unsafe_allow_html=True)

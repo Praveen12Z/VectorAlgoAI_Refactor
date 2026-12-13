@@ -1,6 +1,7 @@
 from html import escape
 
 import streamlit as st
+from components.market_tools import market_picker
 import yaml
 
 from components.strategy_catalog_panel import render_orb_selection
@@ -43,14 +44,25 @@ def _render_thesis_editor():
     with context:
         with st.container(border=True):
             st.markdown('<div class="va-panel-accent-teal"></div><div class="va-panel-title">Market & timeframe</div><div class="va-panel-copy">Used for this draft</div><div style="height:.8rem"></div>', unsafe_allow_html=True)
-            market = st.selectbox("Market", ["NAS100", "XAUUSD", "US30", "BTCUSD", "ETHUSD"], key="ai_market")
+            market = market_picker("ai_market")
             timeframe = st.selectbox("Primary timeframe", ["15m", "1h", "4h", "1d"], index=1, key="ai_timeframe")
             st.markdown('<div class="va-chip">Cost model · explicit</div><div class="va-chip">Hold-out · chronological</div><div class="va-panel-copy" style="margin-top:.9rem">Set costs and history in the Backtest step.</div>', unsafe_allow_html=True)
+
+            if st.button("Explore 140 studies", key="builder_lab", icon=":material/candlestick_chart:"):
+                if market:
+                    st.session_state["lab_asset"] = market
+                    st.session_state["lab_tf"] = timeframe
+                st.session_state["active_workspace_stage"] = "indicators"
+                st.rerun()
+            st.caption("Indicator Lab is free practice. Only supported rules enter the validated backtest.")
 
     if st.button(
         "Review my rules  →", use_container_width=True, type="primary"
     ):
 
+        if not market:
+            st.warning("Choose a valid market before reviewing rules.")
+            return
         if not strategy_text.strip():
             st.warning("Please enter a strategy.")
             return
@@ -59,6 +71,12 @@ def _render_thesis_editor():
             strategy_text
         )
 
+        if (schema.get("market") and schema["market"] != market) or (
+            schema.get("timeframe") and schema["timeframe"] != timeframe
+        ):
+            st.warning("The strategy specifies a different market or timeframe. Match the selections to the idea before continuing.")
+            return
+        schema.update(market=market, timeframe=timeframe)
         generated_yaml = _compile_blueprint(schema, market, timeframe)
 
         # Keep the generated contract separate from the editable Evidence widget.

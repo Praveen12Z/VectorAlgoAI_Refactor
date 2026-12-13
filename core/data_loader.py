@@ -2,12 +2,7 @@
 # VectorAlgoAI Market Data Loader
 # MVP version: Yahoo Finance primary data source
 #
-# Supported markets:
-#   Indices: NAS100, US30, SPX500
-#   Gold:    XAUUSD
-#   Forex:   EURUSD, GBPUSD, USDJPY, USDCHF, AUDUSD
-#   Crypto:  BTCUSD, ETHUSD, SOLUSD, BNBUSD, XRPUSD
-#
+# Research instruments are defined in core.market_catalog.
 # Supported timeframes:
 #   15m, 1h, 4h, 1d
 #
@@ -20,7 +15,7 @@ from __future__ import annotations
 
 import os
 from datetime import datetime, timedelta
-from typing import Dict, Tuple
+from typing import Tuple
 
 import pandas as pd
 
@@ -31,30 +26,7 @@ DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data")
 # -----------------------------------------------------------
 # Yahoo Finance symbol mapper
 # -----------------------------------------------------------
-YF_SYMBOL_MAP: Dict[str, str] = {
-    # Indices
-    "NAS100": "^NDX",
-    "US30": "^DJI",
-    "SPX500": "^GSPC",
-
-    # Gold proxy/futures
-    "XAUUSD": "GC=F",
-    "GOLD": "GC=F",
-
-    # Forex
-    "EURUSD": "EURUSD=X",
-    "GBPUSD": "GBPUSD=X",
-    "USDJPY": "JPY=X",
-    "USDCHF": "CHF=X",
-    "AUDUSD": "AUDUSD=X",
-
-    # Crypto
-    "BTCUSD": "BTC-USD",
-    "ETHUSD": "ETH-USD",
-    "SOLUSD": "SOL-USD",
-    "BNBUSD": "BNB-USD",
-    "XRPUSD": "XRP-USD",
-}
+from core.market_catalog import SYMBOLS as YF_SYMBOL_MAP
 
 
 # -----------------------------------------------------------
@@ -208,7 +180,7 @@ def _resample_4h(df_1h: pd.DataFrame) -> pd.DataFrame:
 # Cache helpers
 # -----------------------------------------------------------
 def _cache_path(symbol: str, timeframe: str, period: str) -> str:
-    safe_symbol = (symbol or "UNKNOWN").upper().replace("/", "_").replace("=", "")
+    safe_symbol = (symbol or "UNKNOWN").upper().replace("/", "_").replace("=", "_eq_")
     safe_tf = _normalize_timeframe(timeframe)
     return os.path.join(DATA_DIR, f"{safe_symbol}_{safe_tf}_{period}_yf.csv")
 
