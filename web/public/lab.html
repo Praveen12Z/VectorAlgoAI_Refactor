@@ -56,7 +56,7 @@ dialog{border:none;color:#102546;border-radius:20px;padding:22px;width:min(820px
 #boxB{background:#ecfaf7;border-radius:12px;padding:12px;margin-top:12px}#reading{white-space:pre-line}
 #pick,#boxB{scroll-margin:20px}#indicators{grid-column:1/-1}
 @media(min-width:851px){.layout{grid-template-columns:350px minmax(0,1fr)}}
-main{padding:8px 4px}body{background:#f4f7fb} .quick{margin:0 0 15px} </style><main><div class="quick"><button class="cta" id="browse">Browse all 140 studies</button><button id="plus">+ Add second indicator</button><span id="slots"></span></div>
+#addB{display:none!important}main{padding:8px 4px}body{background:#f4f7fb} .quick{margin:0 0 15px} </style><main><div class="quick"><button class="cta" id="browse">Browse all 140 studies</button><button id="plus">+ Add second indicator</button><span id="slots"></span></div>
 <dialog id="library" aria-labelledby="libtitle"><div class="row"><h2 id="libtitle">Indicator library</h2><button id="closeLib">Close ×</button></div>
 <div class="two"><label>Apply to<select id="slot"><option value="">Indicator 1</option><option value="B">Indicator 2</option></select></label><label>Category<select id="category"><option value="">All categories</option></select></label></div>
 <input type="search" aria-label="Search all studies" placeholder="Search RSI, MACD, volume…" id="query"><small id="found"></small><div id="choices"></div></dialog><p hidden></p>
@@ -275,7 +275,16 @@ stat('Recovery from rolling low (%)',a=>100*(a.at(-1)/Math.min(...a)-1));
 stat('Aroon oscillator (close)',a=>100*(a.lastIndexOf(Math.max(...a))-a.lastIndexOf(Math.min(...a)))/(a.length-1));
 
 
-const loaded=null;
+let loaded=null;
+window.addEventListener("message",e=>{
+ if(e.source!==parent||e.origin!==location.ancestorOrigins?.[0]&&e.origin!==new URL(document.referrer||"https://app.vectoralgoai.com/").origin)return;
+ const payload=e.data?.history;
+ if(!Array.isArray(payload?.rows)||!payload.rows.length||typeof payload.label!=="string")return;
+ loaded=payload;
+ $('market').querySelector('option[value="loaded"]')?.remove();
+ $('market').add(new Option(loaded.label,'loaded'),0);
+ $('market').value='loaded';version++;base=null;run()
+});
 const $=id=>document.getElementById(id),v=id=>$(id).value,n=id=>+v(id),txt=(id,s)=>$(id).textContent=s,pct=x=>(x>0?'+':'')+(100*x).toFixed(2)+'%';
 let custom,base,last,version=0;
 $('market').add(new Option('Other instrument · Load CSV','csv'));

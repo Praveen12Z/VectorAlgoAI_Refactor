@@ -33,15 +33,32 @@ const defaults = {
   holdout: 30,
 };
 export function Builder({
+  initial,
+  locked,
+  updatePlan,
   db,
   uid,
   home,
 }: {
+  initial: number;
+  locked: boolean;
+  updatePlan: () => void;
   db?: SupabaseClient;
   uid?: string;
   home: (result?: import("./research").Outcome) => void;
 }) {
-  const [idea, setIdea] = useState(defaults),
+  const [idea, setIdea] = useState(() =>
+      initial
+        ? {
+            ...defaults,
+            name: starters[initial].name,
+            text: starters[initial].prompt,
+            timeframe: starters[initial].timeframe,
+            market: starters[initial].market,
+            years: initial === 2 ? 10 : 2,
+          }
+        : defaults,
+    ),
     [review, setReview] = useState<Review>(),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -55,7 +72,7 @@ export function Builder({
     setCopy(false);
   }
   async function request() {
-    if (busy || !db || !uid || !enabled) return;
+    if (locked || busy || !db || !uid || !enabled) return;
     setBusy(true);
     setError("");
     try {
@@ -81,6 +98,7 @@ export function Builder({
       });
       const data = await res.json();
       if (!res.ok) {
+        if (res.status === 402) updatePlan();
         setReview(undefined);
         setAccepted(false);
         setError(
@@ -304,24 +322,32 @@ export function Builder({
                   />
                   I approve these rules and assumptions.
                 </label>
-                <p>
-                  {review.remaining === null
-                    ? "Subscription active"
-                    : review.remaining +
-                      " free tests left. A completed run uses one, even if it has no trades."}
-                </p>
               </>
             )}
             {error && <p role="alert">{error}</p>}
             {enabled ? (
               uid ? (
-                <button
-                  className="btn primary"
-                  disabled={busy || (!!review && !accepted)}
-                >
-                  {busy ? "Working…" : review ? "Run and save" : "Review rules"}{" "}
-                  <ArrowRight size={16} />
-                </button>
+                locked ? (
+                  <button
+                    className="btn"
+                    type="button"
+                    onClick={() => window.scrollTo(0, 0)}
+                  >
+                    View subscription options
+                  </button>
+                ) : (
+                  <button
+                    className="btn primary"
+                    disabled={busy || (!!review && !accepted)}
+                  >
+                    {busy
+                      ? "Working…"
+                      : review
+                        ? "Run and save"
+                        : "Review rules"}{" "}
+                    <ArrowRight size={16} />
+                  </button>
+                )
               ) : (
                 <button
                   type="button"

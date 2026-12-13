@@ -85,11 +85,19 @@ export function useAccount(open: () => void) {
   return { db, user, checking, fault, logout };
 }
 export function Account({
+  locked,
+  practice,
+  library,
+  refreshPlan,
   account,
   examples,
   build,
   outcome,
 }: {
+  locked: boolean;
+  practice: () => void;
+  library: () => void;
+  refreshPlan: () => void;
   account: ReturnType<typeof useAccount>;
   examples: () => void;
   build: () => void;
@@ -100,6 +108,10 @@ export function Account({
   if (user && db)
     return (
       <Saved
+        locked={locked}
+        practice={practice}
+        library={library}
+        refreshPlan={refreshPlan}
         outcome={outcome}
         build={build}
         key={user.id}
@@ -114,8 +126,8 @@ export function Account({
       </div>
       <h1>Your trading workspace</h1>
       <p>
-        Sign in with your VectorAlgoAI email to review your saved strategy
-        tests.
+        Sign in to run two free backtests. No card required. After that, a
+        subscription is €18.99/month.
       </p>
       {fault && (
         <p role="alert">
@@ -259,11 +271,19 @@ function Login({ db }: { db: SupabaseClient }) {
   );
 }
 function Saved({
+  locked,
+  practice,
+  library,
+  refreshPlan,
   db,
   user,
   build,
   outcome,
 }: {
+  locked: boolean;
+  practice: () => void;
+  library: () => void;
+  refreshPlan: () => void;
   db: SupabaseClient;
   user: User;
   build: () => void;
@@ -307,7 +327,13 @@ function Saved({
           <h1>My dashboard</h1>
           <p>{user.email}</p>
         </div>
-        <button className="btn" onClick={() => setRetry(retry + 1)}>
+        <button
+          className="btn"
+          onClick={() => {
+            setRetry(retry + 1);
+            refreshPlan();
+          }}
+        >
           <RefreshCw size={15} />
           Refresh
         </button>
@@ -326,12 +352,34 @@ function Saved({
       ) : !runs ? (
         <p role="status">Loading saved tests…</p>
       ) : !run ? (
-        <section>
-          <h2>Your first backtest starts here</h2>
-          <p>
-            Open Strategy builder to review your rules and run your first test.
-          </p>
-        </section>
+        <div className="startGrid">
+          <section>
+            <div className="code">STRATEGY BUILDER</div>
+            <h2>{locked ? "Review a draft" : "Test your first strategy"}</h2>
+            <p>
+              Write entry, exit and risk rules. Check costs, drawdown and
+              individual trades after a run.
+            </p>
+            <button className="btn primary" onClick={build}>
+              {locked ? "Open builder" : "Build a strategy"}{" "}
+              <ArrowRight size={16} />
+            </button>
+            <button className="textbtn" onClick={library}>
+              Browse 4 starters
+            </button>
+          </section>
+          <section>
+            <div className="code">INDICATOR LAB · FREE</div>
+            <h2>Explore 140 indicators</h2>
+            <p>
+              Combine two studies on market history or import your own CSV.
+              Practice without using a test.
+            </p>
+            <button className="btn" onClick={practice}>
+              Open Indicator Lab <ArrowRight size={16} />
+            </button>
+          </section>
+        </div>
       ) : (
         <>
           <label>
@@ -401,6 +449,16 @@ function Saved({
               );
             })}
           </div>
+          {Array.isArray(run.observations) && run.observations.length > 0 && (
+            <section>
+              <details>
+                <summary>Market regimes · Development vs holdout</summary>
+                {run.observations.map((o, i) => (
+                  <p key={i}>{String(o)}</p>
+                ))}
+              </details>
+            </section>
+          )}
           {sample === "full_metrics" ? (
             <Journal key={run.id} db={db} uid={user.id} run={run} />
           ) : (
@@ -411,9 +469,11 @@ function Saved({
           )}
         </>
       )}
-      <button className="btn primary" onClick={build}>
-        Open Strategy builder <ArrowRight size={16} />
-      </button>
+      {run && (
+        <button className="btn primary" onClick={build}>
+          Open Strategy builder <ArrowRight size={16} />
+        </button>
+      )}
     </div>
   );
 }

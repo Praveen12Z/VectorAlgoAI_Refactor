@@ -4,6 +4,7 @@ export type Run = {
   user_id: string;
   record_hash: string;
   strategy_name: string;
+  observations?: unknown;
   market: string;
   timeframe: string;
   validation_status: string;
@@ -35,7 +36,7 @@ export async function research(
     db
       .from("research_records")
       .select(
-        "id,user_id,record_hash,strategy_name,market,timeframe,validation_status,data_start,data_end,created_at,data_bars,full_metrics,holdout_metrics,development_metrics",
+        "id,user_id,record_hash,strategy_name,market,timeframe,validation_status,data_start,data_end,created_at,data_bars,observations:regime_analysis->observations,full_metrics,holdout_metrics,development_metrics",
       )
       .eq("user_id", uid);
   const { data, error } = await query()

@@ -20,7 +20,7 @@ import {
   Layers3,
   Info,
   Search,
-  FlaskConical,
+  CreditCard,
   Settings2,
   FileText,
 } from "lucide-react";
@@ -33,6 +33,9 @@ import {
   YAxis,
   Tooltip,
 } from "recharts";
+import { Plan, usePlan } from "./plan";
+import { Market } from "./market";
+import { starters } from "./starters.json";
 import { Builder } from "./builder";
 import { Account, useAccount } from "./account";
 import { CircleUserRound } from "lucide-react";
@@ -115,11 +118,9 @@ export default function Page() {
     window.scrollTo(0, 0);
   };
   const account = useAccount(() => navigate(4));
-  const choose = (isEMA: boolean) => {
-    setEma(isEMA);
-    setPeriod("All trades");
-    navigate(0);
-  };
+  const plan = usePlan(account.db, account.user?.id);
+  const [starter, setStarter] = useState({ i: 0, id: 0 });
+  const locked = !!plan.tier && !plan.tier.paid && !plan.tier.left;
   const all = (
     ema ? ledger[cost ? "double_cost" : "base_cost"][threshold] : ledger.pull
   ) as Trade[];
@@ -238,7 +239,7 @@ export default function Page() {
           </div>
         </div>
         <div className="navTitle">Workspace</div>
-        {[4, 5, 0, 1, 2, 3].map((i) => {
+        {[4, 5, 1, 2].map((i) => {
           const n = pages[i];
           const Icon = icons[i];
           return (
@@ -252,7 +253,14 @@ export default function Page() {
             </button>
           );
         })}
-        <div className="navTitle">Resources</div>
+        <div className="navTitle">Learn</div>
+        <button
+          className={"nav " + ([0, 3].includes(page) ? "current" : "")}
+          onClick={() => navigate(0)}
+        >
+          <LayoutDashboard size={18} />
+          Example backtest
+        </button>
         <button
           className="nav"
           onClick={() => {
@@ -263,39 +271,26 @@ export default function Page() {
           <FileText size={18} />
           Quick guide
         </button>
-        <a
-          className="nav"
-          href="https://www.vectoralgoai.com/#evidence"
-          target="_blank"
-          rel="noopener"
+        <div
+          style={{
+            marginTop: "auto",
+            borderTop: "1px solid #ffffff24",
+            paddingTop: 12,
+          }}
         >
-          <ChartNoAxesCombined size={18} />
-          Research evidence
-          <ExternalLink size={14} />
-        </a>
-        <div className="sideFoot">
-          <FlaskConical size={22} />
-          <b>Strategy Lab</b>
-          <p>Review your rules, run a backtest and explore each trade.</p>
           <button
-            className="btn"
+            className="nav"
             onClick={() => {
-              setDrawer(false);
-              setModal("Guide");
+              navigate(4);
+              plan.refresh();
             }}
           >
-            How it works <ChevronRight size={15} />
+            <CreditCard size={18} />
+            {account.user ? "Plan & billing" : "Sign in"}
           </button>
-          <a
-            style={{
-              display: "block",
-              marginTop: 12,
-              fontSize: 12,
-              color: "#dceaff",
-            }}
-            href="mailto:info@vectoralgoai.com?subject=Billing%20support"
-          >
-            Billing support
+          <a className="nav" href="mailto:info@vectoralgoai.com">
+            <ExternalLink size={16} />
+            Contact support
           </a>
         </div>
       </aside>
@@ -316,30 +311,38 @@ export default function Page() {
             <button className="preview" onClick={account.logout}>
               Sign out
             </button>
-          ) : page === 4 ? (
-            <button className="preview" onClick={() => setModal("Guide")}>
-              Quick guide
-            </button>
-          ) : (
+          ) : page === 4 ? null : (
             <button className="preview" onClick={() => navigate(4)}>
               Sign in
             </button>
           )}
         </header>
         <div className="wrap">
-          <div hidden={page !== 5}>
+          {account.db && account.user && (page === 4 || page === 5) && (
+            <Plan key={account.user.id} db={account.db} plan={plan} />
+          )}
+          <div hidden={page !== 5 || !account.user}>
             <Builder
+              key={(account.user?.id || "guest") + starter.id}
+              initial={starter.i}
+              locked={locked}
+              updatePlan={plan.refresh}
               db={account.db}
               uid={account.user?.id}
               home={(result) => {
                 navigate(4);
                 setOutcome(result);
+                plan.refresh();
               }}
             />
           </div>
-          {page === 5 ? null : page === 4 ? (
+          {page === 5 && account.user ? null : page === 4 || page === 5 ? (
             <Account
               account={account}
+              locked={locked}
+              practice={() => navigate(2)}
+              library={() => navigate(1)}
+              refreshPlan={plan.refresh}
               outcome={outcome}
               build={() => navigate(5)}
               examples={() => navigate(0)}
@@ -354,15 +357,15 @@ export default function Page() {
                     {
                       [
                         "Explore historical simulations and inspect individual trades.",
-                        "Open a recorded run or explore a new idea.",
-                        "Combine up to two studies on practice data or your own CSV.",
+                        "Choose a starting point. Edit its rules and review them for free.",
+                        "140 studies · Combine two for free. Simulations here do not use saved backtests.",
                         "Search simulated trades by date, number, outcome or exit.",
                       ][page]
                     }
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  {page !== 2 && (
+                  {(page === 0 || page === 3) && (
                     <>
                       <button className="btn" onClick={() => download(rows)}>
                         <Download size={16} />
@@ -677,38 +680,42 @@ export default function Page() {
               )}
               {page === 1 && (
                 <div className="library">
-                  {names.map((n, i) => (
-                    <section key={n}>
+                  {starters.map((item, i) => (
+                    <section key={item.id}>
                       <div className="code">
-                        {i ? "VA-001 · HOURLY" : "VA-003 · DAILY"}
+                        {item.id} · {item.market} · {item.timeframe}
                       </div>
-                      <h2>{n}</h2>
-                      <p>
-                        {i
-                          ? "Compare recorded holdout trades for two RSI thresholds and two execution cost assumptions."
-                          : "Review 144 trades from a long-only pullback strategy using RSI(2) below 10 and a 200-day moving average."}
-                      </p>
+                      <h2>{item.name}</h2>
+                      <p>{item.rules[0]}</p>
+                      <details>
+                        <summary>Exit and risk rules</summary>
+                        {item.rules.slice(1).map((rule) => (
+                          <p key={rule}>{rule}</p>
+                        ))}
+                      </details>
                       <button
                         className="btn primary"
-                        onClick={() => choose(!!i)}
+                        style={{ marginTop: 16 }}
+                        onClick={() => {
+                          setStarter({ i, id: starter.id + 1 });
+                          navigate(5);
+                        }}
                       >
-                        Inspect simulation
+                        Use in builder
                       </button>
                     </section>
                   ))}
                 </div>
               )}
               {page === 2 && (
-                <iframe
-                  sandbox="allow-scripts allow-downloads"
-                  title="Indicator Lab"
-                  src="./lab.html"
+                <Market
+                  key={account.user?.id || "guest"}
+                  db={account.db}
+                  uid={account.user?.id}
+                  login={() => navigate(4)}
                 />
               )}
-              <footer>
-                Historical simulations · Nasdaq-100 cash index proxy · No live
-                execution
-              </footer>
+              <footer>Historical simulations · No live execution</footer>
             </>
           )}
         </div>
@@ -723,15 +730,16 @@ export default function Page() {
         {modal === "Guide" ? (
           <>
             <p>
-              Choose a strategy and sample. Hover or tap the curve to read
-              closed equity, then select a trade to inspect its fills.
+              Start in the Strategy library or write your own rules. Review them
+              for free, then approve and run. Each newly saved test uses one of
+              your two free backtests.
             </p>
             <p>
-              These are public examples from VectorAlgoAI. Returns use recorded
-              net profit and loss on 25,000 simulated units. VA-003 holdout
-              starts after trade 100 with the existing balance. VA-001 shows
-              only the later sample, rebased to 25,000 units. Closed-trade
-              drawdown excludes open losses.
+              The example backtests are public simulations from VectorAlgoAI.
+              Returns use recorded net profit and loss on 25,000 simulated
+              units. VA-003 holdout starts after trade 100 with the existing
+              balance. VA-001 shows only the later sample, rebased to 25,000
+              units. Closed-trade drawdown excludes open losses.
             </p>
             <p>
               Use Indicator Lab for practice. In Strategy builder, review your
