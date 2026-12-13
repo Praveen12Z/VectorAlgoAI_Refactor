@@ -9,6 +9,10 @@ import requests
 
 ACTIVE_SUBSCRIPTION_STATUSES = frozenset({"active", "trialing"})
 REQUEST_TIMEOUT_SECONDS = 15
+# Reserved keys cannot collide with SHA-256 research fingerprints. Existing
+# RLS permits owner-only inserts/reads and denies edits and deletes.
+FREE_TEST_KEYS = ("trial-run-1", "trial-run-2")
+FREE_TEST_SET = "(" + ",".join(FREE_TEST_KEYS) + ")"
 
 
 def valid_email_code(code: str) -> bool:
@@ -149,6 +153,42 @@ class SupabaseAccessClient:
         return Subscription(str(row.get("status") or "none").lower(), row.get("price_id"),
                             row.get("current_period_end"), bool(row.get("cancel_at_period_end", False)))
 
+    def free_slots(self, session: AuthSession) -> tuple[str, ...]:
+        rows = self._request(
+            "GET", f"{self.url}/rest/v1/research_records",
+            headers={**self.public_headers, "Authorization": f"Bearer {session.access_token}"},
+            params={"user_id": f"eq.{session.user_id}", "select": "record_hash",
+                    "record_hash": "in." + FREE_TEST_SET},
+        ).json()
+        if not isinstance(rows, list) or not all(
+            isinstance(row, dict) and row.get("record_hash") in FREE_TEST_KEYS for row in rows
+        ):
+            raise AccessServiceError("Cannot verify free tests.")
+        used = {row["record_hash"] for row in rows}
+        return tuple(key for key in FREE_TEST_KEYS if key not in used)
+
+    def claim_free_test(self, session: AuthSession, slot: str) -> bool:
+        """Publish results only to the winner of a unique account/slot insert.
+
+        Unlike save_research_record, an ignored insert must not count as success.
+        Never retry a conflict against another slot on this same submission.
+        """
+        if slot not in FREE_TEST_KEYS:
+            raise AccessServiceError("Unknown free test.")
+        rows = self._request(
+            "POST", f"{self.url}/rest/v1/research_records",
+            headers={**self.public_headers, "Authorization": f"Bearer {session.access_token}",
+                     "Prefer": "return=representation,resolution=ignore-duplicates"},
+            params={"on_conflict": "user_id,record_hash", "select": "record_hash"},
+            json={"user_id": session.user_id, "record_hash": slot,
+                  "strategy_name": "Free test receipt", "market": "", "timeframe": "",
+                  "contract_version": "trial-v1", "strategy_yaml": "",
+                  "evidence_engine_version": "trial-v1", "validation_status": "usage",
+                  "execution_assumptions": {}, "full_metrics": {},
+                  "development_metrics": {}, "holdout_metrics": {}},
+        ).json()
+        return rows == [{"record_hash": slot}]
+
     def save_research_record(
         self, session: AuthSession, record: Mapping[str, Any]
     ) -> Mapping[str, Any]:
@@ -180,6 +220,7 @@ class SupabaseAccessClient:
                     "rules_fingerprint,evidence_engine_version,strategy_yaml"
                 ),
                 "user_id": f"eq.{session.user_id}",
+                "record_hash": "not.in." + FREE_TEST_SET,
                 "order": "created_at.desc",
                 "limit": str(max(1, min(int(limit), 100))),
             },

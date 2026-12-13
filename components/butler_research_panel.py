@@ -4,6 +4,7 @@ import json
 
 import pandas as pd
 import streamlit as st
+from components.paid_access import can_test, release_test
 
 from core.butler_research import PAUSE_RULES, RULES, run_butler_research
 
@@ -32,10 +33,12 @@ def render_butler_research():
         st.code("YYYYMMDD HHMMSS;open;high;low;close;volume", language="text")
         upload = st.file_uploader("MNQ minute-bar export", type=["txt", "csv"], key="butler_data")
         raw = upload.getvalue() if upload else None
-        if st.button("Run MNQ reversal backtest", disabled=not raw, key="butler_run"):
-            st.session_state.pop("butler_result", None)
+        if st.button("Run MNQ reversal backtest", disabled=not can_test() or not raw, key="butler_run") and can_test():
             try:
-                st.session_state["butler_result"] = run_butler_research(raw, pause_model=model)
+                completed = run_butler_research(raw, pause_model=model)
+                if release_test():
+                    st.session_state["butler_result"] = completed
+                    st.rerun()
             except (ValueError, TypeError, OverflowError) as exc:
                 st.error(f"Could not read or test this file. {exc}")
         record = st.session_state.get("butler_result")

@@ -8,6 +8,7 @@ from typing import Dict, Any
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from components.paid_access import can_test, release_test
 import yaml
 
 from core.data_loader import describe_coverage, load_ohlcv, get_symbol
@@ -596,7 +597,7 @@ def run_mvp_dashboard():
                          format_func=lambda h: experiment_label(parents[h]) if h in parents else "None — independent research")
         run_clicked = st.button(
             "Run Backtest", use_container_width=False, type="primary",
-            disabled=not st.session_state.get("blueprint_approved", False),
+            disabled=not can_test() or not st.session_state.get("blueprint_approved", False),
         )
 
         approved_yaml = st.session_state.get("approved_strategy_yaml")
@@ -612,7 +613,7 @@ def run_mvp_dashboard():
             st.caption("Optional. Inspect or adjust the machine-readable rules before running the test.")
             st.text_area("YAML strategy configuration", height=330, key="evidence_yaml_editor")
 
-    if run_clicked:
+    if run_clicked and can_test():
         try:
             evidence_yaml = st.session_state.get("evidence_yaml_editor")
             if not isinstance(evidence_yaml, str) or not evidence_yaml.strip():
@@ -666,6 +667,8 @@ def run_mvp_dashboard():
                     version=st.session_state.get("experiment_version", ""),
                     hypothesis=st.session_state.get("experiment_hypothesis", ""),
                     parent_record_hash=st.session_state.get("experiment_parent"))
+                if not release_test():
+                    return
                 persistence = _persist_research_record(record)
 
                 st.session_state["bt_result"] = {

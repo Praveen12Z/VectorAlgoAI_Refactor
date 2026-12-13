@@ -8,6 +8,7 @@ import os
 
 import pandas as pd
 import streamlit as st
+from components.paid_access import can_test, release_test
 from streamlit.errors import StreamlitSecretNotFoundError
 
 from core.databento_history import fetch_futures_minutes
@@ -117,8 +118,7 @@ def _render_intraday_run(starter, *, key_prefix, default_cost=0.0):
     signature = (starter, data_selection, cost, point_value, symbol)
     result_key = f"{key_prefix}_tester_result"
     if st.button("Run EMA Reclaim" if starter.id == EMA_RECLAIM_ID else "Run strategy test", type="primary",
-                 disabled=not (ready and cost > 0 and point_value > 0)):
-        st.session_state.pop(result_key, None)
+                 disabled=not can_test() or not (ready and cost > 0 and point_value > 0)) and can_test():
         try:
             if request_dates is not None:
                 with st.spinner("Loading historical futures bars…"):
@@ -133,7 +133,9 @@ def _render_intraday_run(starter, *, key_prefix, default_cost=0.0):
                     "provider": "Databento", "dataset": "GLBX.MDP3", "schema": "ohlcv-1m",
                     "start_date_ny": request_dates[0].isoformat(), "end_date_ny": request_dates[1].isoformat(),
                 }
-            st.session_state[result_key] = (signature, result)
+            if release_test():
+                st.session_state[result_key] = (signature, result)
+                st.rerun()
     saved = st.session_state.get(result_key)
     if not saved:
         return

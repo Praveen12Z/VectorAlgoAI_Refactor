@@ -30,7 +30,7 @@ def _session() -> AuthSession | None:
 
 
 def _logout() -> None:
-    st.session_state.pop("auth_session", None)
+    st.session_state.clear()
     st.rerun()
 
 
@@ -105,8 +105,8 @@ def _style(authenticated: bool = False) -> None:
     <section class="vai-gate">
       <div class="vai-kicker">SECURE MEMBER ACCESS</div>
       <h1>Welcome to Strategy Lab</h1>
-      <p>Sign in or create your account to build evidence before execution.</p>
-      <span class="vai-price">Founding plan · €18.99/month</span>
+      <p>Create an account to run two free strategy tests. No card required.</p>
+      <span class="vai-price">2 free tests · Then €18.99/month</span>
     </section>
     """, unsafe_allow_html=True)
 
@@ -326,7 +326,9 @@ def _render_owner_account(session: AuthSession) -> None:
 
 
 def _render_subscription(client: SupabaseAccessClient, session: AuthSession) -> bool:
+    st.session_state.pop("_test_access", None)
     if _is_owner(session):
+        st.session_state["_test_access"] = (session.user_id, "plan")
         _render_owner_account(session)
         return True
 
@@ -338,6 +340,7 @@ def _render_subscription(client: SupabaseAccessClient, session: AuthSession) -> 
             _logout()
         return False
     if subscription.grants_access:
+        st.session_state["_test_access"] = (session.user_id, "plan")
         st.session_state.pop("checkout_url", None)
         st.session_state.pop("checkout_confirmed", None)
         for key in ("checkout", "session_id"):
@@ -369,20 +372,70 @@ def _render_subscription(client: SupabaseAccessClient, session: AuthSession) -> 
         st.caption("This normally takes only a few seconds. You will not be charged again.")
         return False
 
-    st.subheader("Activate Strategy Lab")
-    st.write("Your account is confirmed, but it does not have an active subscription yet.")
-    if "checkout_url" not in st.session_state:
-        try:
-            st.session_state["checkout_url"] = client.invoke("create-checkout", session)
-        except AccessServiceError as exc:
-            st.error(str(exc))
-    if st.session_state.get("checkout_url"):
-        st.link_button("Subscribe securely — €18.99/month", st.session_state["checkout_url"], use_container_width=True)
-    if st.button("I paid — refresh access", use_container_width=True):
+    try:
+        slots = client.free_slots(session)
+    except (AccessServiceError, ValueError):
+        slots = None
+    st.session_state["_test_access"] = (session.user_id, slots)
+    with st.sidebar:
+        with st.container(key="account_panel"):
+            st.caption(session.email)
+            if slots is None:
+                st.warning("Free test balance unavailable. New tests are paused.")
+                if st.button("Retry balance"):
+                    st.rerun()
+            else:
+                st.markdown(f"**{len(slots)} of 2 free tests left**")
+                st.progress(len(slots) / 2)
+                st.caption("Completed runs count, including reruns. Reviewing results is free.")
+            if st.button("Subscribe · €18.99/month", use_container_width=True, type="primary"):
+                try:
+                    st.session_state["checkout_url"] = client.invoke("create-checkout", session)
+                except AccessServiceError:
+                    st.error("Checkout unavailable. Please try again.")
+            if st.session_state.get("checkout_url"):
+                st.link_button("Continue to Stripe", st.session_state["checkout_url"],
+                               use_container_width=True)
+                if st.button("Refresh subscription"):
+                    st.rerun()
+            if st.button("Sign out", key="free_sign_out", use_container_width=True):
+                _logout()
+    if slots == ():
+        st.info("Both free tests are complete. Subscribe in the sidebar for more runs. "
+                "Your saved results and strategy drafts are still available.")
+    elif slots:
+        st.caption(f"Free Strategy Lab · {len(slots)} of 2 tests left · "
+                   "Each completed backtest counts, including reruns.")
+    return True
+
+
+def _access():
+    session = _session()
+    user_id, access = st.session_state.get("_test_access", (None, None))
+    return access if session and session.user_id == user_id else None
+
+
+def can_test() -> bool:
+    return bool(_access())
+
+
+def release_test() -> bool:
+    """Check immediately before exposing or saving a completed result."""
+    access = _access()
+    if access == "plan":
+        return True
+    if not access:
+        return False
+    try:
+        if _client().claim_free_test(_session(), access[0]):
+            st.session_state["_test_access"] = (_session().user_id, access[1:])
+            return True
+        st.warning("This free test was used in another tab. Refresh your balance.")
+    except (AccessConfigurationError, AccessServiceError, ValueError):
+        st.error("Could not confirm your test balance. Refresh before trying again.")
+    st.session_state.pop("_test_access", None)
+    if st.button("Reload balance", key="reload_test_balance"):
         st.rerun()
-    if st.button("Sign out", use_container_width=True):
-        _logout()
-    st.caption("Access activates only after Stripe's signed webhook confirms the subscription.")
     return False
 
 
