@@ -1,0 +1,280 @@
+"""Authenticated adapter around the same contract and evidence engine used by Streamlit."""
+
+import json
+import os
+from hashlib import sha256
+from threading import BoundedSemaphore
+from typing import Literal
+
+import requests
+import yaml
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import BaseModel, ConfigDict, Field
+
+from core.ai_strategy_builder import build_strategy_from_text
+from core.auth import AccessServiceError, AuthSession, SupabaseAccessClient
+from core.backtester_adapter import ExecutionCostModel
+from core.data_loader import _safe_period, describe_coverage, load_ohlcv
+from core.indicators import apply_all_indicators
+from core.market_catalog import GROUPS, SYMBOLS, source_note
+from core.regime_analyzer import analyze_regime_shift
+from core.research_record import build_research_record
+from core.schema_to_yaml_compiler import compile_schema_to_yaml
+from core.strategy_config import parse_strategy_yaml
+from core.strategy_contract import (
+    approve_strategy_contract,
+    contract_gate_issues,
+    require_approved_strategy_contract,
+)
+from core.validation_engine import run_chronological_validation
+
+app = FastAPI(title="VectorAlgoAI research", docs_url=None, redoc_url=None)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[os.getenv("WEB_ORIGIN", "http://localhost:3000")],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+capacity = BoundedSemaphore(1)
+
+
+class Idea(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid", str_strip_whitespace=True, allow_inf_nan=False
+    )
+    name: str = Field(min_length=1, max_length=90)
+    text: str = Field(min_length=8, max_length=1500)
+    market: str
+    timeframe: Literal["15m", "1h", "4h", "1d"]
+    years: Literal[1, 2, 5, 10]
+    spread: float = Field(ge=0, le=10000)
+    slippage: float = Field(ge=0, le=10000)
+    commission: float = Field(ge=0, le=10000)
+    holdout: int = Field(ge=20, le=40)
+
+
+class Run(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    idea: Idea
+    review: str = Field(pattern=r"^[a-f0-9]{64}$")
+    approved: Literal[True]
+
+
+def client():
+    url = os.getenv("SUPABASE_URL", "").rstrip("/")
+    key = os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
+    if not url.startswith("https://") or not key.startswith("sb_publishable_"):
+        raise HTTPException(503, "Missing public project configuration.")
+    return SupabaseAccessClient(url, key)
+
+
+db_dependency = Depends(client)
+auth_dependency = Depends(HTTPBearer())
+
+
+def account(token: HTTPAuthorizationCredentials = auth_dependency, db=db_dependency):
+    try:
+        res = requests.get(
+            db.url + "/auth/v1/user",
+            headers={
+                **db.public_headers,
+                "Authorization": "Bearer " + token.credentials,
+            },
+            timeout=10,
+        )
+        if res.status_code in (401, 403):
+            raise HTTPException(401, "Sign in again.")
+        res.raise_for_status()
+        user = res.json()
+        if (
+            not user.get("id")
+            or not user.get("email_confirmed_at")
+            or user.get("is_anonymous")
+        ):
+            raise HTTPException(403, "Verify your email first.")
+        return AuthSession(token.credentials, "", user["id"], user.get("email", ""))
+    except (requests.RequestException, ValueError):
+        raise HTTPException(503, "Could not verify session.")
+
+
+user_dependency = Depends(account)
+
+
+def allowance(db, user):
+    try:
+        if db.subscription(user).grants_access:
+            return None
+        slots = db.free_slots(user)
+        if not slots:
+            raise HTTPException(
+                402,
+                "Both free tests have been used. Open the live MVP for subscription options.",
+            )
+        return slots
+    except AccessServiceError:
+        raise HTTPException(503, "Could not verify test allowance.")
+
+
+def compile_idea(idea):
+    if idea.market not in SYMBOLS:
+        raise HTTPException(422, "Choose a supported market.")
+    if idea.timeframe != "1d" and idea.years > 2:
+        raise HTTPException(422, "Use daily bars for longer periods.")
+    try:
+        s = build_strategy_from_text(idea.text)
+        if any(s.get(k) and s[k] != getattr(idea, k) for k in ("market", "timeframe")):
+            raise HTTPException(422, "Match market and timeframe to the description.")
+        s.update(market=idea.market, timeframe=idea.timeframe)
+        d = yaml.safe_load(compile_schema_to_yaml(s, idea.market, idea.timeframe))
+        problems = contract_gate_issues(d)
+        if problems:
+            raise HTTPException(422, " ".join(problems)[:600])
+        return d
+    except (ValueError, TypeError, KeyError, OverflowError, yaml.YAMLError):
+        raise HTTPException(422, "Clarify the entry, exit and risk settings.")
+
+
+def digest(idea, contract, user, slots):
+    return sha256(
+        json.dumps(
+            [idea.model_dump(), contract, user.user_id, slots], sort_keys=True
+        ).encode()
+    ).hexdigest()
+
+
+@app.get("/health")
+def health(db=db_dependency):
+    return {"status": "ready"}
+
+
+@app.get("/markets")
+def markets():
+    return {k: list(v) for k, v in GROUPS.items()}
+
+
+@app.post("/review")
+def review(idea: Idea, user=user_dependency, db=db_dependency):
+    d = compile_idea(idea)
+    slots = allowance(db, user)
+    c = d["strategy_contract"]
+    return {
+        "review": digest(idea, d, user, slots),
+        "remaining": None if slots is None else len(slots),
+        "rules": [r["statement"] for r in c["rules"]],
+        "risk": d["risk"],
+        "assumptions": c["source"].get("assumptions", []),
+        "direction": c["identity"]["direction"],
+        "source": source_note(idea.market),
+        "period": _safe_period(idea.timeframe, idea.years),
+    }
+
+
+def simulate(idea, d):
+    approved = approve_strategy_contract(d, assumptions_accepted=True)
+    require_approved_strategy_contract(approved)
+    raw = yaml.safe_dump(approved, sort_keys=False)
+    cfg = parse_strategy_yaml(raw)
+    prices = load_ohlcv(cfg.market, cfg.timeframe, idea.years)
+    if (
+        prices.empty
+        or not prices.index.is_monotonic_increasing
+        or prices.index.has_duplicates
+    ):
+        raise ValueError("Invalid price history")
+    features = apply_all_indicators(prices, cfg)
+    costs = ExecutionCostModel(idea.spread, idea.slippage, idea.commission)
+    validation = run_chronological_validation(
+        features, cfg, costs, holdout_pct=idea.holdout
+    )
+    validation["regime_analysis"] = analyze_regime_shift(features, cfg, validation)
+    validation["full"]["metrics"]["data_coverage"] = describe_coverage(
+        prices, cfg.market, cfg.timeframe, idea.years
+    )
+    return build_research_record(
+        strategy_name=idea.name,
+        strategy_yaml=raw,
+        contract=approved,
+        cfg=cfg,
+        validation=validation,
+    )
+
+
+def save(db, user, record, slots):
+    # One PostgREST bulk insert is one transaction. A slot conflict rolls back both rows.
+    rows = [dict(record, user_id=user.user_id)]
+    if slots:
+        receipt = {
+            "user_id": user.user_id,
+            "record_hash": slots[0],
+            "strategy_name": "Free test receipt",
+            "market": "",
+            "timeframe": "",
+            "contract_version": "trial-v1",
+            "strategy_yaml": "",
+            "source_text": "",
+            "evidence_engine_version": "trial-v1",
+            "validation_status": "usage",
+            "execution_assumptions": {},
+            "full_metrics": {},
+            "development_metrics": {},
+            "holdout_metrics": {},
+            "data_bars": 0,
+            "validation_passed": False,
+            "regime_analysis": {},
+            "trade_records": [],
+        }
+        rows.append({k: receipt.get(k) for k in rows[0]})
+    try:
+        res = requests.post(
+            db.url + "/rest/v1/research_records",
+            json=rows,
+            timeout=20,
+            headers={
+                **db.public_headers,
+                "Authorization": "Bearer " + user.access_token,
+                "Prefer": "return=minimal",
+            },
+        )
+        if res.status_code == 409:
+            raise HTTPException(
+                409, "This test or free slot is already saved. Refresh your dashboard."
+            )
+        res.raise_for_status()
+    except requests.RequestException:
+        raise HTTPException(
+            503, "Save could not be confirmed. Refresh your dashboard before retrying."
+        )
+
+
+@app.post("/run")
+def run(body: Run, user=user_dependency, db=db_dependency):
+    d = compile_idea(body.idea)
+    slots = allowance(db, user)
+    if digest(body.idea, d, user, slots) != body.review:
+        raise HTTPException(409, "Settings or allowance changed. Review again.")
+    if not capacity.acquire(blocking=False):
+        raise HTTPException(429, "Engine is busy. Please retry shortly.")
+    try:
+        try:
+            record = simulate(body.idea, d)
+        except Exception as exc:
+            raise HTTPException(
+                422, "No test saved. Check market data availability and rule settings."
+            ) from exc
+        save(db, user, record, slots)
+        return {
+            k: record[k]
+            for k in (
+                "record_hash",
+                "validation_status",
+                "data_start",
+                "data_end",
+                "data_bars",
+                "full_metrics",
+                "holdout_metrics",
+            )
+        }
+    finally:
+        capacity.release()

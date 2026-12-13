@@ -672,3 +672,75 @@ footer {
 .personal label {
   grid-template-columns: minmax(0, 1fr);
 }
+.build fieldset {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.build label {
+  display: grid;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 7px;
+  min-width: 0;
+  margin: 15px 0;
+}
+.build input,
+.build select,
+.build textarea {
+  appearance: auto;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #ccd7e8;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 450;
+  background: white;
+}
+.build .approve {
+  display: flex;
+  align-items: center;
+}
+.build .approve input {
+  width: auto;
+}
+.build .templates {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+.templates .btn {
+  font-size: 12px;
+  padding: 0 10px;
+}
+.build .fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+.build p,
+.build ul {
+  font-size: 13px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.build ul {
+  padding-left: 20px;
+  list-style: disc;
+}
+.build li {
+  margin: 6px 0;
+}
+.build .btn {
+  margin-bottom: 5px;
+}
+@media (max-width: 1100px) {
+  .build fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

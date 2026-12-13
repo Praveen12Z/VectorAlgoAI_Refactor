@@ -33,6 +33,7 @@ import {
   YAxis,
   Tooltip,
 } from "recharts";
+import { Builder } from "./builder";
 import { Account, useAccount } from "./account";
 import { CircleUserRound } from "lucide-react";
 import ledger from "./ledger.json";
@@ -45,6 +46,7 @@ const pages = [
   "Indicator Lab",
   "Example trades",
   "My dashboard",
+  "Strategy builder",
 ];
 const icons = [
   LayoutDashboard,
@@ -52,6 +54,7 @@ const icons = [
   SlidersHorizontal,
   ClipboardList,
   CircleUserRound,
+  Plus,
 ];
 const names = ["RSI2 Pullback", "EMA Reclaim"];
 const reasons: Record<string, string> = {
@@ -239,7 +242,7 @@ export default function Page() {
           </div>
         </div>
         <div className="navTitle">Workspace</div>
-        {[4, 0, 1, 2, 3].map((i) => {
+        {[4, 5, 0, 1, 2, 3].map((i) => {
           const n = pages[i];
           const Icon = icons[i];
           return (
@@ -309,7 +312,13 @@ export default function Page() {
           )}
         </header>
         <div className="wrap">
-          {page === 4 ? (
+          {page === 5 ? (
+            <Builder
+              db={account.db}
+              uid={account.user?.id}
+              home={() => navigate(4)}
+            />
+          ) : page === 4 ? (
             <Account account={account} examples={() => navigate(0)} />
           ) : (
             <>
@@ -337,7 +346,7 @@ export default function Page() {
                       </button>
                       <button
                         className="btn primary"
-                        onClick={() => setModal("New strategy")}
+                        onClick={() => navigate(5)}
                       >
                         <Plus size={18} />
                         New strategy
