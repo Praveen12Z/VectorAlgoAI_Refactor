@@ -71,7 +71,7 @@ from core.strategy_mutation_engine import generate_mutations
 from core.mutation_evaluator import evaluate_mutations
 from components.mutation_panel import render_mutation_panel
 from components.ai_strategy_builder_panel import render_ai_strategy_builder_panel
-from components.trader_home import render_home
+from components.trader_home import render_home, render_dashboard_help
 from components.market_tools import market_picker, render_lab
 from core.market_catalog import source_note
 from components.workspace_ui import (
@@ -258,36 +258,14 @@ def _render_evidence_intro(bt: Dict[str, Any] | None) -> None:
 def _render_workspace_landing(view: str) -> None:
     """Focused product pages for the permanent workspace navigation."""
     if view == "home":
-        st.markdown("""
-        <div class="va-lab-banner"><div><span>STRATEGY LAB &nbsp; / &nbsp; EDGE OVER EGO.</span>
-        <div role="heading" aria-level="1">How well do your rules hold up?</div>
-        <p>Test an idea on historical prices. See what it earned after costs, how far it fell and whether it held up on later data.</p></div>
-        <svg viewBox="0 0 256 96" fill="none" aria-hidden="true">
-        <g stroke="#c5e1ff" opacity=".14"><path d="M0 16H256M0 48H256M0 80H256"/></g>
-        <path d="M4 71L30 58L54 68L83 38L108 51L130 27L155 58L175 46L196 64L221 30L248 16" stroke="#61e2d5" stroke-width="3.5" stroke-linejoin="round"/>
-        <circle cx="248" cy="16" r="8" fill="#61e2d5" opacity=".22"/><circle cx="248" cy="16" r="4" fill="#96fcf4"/></svg></div>
-        """, unsafe_allow_html=True)
-        if st.session_state.pop("return_overview", False):
-            st.session_state["dashboard_view"] = "Overview"
-        if st.session_state.pop("open_practice", False):
-            st.session_state["dashboard_view"] = "Indicator Lab"
-        if st.session_state.pop("open_dashboard_ema_reclaim", False):
-            st.session_state["dashboard_view"] = "MNQ EMA Reclaim"
-        dashboard_view = st.radio("Dashboard view", ("Overview", "Indicator Lab", "MNQ EMA Reclaim"),
-                                  horizontal=True, key="dashboard_view", label_visibility="collapsed")
-        if dashboard_view == "Indicator Lab":
-            render_lab()
-            return
-        if dashboard_view == "MNQ EMA Reclaim":
-            render_dashboard_ema_reclaim()
-            return
-
         try:
             saved = _load_research_records()
         except AccessServiceError:
             saved = None
         render_home(saved)
-        render_market_brief("dashboard_brief")
+        with st.container(border=True, key="desk_brief"):
+            render_market_brief("dashboard_brief")
+        render_dashboard_help()
     elif view == "library":
         st.markdown(
             '<div class="va-dashboard-head"><div><h1>Strategy Library</h1>'
@@ -495,6 +473,8 @@ def run_mvp_dashboard():
         st.session_state["active_workspace_view"] = "home"
 
     inject_workspace_styles()
+    if st.session_state.pop("open_dashboard_ema_reclaim", False):
+        st.session_state["active_workspace_stage"] = "mnq"
     active_stage = st.session_state.get("active_workspace_stage", "home")
     timeframe = st.session_state.get("ai_timeframe", "1h")
     approved_yaml = st.session_state.get("approved_strategy_yaml")
@@ -503,6 +483,9 @@ def run_mvp_dashboard():
     years, show_trade_lines, show_rr_labels, validation_settings = render_workspace_sidebar(timeframe)
     render_workspace_header(active_stage)
 
+    if active_stage == "mnq":
+        render_dashboard_ema_reclaim()
+        return
     if active_stage == "indicators":
         render_lab()
         return

@@ -19,6 +19,7 @@ WORKSPACE_ITEMS = (
     ("thesis", ":material/add_circle:", "Strategy builder"),
     ("library", ":material/auto_stories:", "Strategy Library"),
     ("indicators", ":material/candlestick_chart:", "Indicator Lab"),
+    ("mnq", ":material/ssid_chart:", "MNQ EMA Reclaim"),
 )
 
 INTELLIGENCE_ITEMS = (
@@ -230,6 +231,29 @@ def inject_workspace_styles() -> None:
       [data-testid="stSidebar"] details [data-testid="stSlider"] [data-testid="stTickBar"]{color:#334967!important}
       [data-testid="stMain"] [data-testid="stCaptionContainer"] p{color:#526784!important}
       [data-testid="stSidebar"] [class*="st-key-nav_"] button:focus-visible{outline:2px solid #70ebd9!important}
+      [data-testid="stSidebar"] [data-testid="stSidebarHeader"]{height:3rem;min-height:3rem;padding-block:0}
+      [data-testid="stSidebar"] .va-side-label{margin:.85rem .65rem .65rem}
+      .desk-title{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:3.3rem 0 1.15rem}
+      .desk-tag{font-size:.69rem;color:#2459cd;font-weight:780;letter-spacing:.15em}
+      .desk-title h1{color:#102648!important;font-size:clamp(1.95rem,3vw,2.6rem)!important;letter-spacing:-.045em!important;margin:4px 0 0!important;padding:0!important;line-height:1.12}
+      .desk-count{background:white;border:1px solid #d5e0f1;display:flex;align-items:center;gap:4px;padding:10px 14px;border-radius:24px;color:#23436d;font-size:.86rem}
+      .desk-count i{display:block;width:8px;height:8px;background:#d1daeb;border-radius:50%}.desk-count i.available{background:#0baa98}.desk-count b{margin-left:5px;font-weight:650}
+      [class*="st-key-route_"], .st-key-desk_brief,.st-key-desk_empty{border:1px solid #d9e3f1!important;border-radius:18px!important;box-shadow:0 6px 18px #14366d08!important;background:white!important;padding:clamp(16px,1.65vw,25px)!important;margin:0 0 10px}
+      .st-key-route_starter{background:radial-gradient(ellipse at 115% 0%,#235594,transparent 65%),#0e2853!important;border-color:#153663!important}
+      .desk-option{display:grid;grid-template-columns:42px 1fr;align-items:center;gap:14px 12px}
+      .desk-option b,.desk-heading{font-size:1.24rem;line-height:1.23;color:#0c2448;letter-spacing:-.025em;font-weight:720}
+      .desk-icon{display:grid;place-items:center;background:#e2edff;color:#255dd8;border-radius:13px;width:42px;height:42px}
+      .desk-icon svg{width:24px;height:24px}
+      .st-key-route_practice .desk-icon{background:#dff7f2;color:#04796b}
+      .st-key-route_starter .desk-icon{background:#ffffff18;color:#8ef7e1}
+      .desk-option p{grid-column:1/-1;color:#4a607d!important;font-size:.97rem;line-height:1.5;min-height:3.2em;margin:0 0 .4rem}
+      .st-key-route_starter .desk-option b{color:#fff}.st-key-route_starter .desk-option p{color:#daebff!important}
+      [class*="st-key-route_"] button{min-height:42px!important;border-radius:10px!important;font-weight:650}
+      .desk-empty{display:grid;grid-template-columns:repeat(4,1fr);background:#f6f9fe;border-radius:12px;padding:14px 0;margin-top:3px}
+      .desk-empty div{display:grid;gap:4px;padding:0 20px;border-left:1px solid #dee6f1}
+      .desk-empty div:first-child{border:0}.desk-empty span{color:#465f80;font-size:.88rem}.desk-empty b{font-size:1.32rem;color:#778fae}
+      @media(max-width:1050px){.desk-option{display:block}.desk-icon{margin-bottom:10px}.desk-option p{margin-top:8px;min-height:4.7em}}
+      @media(max-width:700px){.desk-empty{grid-template-columns:1fr 1fr;row-gap:14px}.desk-empty div:nth-child(3){border:0}.desk-option{display:grid}.desk-option p{margin:0 0 .45rem;min-height:0}.desk-icon{margin-bottom:0}.desk-count{font-size:.72rem;padding:8px}.desk-count i{display:none}.desk-title{padding:3.5rem 0 .65rem}}
     </style>
     """, unsafe_allow_html=True)
 
@@ -240,6 +264,8 @@ def _set_stage(stage: str) -> None:
 
 
 def render_workspace_header(active_stage: str = "thesis") -> None:
+    if active_stage == "home":
+        return
     name = escape(st.session_state.get("current_strategy_name") or "Custom strategy")
     result = st.session_state.get("bt_result") or {}
     tested = bool(result.get("metrics")) and not result.get("error")
@@ -250,7 +276,7 @@ def render_workspace_header(active_stage: str = "thesis") -> None:
                 "diagnosis": tested, "readiness": tested}
     compact_brand = '<div class="va-main-brand"><div class="va-main-brand-mark"><svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><circle cx="14" cy="15" r="7" fill="currentColor"/><circle cx="28" cy="59" r="5" fill="currentColor"/><circle cx="46" cy="14" r="4" fill="currentColor"/><circle cx="9" cy="39" r="4" fill="currentColor"/><path d="M22 33 38 11" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><path d="M35 42 48 24" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><path d="M40 58 56 36" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><path d="M55 29 66 14" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg></div><div class="va-main-brand-copy">Vector Algo<b>AI</b></div></div>'
     if active_stage not in {key for key, _, _, _ in STAGES}:
-        section = {"indicators": "Indicator Lab", "home": "Dashboard", "library": "Strategy library", "settings": "Settings",
+        section = {"mnq": "MNQ EMA Reclaim", "indicators": "Indicator Lab", "home": "Dashboard", "library": "Strategy library", "settings": "Settings",
                    "journal": "Trade Journal", "regimes": "Market Regimes", "experiments": "Experiments"}.get(active_stage, "Workspace")
         st.markdown(
             f'<div class="va-topbar"><div class="va-topbar-left">{compact_brand}<div class="va-top-divider"></div><div class="va-crumb"><b>{section}</b></div></div>'
@@ -292,8 +318,6 @@ def render_workspace_sidebar(timeframe: str = "1h") -> tuple[int, bool, bool, di
             target = destination
             selected = active == target or (target == "thesis" and active in {"blueprint", "evidence", "readiness", "diagnosis"})
             if st.button(label, icon=icon, key=f"nav_workspace_{destination}", use_container_width=True, type="primary" if selected else "secondary"):
-                if target == "home":
-                    st.session_state["return_overview"] = True
                 _set_stage(target)
                 st.rerun()
         st.markdown('<div class="va-side-label">Review & analysis</div>', unsafe_allow_html=True)

@@ -382,7 +382,9 @@ def _render_subscription(client: SupabaseAccessClient, session: AuthSession) -> 
     st.session_state["_test_access"] = (session.user_id, slots)
     with st.sidebar:
         with st.container(key="account_panel"):
-            title = f"Account · {len(slots)} of 2 tests left" if slots is not None else "Account"
+            title = "Account & billing"
+            if slots is not None and st.session_state.get("active_workspace_stage", "home") != "home":
+                title = f"Account · {len(slots)} of 2 tests left"
             with st.expander(title, expanded=not slots or bool(st.session_state.get("checkout_url"))):
                 st.caption(session.email)
                 if slots is None:
@@ -407,9 +409,6 @@ def _render_subscription(client: SupabaseAccessClient, session: AuthSession) -> 
     if slots == ():
         st.info("Both free tests are complete. Subscribe in the sidebar for more runs. "
                 "You can still read saved results and edit your draft.")
-    elif slots:
-        st.caption(f"Strategy Lab · {len(slots)} of 2 tests left · "
-                   "Each completed backtest counts, including reruns.")
     return True
 
 

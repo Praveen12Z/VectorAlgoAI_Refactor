@@ -195,12 +195,13 @@ def _render_news_card(item, instrument):
 
 
 def render_market_brief(key):
-    st.subheader("Market Brief")
-    left, right = st.columns(2)
+    st.markdown('<div class="desk-heading">Market brief</div>', unsafe_allow_html=True)
+    st.caption("Check trend, volatility and recent headlines before choosing a setup. This analysis uses no backtest credits.")
+    left, right, action = st.columns([1.5, 1, .95], vertical_alignment="bottom")
     instrument = left.selectbox("Instrument", list(WATCHLIST), key=f"{key}_instrument")
     timeframe = right.selectbox("Timeframe", ["1h", "15m"], key=f"{key}_timeframe")
     selection = (instrument, timeframe)
-    if st.button("Analyze now", key=f"{key}_analyze", type="primary"):
+    if action.button("Analyze market", icon=":material/insights:", key=f"{key}_analyze", use_container_width=True):
         st.session_state[f"{key}_requested"] = selection
     if st.session_state.get(f"{key}_requested") != selection:
         return

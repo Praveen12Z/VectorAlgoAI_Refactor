@@ -30,6 +30,17 @@ def _summary(record):
 
 def render_home(saved):
     state = st.session_state
+    access = state.get("_test_access", (None, None))[1]
+    if isinstance(access, tuple):
+        balance = f"{len(access)} of 2 free tests left"
+        dots = "".join('<i class="available"></i>' if n < len(access) else '<i></i>' for n in range(2))
+    else:
+        balance = "Full access" if access == "plan" else "Balance unavailable"
+        dots = ""
+    st.markdown(f"""
+    <div class="desk-title"><div><div class="desk-tag">STRATEGY LAB</div>
+    <h1>Dashboard</h1></div><div class="desk-count">{dots}<b>{balance}</b></div></div>
+    """, unsafe_allow_html=True)
     result = state.get("bt_result") or {}
     ready = bool(result.get("metrics")) and not result.get("error")
     active = bool(state.get("blueprint_schema") or state.get("ai_text") or
@@ -60,26 +71,25 @@ def render_home(saved):
                                 "strategy_yaml", "show_starters"):
                         state.pop(key, None)
                     _open("thesis")
-    a, b, c = st.columns(3, gap="medium")
+    a, b, c = st.columns(3, gap="small")
     choices = [
-        (a, "01", "Try a starter", "Choose editable rules for a first backtest.", "starter"),
-        (b, "02", "Build your own", "Describe the entry, exit and risk in your own words.", "custom"),
-        (c, "03", "Practice for free", "Combine two indicators without using a test.", "practice"),
+        (a, "M4 5h16v15H4zM4 10h16M9 10v10", "Strategy starters", "Choose a setup and adjust its entry, stop and target.", "starter"),
+        (b, "M5 19l4-1L20 7l-4-4L5 14zM13 6l4 4M12 20h8", "Custom strategy", "Write your idea in plain English and review the rules.", "custom"),
+        (c, "M6 4v16M4 8h4v7H4zM12 2v17M10 5h4v6h-4zM18 7v15M16 12h4v5h-4z", "Indicator Lab", "Explore 140 studies and combine two without using a test.", "practice"),
     ]
-    for col, number, title, copy, key in choices:
+    for col, path, title, copy, key in choices:
         with col, st.container(border=True, key="route_"+key):
-            st.markdown(f'<div class="va-choice"><span>{number}</span><b>{title}</b><p>{copy}</p></div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="desk-option"><div class="desk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg></div><b>{title}</b><p>{copy}</p></div>', unsafe_allow_html=True)
             if key == "starter":
-                if st.button("Choose a starter", key="pick_start", icon=":material/auto_stories:",
+                if st.button("Close starters" if state.get("show_starters") else "Choose a starter", key="pick_start",
                              type="secondary" if active else "primary", use_container_width=True):
                     state["show_starters"] = not state.get("show_starters")
             elif key == "custom":
-                if st.button("Open builder", icon=":material/edit_note:", use_container_width=True):
+                if st.button("Open builder", use_container_width=True):
                     _open("thesis")
             else:
-                if st.button("Open Indicator Lab", icon=":material/show_chart:", use_container_width=True):
-                    state["open_practice"] = True
-                    st.rerun()
+                if st.button("Open Indicator Lab", use_container_width=True):
+                    _open("indicators")
     if state.get("show_starters"):
         with st.container(border=True):
             items = [r for r in CATALOG if r.get("prompt") and not r["implementation_gaps"]]
@@ -93,7 +103,8 @@ def render_home(saved):
                 state["show_starters"] = False
                 st.rerun()
     if saved:
-        _summary(saved[0])
+        with st.container(border=True, key="desk_empty"):
+            _summary(saved[0])
         if len(saved) > 1:
             with st.expander("More saved tests"):
                 for r in saved[1:6]:
@@ -105,7 +116,15 @@ def render_home(saved):
     elif saved is None:
         st.warning("Saved tests could not be loaded. Try again later.")
     else:
-        st.caption("After your first saved test, you’ll see return, drawdown, profit factor and trade count here.")
+        with st.container(border=True, key="desk_empty"):
+            st.markdown('<div class="desk-heading">Backtest results</div>', unsafe_allow_html=True)
+            st.caption("Your first saved backtest will appear here. Opening a saved result is always free.")
+            st.markdown('<div class="desk-empty">' + "".join(
+                f'<div><span>{metric}</span><b>—</b></div>' for metric in
+                ("Net return", "Max drawdown", "Profit factor", "Trades")) + '</div>', unsafe_allow_html=True)
+
+
+def render_dashboard_help():
     with st.expander("How does a strategy test work?"):
         st.write("**1  Define the idea**  ·  Start with an example or describe your own setup.")
         st.write("**2  Review the rules**  ·  Check the market, timeframe and trade conditions. Approval is free.")
