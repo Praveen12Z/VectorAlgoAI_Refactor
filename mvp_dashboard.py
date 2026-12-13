@@ -263,8 +263,24 @@ def _render_workspace_landing(view: str) -> None:
         )
         if st.session_state.pop("open_dashboard_ema_reclaim", False):
             st.session_state["dashboard_view"] = "MNQ EMA Reclaim"
-        dashboard_view = st.radio("Dashboard view", ("Overview", "MNQ EMA Reclaim"),
+        dashboard_view = st.radio("Dashboard view", ("Overview", "Indicator Lab", "MNQ EMA Reclaim"),
                                   horizontal=True, key="dashboard_view", label_visibility="collapsed")
+        if dashboard_view == "Indicator Lab":
+            st.subheader("Indicator Lab")
+            st.caption(
+                "Explore 140 indicators and statistical studies. This browser simulation "
+                "runs separately from saved backtests and never changes readiness scores. "
+                "Use your own OHLCV file for volume and range studies or try synthetic practice bars."
+            )
+            lab_url = "https://www.vectoralgoai.com/demo.html"
+            st.link_button("Open full screen", lab_url)
+            if hasattr(st, "iframe"):
+                st.iframe(lab_url + "?embed=1", height=1100)
+            else:
+                from streamlit.components.v1 import iframe
+
+                iframe(lab_url + "?embed=1", height=1100, scrolling=True)
+            return
         if dashboard_view == "MNQ EMA Reclaim":
             render_dashboard_ema_reclaim()
             return
