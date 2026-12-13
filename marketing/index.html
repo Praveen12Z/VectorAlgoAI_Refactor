@@ -1,30 +1,21 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0a1931" />
-    <title>VectorAlgoAI — Evidence Before Capital</title>
-    <meta
-      name="description"
-      content="Describe your trading rules in plain English. Backtest them with costs, inspect each simulated trade and see how the strategy performed on later data."
-    />
-    <meta property="og:title" content="VectorAlgoAI — Evidence Before Capital" />
-    <meta property="og:description" content="Describe your trading rules in plain English. Backtest them with costs, inspect each simulated trade and see how the strategy performed on later data." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://vectoralgoai.com/" />
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Crect width='72' height='72' rx='16' fill='%230a2147'/%3E%3Cg fill='%238ea0ff'%3E%3Ccircle cx='14' cy='15' r='7'/%3E%3Ccircle cx='28' cy='59' r='5'/%3E%3Ccircle cx='46' cy='14' r='4'/%3E%3Ccircle cx='9' cy='39' r='4'/%3E%3C/g%3E%3Cg fill='none' stroke='%238ea0ff' stroke-width='9' stroke-linecap='round'%3E%3Cpath d='M22 33 38 11'/%3E%3Cpath d='M35 42 48 24'/%3E%3Cpath d='M40 58 56 36'/%3E%3Cpath d='M55 29 66 14'/%3E%3C/g%3E%3C/svg%3E"
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap"
-      rel="stylesheet"
-    />
-    <style>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="#0a1931" name="theme-color"/>
+<title>VectorAlgoAI — Evidence Before Capital</title>
+<meta content="Describe your trading rules in plain English. Backtest them with costs, inspect each simulated trade and see how the strategy performed on later data." name="description"/>
+<meta content="VectorAlgoAI — Evidence Before Capital" property="og:title"/>
+<meta content="Describe your trading rules in plain English. Backtest them with costs, inspect each simulated trade and see how the strategy performed on later data." property="og:description"/>
+<meta content="website" property="og:type"/>
+<meta content="https://vectoralgoai.com/" property="og:url"/>
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Crect width='72' height='72' rx='16' fill='%230a2147'/%3E%3Cg fill='%238ea0ff'%3E%3Ccircle cx='14' cy='15' r='7'/%3E%3Ccircle cx='28' cy='59' r='5'/%3E%3Ccircle cx='46' cy='14' r='4'/%3E%3Ccircle cx='9' cy='39' r='4'/%3E%3C/g%3E%3Cg fill='none' stroke='%238ea0ff' stroke-width='9' stroke-linecap='round'%3E%3Cpath d='M22 33 38 11'/%3E%3Cpath d='M35 42 48 24'/%3E%3Cpath d='M40 58 56 36'/%3E%3Cpath d='M55 29 66 14'/%3E%3C/g%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/>
+<style>
       /* ==========================================================================
          DESIGN SYSTEM & TOKENS
          ========================================================================== */
@@ -2504,814 +2495,180 @@ html{scroll-padding-top:88px}
 @media(max-width:640px){.va-grid{grid-template-columns:1fr}#va-head .va-actions a,#va-head .va-actions .launch,#va-head #va-toggle{font-size:12px;padding:9px;min-height:38px}#va-head .va-actions .free-link{display:none}#va-head .brand-sub{display:none}#va-head .brand-title{font-size:16px}#va-head .brand{gap:6px}#va-head .brand-mark{width:32px;height:32px;padding:4px}#va-head .va-bar{gap:3px}#va-head .va-item small{font-size:12px}#va-head .va-actions .launch span{display:none}}
 @media(max-width:349px){#va-head .va-actions .launch{display:none}}
 .hero-section{background:radial-gradient(ellipse at 87% 35%,#e0eaff 0%,transparent 55%),linear-gradient(145deg,#fff,#f8fbff)}.hero-card{box-shadow:0 24px 55px -22px #14377375}.hero-copy h1{font-size:clamp(2.2rem,4.35vw,3.55rem)}.hero-trust{gap:14px}.hero-lead{line-height:1.55}.hero-section{padding-block:clamp(46px,6vw,88px)}.hero-kpi small{color:#b4c6de}.hero-card-meta{color:#bfd1e8}.hero-card-footer{color:#c3d3ee}</style>
-  </head>
-  <body>
-    <!-- ======================================================================
-         1. STICKY NAVIGATION BAR
-         ====================================================================== -->
-    <header id="va-head"><div class="va-bar"><a class="brand" href="#top" aria-label="VectorAlgoAI Home">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 72 72" fill="none">
-              <circle cx="14" cy="15" r="7" fill="currentColor" />
-              <circle cx="28" cy="59" r="5" fill="currentColor" />
-              <circle cx="46" cy="14" r="4" fill="currentColor" />
-              <circle cx="9" cy="39" r="4" fill="currentColor" />
-              <path d="M22 33 38 11" stroke="currentColor" stroke-width="9" stroke-linecap="round" />
-              <path d="M35 42 48 24" stroke="currentColor" stroke-width="9" stroke-linecap="round" />
-              <path d="M40 58 56 36" stroke="currentColor" stroke-width="9" stroke-linecap="round" />
-              <path d="M55 29 66 14" stroke="currentColor" stroke-width="9" stroke-linecap="round" />
-            </svg>
-          </span>
-          <span class="brand-text">
-            <span class="brand-title">Vector Algo<span>AI</span></span>
-            <span class="brand-sub">“Edge Over Ego.”</span>
-          </span>
-        </a>
- <nav class="va-nav" id="va-links" aria-label="Main navigation"><div><button data-panel="va-Products" aria-controls="va-Products" aria-expanded="false">Products<svg aria-hidden="true" width="12" height="8" viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button><div class="va-panel" id="va-Products" hidden><p class="va-label">Products</p><div class="va-grid"><a class="va-item" href="https://app.vectoralgoai.com/" target="_blank" rel="noopener"><span class="va-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 15h8"/></svg></span><span><strong>Strategy Lab<em>2 FREE TESTS</em></strong><small>Test your rules after costs and review saved results.</small></span></a><a class="va-item" href="demo.html" target="_blank" rel="noopener"><span class="va-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h16M4 19h16M8 3v4m8 3v4m-6 3v4"/></svg></span><span><strong>Indicator Preview</strong><small>Try two studies together without signing up.</small></span></a><a class="va-item" href="demo.html#library" target="_blank" rel="noopener"><span class="va-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m5 10V4m6 16v-7m5 7V7"/></svg></span><span><strong>Indicator library</strong><small>Browse 140 indicators and statistical studies.</small></span></a><a class="va-item" href="#trade-inspector"><span class="va-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM4 10h16M10 10v9"/></svg></span><span><strong>Trade inspector</strong><small>Review entries and exits from 144 simulated trades.</small></span></a></div><div class="va-bottom"><a href="#expert-advisor">Expert Advisor →</a><a href="#pricing">View pricing</a></div></div></div><a href="#workflow">Examples</a><a href="#evidence">Evidence</a><a href="#pricing">Pricing</a><div><button data-panel="va-Resources" aria-controls="va-Resources" aria-expanded="false">Resources<svg aria-hidden="true" width="12" height="8" viewBox="0 0 12 8"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button><div class="va-panel" id="va-Resources" hidden><p class="va-label">Resources</p><div class="va-grid"><a class="va-item" href="#guide-first-backtest"><span class="va-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q6 2 2 5v14q5-3 10 0 5-3 10 0V5q-5-3-10 1v13"/></svg></span><span><strong>Quick-start guide</strong><small>Run your first backtest step by step.</small></span></a><a class="va-item" href="#guide-mnq"><span class="va-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18M4 14l5-6 5 4 6-8m-5 0h5v5"/></svg></span><span><strong>MNQ futures guide</strong><small>Set up a one-minute futures test.</small></span></a><a class="va-item" href="#faq"><span class="va-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3v.1M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0"/></svg></span><span><strong>FAQ</strong><small>Explore data, costs and billing.</small></span></a><a class="va-item" href="#risk-disclosure"><span class="va-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM12 7v5m0 4v.1"/></svg></span><span><strong>Risk disclosure</strong><small>Understand the limits of simulated results.</small></span></a></div><div class="va-bottom"><a href="VectorAlgoAI-FX-10Y.zip">Download FX data ↓</a><a href="mailto:info@vectoralgoai.com">Contact support</a></div></div></div><a href="#about">About</a></nav>
- <div class="va-actions"><a class="free-link" href="demo.html" target="_blank" rel="noopener">Indicator Preview</a><a class="launch" href="https://app.vectoralgoai.com/" target="_blank" rel="noopener">Sign in <span>↗</span></a><button id="va-toggle" aria-controls="va-links" aria-expanded="false">Menu</button></div></div></header>
+<style>
+#demo{scroll-margin-top:100px}.demoKey,.costPad label{display:flex;align-items:center;gap:14px;color:#d4def2;font-size:12px}.demoKey span:before{content:"";display:inline-block;width:14px;border-top:2px dashed #92acfd;vertical-align:middle;margin-right:6px}.demoKey span+span:before{border-top:2px solid #49e6c6}.demoKey button{margin-left:auto}
+#demo .chart-axis{color:#abbaCF}#demo .hero-card-meta{color:#cad7ec}.costPad{margin:18px 0 10px;padding-top:14px;border-top:1px solid #ffffff24}.costPad label{font-size:14px;justify-content:space-between;font-weight:600}.costPad output{color:#62efd3;font-variant-numeric:tabular-nums}.costPad input{width:100%;margin:12px 0 0;accent-color:#5eead4;cursor:pointer}#lesson{font-size:13px;color:#d1e4ff;line-height:1.55}.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:1160px;margin:32px auto 0}.tiers article{background:#fff;border:1px solid #d6dfec;border-radius:20px;padding:clamp(20px,2.1vw,32px);display:flex;flex-direction:column;box-shadow:0 12px 28px #122c5209;color:#102448}.tiers .trader{background:linear-gradient(145deg,#132e61,#091b39);border-color:#23477d;color:white;box-shadow:0 16px 38px #12346520}.planTop{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:36px;flex-wrap:wrap}.planTop h3{margin:0;font-size:21px;color:inherit}.planTop span{padding:5px 10px;border-radius:15px;background:#edf2fa;color:#4f6384;font-size:11px;font-weight:700}.trader .planTop span{background:#1b465b;color:#7bf4db}.tiers strong{color:inherit;font-size:38px;letter-spacing:-.05em;line-height:1.2;margin:20px 0 6px}.tiers small{font-size:14px;font-weight:500;letter-spacing:0}.tiers p,.planFine{color:#526685;font-size:13px;margin:0}.tiers .trader p{color:#c6d9fc}.tiers ul{padding:18px 0;margin:20px 0;border-top:1px solid #97a9c650;list-style:none;flex:1}.tiers li{position:relative;padding:6px 0 6px 24px;font-size:14px;line-height:1.45}.tiers li:before{position:absolute;left:0;content:"✓";font-weight:700;color:#008573}.trader li:before{color:#66e8ce}.tiers a{display:block;text-align:center;border-radius:10px;border:1px solid #c9d6ec;padding:12px 4px;color:#2154c6;font-weight:650;font-size:14px}.trader a{color:#06243b;background:#68ead6;border-color:transparent}.tiers a:hover{filter:brightness(.93);box-shadow:0 6px 16px #2c5bd119}.planFine{text-align:center;margin:22px auto 0}.tiers small{white-space:nowrap}
+@media(max-width:900px){.tiers{grid-template-columns:1fr;max-width:520px}.tiers strong{margin-top:10px}.tiers ul{margin:12px 0;padding:12px 0}.demoKey{gap:7px;flex-wrap:wrap}.demoKey button{padding:6px 9px}#demo .hero-kpi strong{font-size:clamp(14px,4vw,20px)}}</style></head>
+<body>
+
+<header id="va-head"><div class="va-bar"><a aria-label="VectorAlgoAI Home" class="brand" href="#top">
+<span aria-hidden="true" class="brand-mark">
+<svg fill="none" viewbox="0 0 72 72">
+<circle cx="14" cy="15" fill="currentColor" r="7"></circle>
+<circle cx="28" cy="59" fill="currentColor" r="5"></circle>
+<circle cx="46" cy="14" fill="currentColor" r="4"></circle>
+<circle cx="9" cy="39" fill="currentColor" r="4"></circle>
+<path d="M22 33 38 11" stroke="currentColor" stroke-linecap="round" stroke-width="9"></path>
+<path d="M35 42 48 24" stroke="currentColor" stroke-linecap="round" stroke-width="9"></path>
+<path d="M40 58 56 36" stroke="currentColor" stroke-linecap="round" stroke-width="9"></path>
+<path d="M55 29 66 14" stroke="currentColor" stroke-linecap="round" stroke-width="9"></path>
+</svg>
+</span>
+<span class="brand-text">
+<span class="brand-title">Vector Algo<span>AI</span></span>
+<span class="brand-sub">“Edge Over Ego.”</span>
+</span>
+</a>
+<nav aria-label="Main navigation" class="va-nav" id="va-links"><div><button aria-controls="va-Products" aria-expanded="false" data-panel="va-Products">Products<svg aria-hidden="true" height="8" viewbox="0 0 12 8" width="12"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7"></path></svg></button><div class="va-panel" hidden="" id="va-Products"><p class="va-label">Products</p><div class="va-grid"><a class="va-item" href="https://app.vectoralgoai.com/" rel="noopener" target="_blank"><span class="va-icon"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="22"><path d="M9 3h6M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 15h8"></path></svg></span><span><strong>Strategy Lab<em>2 FREE TESTS</em></strong><small>Test your rules after costs and review saved results.</small></span></a><a class="va-item" href="demo.html" rel="noopener" target="_blank"><span class="va-icon"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="22"><path d="M4 5h16M4 12h16M4 19h16M8 3v4m8 3v4m-6 3v4"></path></svg></span><span><strong>Indicator Preview</strong><small>Choose up to two of 140 studies.</small></span></a><a class="va-item" href="#demo"><span class="va-icon"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="22"><path d="M4 5h16v14H4zM4 10h16M10 10v9"></path></svg></span><span><strong>Cost simulator</strong><small>See how fees change an illustrative result.</small></span></a></div><div class="va-bottom"><a href="#expert-advisor">Expert Advisor →</a><a href="#pricing">View pricing</a></div></div></div><a href="#platform">How it works</a><a href="#pricing">Pricing</a><div><button aria-controls="va-Resources" aria-expanded="false" data-panel="va-Resources">Resources<svg aria-hidden="true" height="8" viewbox="0 0 12 8" width="12"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7"></path></svg></button><div class="va-panel" hidden="" id="va-Resources"><p class="va-label">Resources</p><div class="va-grid"><a class="va-item" href="#guide-first-backtest"><span class="va-icon"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="22"><path d="M12 6Q6 2 2 5v14q5-3 10 0 5-3 10 0V5q-5-3-10 1v13"></path></svg></span><span><strong>Quick-start guide</strong><small>Run your first backtest step by step.</small></span></a><a class="va-item" href="#faq"><span class="va-icon"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="22"><path d="M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3v.1M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0"></path></svg></span><span><strong>FAQ</strong><small>Explore data, costs and billing.</small></span></a><a class="va-item" href="#risk-disclosure"><span class="va-icon"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="22"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM12 7v5m0 4v.1"></path></svg></span><span><strong>Risk disclosure</strong><small>Understand the limits of simulated results.</small></span></a></div><div class="va-bottom"><a href="VectorAlgoAI-FX-10Y.zip">Download FX data ↓</a><a href="mailto:info@vectoralgoai.com">Contact support</a></div></div></div><a href="#about">About</a></nav>
+<div class="va-actions"><a class="launch" href="https://app.vectoralgoai.com/" rel="noopener" target="_blank">Sign in <span>↗</span></a><button aria-controls="va-links" aria-expanded="false" id="va-toggle">Menu</button></div></div></header>
 <main id="top">
-      <!-- ====================================================================
-           2. HERO SECTION
-           ==================================================================== -->
-      <section class="hero-section">
-        <div class="container hero-grid">
-          <div class="hero-copy">
-            <p class="kicker">
-              <span class="kicker-dot" aria-hidden="true"></span>
+
+<section class="hero-section">
+<div class="container hero-grid">
+<div class="hero-copy">
+<p class="kicker">
+<span aria-hidden="true" class="kicker-dot"></span>
               Edge Over Ego. Evidence Before Capital.
             </p>
-            <h1>You trust your strategy.<br /><em>Does it hold up?</em></h1>
-            <p class="hero-lead">
+<h1>You trust your strategy.<br/><em>Does it hold up?</em></h1>
+<p class="hero-lead">
               A backtest can look profitable until costs rise or the market changes. Test your rules on historical data, inspect each trade and see how the results hold up in a later period.</p>
-            <div class="hero-cta-group">
-              <a class="btn btn-primary" href="https://app.vectoralgoai.com/" target="_blank" rel="noopener">Run 2 free backtests ↗︎</a>
-              <a class="btn btn-secondary" href="demo.html" target="_blank" rel="noopener">Preview indicators ↗</a>
-            </div>
-            <div class="hero-trust">
-              <span>
-                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 8 14.5 16 6.5"/></svg>
+<div class="hero-cta-group">
+<a class="btn btn-primary" href="https://app.vectoralgoai.com/?start=sandbox" rel="noopener" target="_blank">Run a free backtest ↗</a>
+
+</div>
+<div class="hero-trust">
+<span>
+<svg aria-hidden="true" fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 20 20" width="15"><path d="M4 10.5 8 14.5 16 6.5"></path></svg>
                 No coding required
               </span>
-              <span>
-                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 8 14.5 16 6.5"/></svg>
+<span>
+<svg aria-hidden="true" fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 20 20" width="15"><path d="M4 10.5 8 14.5 16 6.5"></path></svg>
                 Inspect every trade
               </span>
-              <span>
-                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 8 14.5 16 6.5"/></svg>
+<span>
+<svg aria-hidden="true" fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 20 20" width="15"><path d="M4 10.5 8 14.5 16 6.5"></path></svg>
                 No card required
               </span>
-            </div>
-          </div>
+</div>
+</div>
 
-          <!-- Interactive VA-003 Equity Curve Preview Card -->
-          <div class="hero-card" aria-label="Public sample backtest VA-003">
-            <div class="hero-card-top">
-              <div>
-                <span class="hero-card-tag">Simulation · VA-003</span>
-                <h2>RSI2 Pullback</h2>
-                <p class="hero-card-meta">NASDAQ-100 proxy · Daily bars · Nov 2011–Nov 2026</p>
-              </div>
-              <span class="status-pill">Historical pass</span>
-            </div>
+<div aria-label="Interactive illustration with fictional trades" class="hero-card" id="demo"><div class="hero-card-top"><div><span class="hero-card-tag">Interactive demo · Fictional trades</span><h2>How much do costs take?</h2><p class="hero-card-meta">Illustrative numbers only. No market data or tested strategy.</p></div></div>
+<div aria-live="polite" class="hero-kpis tnum"><div class="hero-kpi"><small>Before costs</small><strong id="gross">—</strong></div><div class="hero-kpi"><small>Total costs</small><strong id="fees">—</strong></div><div class="hero-kpi hero-kpi--accent"><small>Net result</small><strong id="net">—</strong></div></div>
+<div class="demoKey"><span>Before costs</span><span>After costs</span><button class="replay-btn" id="replay" type="button">▷ Replay</button></div>
+<svg aria-label="Illustrative cumulative profit before and after costs across 48 fictional trades" class="equity-svg" role="img" viewbox="0 0 540 155"><defs><lineargradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#35e4bf" stop-opacity=".23"></stop><stop offset="1" stop-color="#35e4bf" stop-opacity="0"></stop></lineargradient></defs><path d="M5 22H535M5 58H535M5 94H535M5 130H535" stroke="#ffffff18"></path><path id="zero" stroke="#ffffff65" stroke-dasharray="3 5"></path><path fill="url(#wash)" id="fillarea"></path><path fill="none" id="before" stroke="#92acfd" stroke-dasharray="5 4" stroke-width="2.6"></path><path fill="none" id="after" stroke="#49e6c6" stroke-linejoin="round" stroke-width="3"></path><circle fill="#49e6c6" id="cursor" r="5"></circle></svg>
+<div class="chart-axis"><span>Start</span><span>24 trades</span><span>48 trades</span></div>
+<div class="costPad"><label for="fee">Cost per round trip <output for="fee" id="costOut">$4</output></label><input id="fee" max="18" min="0" step=".50" type="range" value="4"/><div class="chart-axis"><span>$0</span><span>Drag to change costs</span><span>$18</span></div></div>
+<div id="lesson">Adjust the slider to compare the same trades at different costs.</div></div>
+</div>
+</section>
 
-            <div class="hero-kpis tnum">
-              <div class="hero-kpi hero-kpi--accent">
-                <small>Cumulative Net Return</small>
-                <strong>+12.54%</strong>
-              </div>
-              <div class="hero-kpi">
-                <small>Closed Trades</small>
-                <strong>144</strong>
-              </div>
-              <div class="hero-kpi">
-                <small>Holdout Trades</small>
-                <strong>44</strong>
-              </div>
-            </div>
+<section aria-labelledby="problem-heading" class="contrast-band">
+<div class="container">
+<div class="contrast-header">
+<div>
+<p class="kicker">Why VectorAlgoAI</p>
+<h2 id="problem-heading">A good-looking backtest<br/><span>can hide a weak strategy.</span></h2>
+</div>
+<p>Before you risk money, check whether your rules still work after trading costs and on prices you haven’t used to design them.</p>
+</div>
+<div class="pillars-grid">
+<article class="pillar-card">
+<div aria-hidden="true" class="pillar-icon">
+<svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24" width="20"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+</div>
+<h3>Did the rules match your idea?</h3>
+<p>Review the entry, exit and risk settings before you run the test.</p>
+</article>
+<article class="pillar-card">
+<div aria-hidden="true" class="pillar-icon">
+<svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24" width="20"><path d="M3 17l6-6 4 4 8-8m-6 0h6v6"></path></svg>
+</div>
+<h3>Did fees erase the gain?</h3>
+<p>Include spread, slippage and commission to see what remains after each trade.</p>
+</article>
+<article class="pillar-card">
+<div aria-hidden="true" class="pillar-icon">
+<svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewbox="0 0 24 24" width="20"><path d="M4 20h16M6 16v-4m6 4V8m6 8V4"></path></svg>
+</div>
+<h3>Was it just a lucky streak?</h3>
+<p>Check the trade count and drawdown on a separate period before trusting the result.</p>
+</article>
+</div>
+</div>
+</section>
 
-            <div class="replay-bar" id="replay-toolbar" hidden>
-              <span class="replay-status" id="replay-status">144 recorded trades</span>
-              <button type="button" class="replay-btn" id="replay-trigger">
-                <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 4l10 6-10 6V4z"/></svg>
-                Replay equity curve
-              </button>
-            </div>
 
-            <svg class="equity-svg" id="equity-chart" viewBox="0 0 620 118" role="img" aria-label="Realized equity curve after costs across 144 closed trades">
-              <defs>
-                <linearGradient id="eq-grad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.32" />
-                  <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0" />
-                </linearGradient>
-                <clipPath id="eq-clip">
-                  <rect x="0" y="0" width="620" height="118" />
-                </clipPath>
-              </defs>
-              <path d="M12 22H608 M12 50H608 M12 78H608 M12 106H608" stroke="#334155" stroke-opacity="0.65" stroke-dasharray="3 4" />
-              <g clip-path="url(#eq-clip)">
-                <polygon
-                  points="12,114 12.0,97.0 16.1,100.0 20.3,99.2 24.4,99.2 28.6,98.3 32.7,97.7 36.8,95.6 41.0,92.7 45.1,93.3 49.2,91.0 53.4,89.5 57.5,89.1 61.7,89.3 65.8,88.5 69.9,91.6 74.1,92.3 78.2,90.9 82.4,89.9 86.5,87.6 90.6,87.5 94.8,87.0 98.9,83.0 103.1,83.6 107.2,86.7 111.3,80.0 115.5,83.1 119.6,80.7 123.8,79.1 127.9,77.5 132.0,80.7 136.2,78.9 140.3,75.1 144.4,74.5 148.6,71.7 152.7,74.9 156.9,75.4 161.0,74.6 165.1,73.1 169.3,76.3 173.4,79.5 177.6,75.0 181.7,78.5 185.8,81.6 190.0,84.7 194.1,79.8 198.2,79.8 202.4,82.9 206.5,77.3 210.7,76.1 214.8,75.3 218.9,73.8 223.1,74.3 227.2,68.7 231.4,69.4 235.5,69.1 239.6,66.0 243.8,65.7 247.9,64.6 252.1,62.4 256.2,65.6 260.3,68.8 264.5,72.0 268.6,70.7 272.8,68.1 276.9,69.5 281.0,67.1 285.2,67.8 289.3,71.0 293.4,74.1 297.6,69.5 301.7,71.3 305.9,74.5 310.0,72.9 314.1,76.1 318.3,74.0 322.4,77.1 326.6,80.3 330.7,78.4 334.8,77.2 339.0,76.1 343.1,73.9 347.2,72.3 351.4,72.0 355.5,76.6 359.7,41.1 363.8,39.8 367.9,39.3 372.1,39.8 376.2,43.2 380.4,49.8 384.5,47.9 388.6,48.0 392.8,46.9 396.9,39.5 401.1,34.2 405.2,35.0 409.3,34.1 413.5,33.7 417.6,33.0 421.8,36.3 425.9,40.8 430.0,40.6 434.2,39.9 438.3,38.4 442.4,39.5 446.6,34.8 450.7,33.9 454.9,37.3 459.0,38.1 463.1,37.0 467.3,35.4 471.4,34.6 475.6,33.0 479.7,32.4 483.8,31.2 488.0,33.6 492.1,31.8 496.2,30.3 500.4,29.3 504.5,25.9 508.7,24.1 512.8,19.2 516.9,17.3 521.1,15.5 525.2,13.4 529.4,16.9 533.5,20.3 537.6,18.9 541.8,17.8 545.9,16.9 550.1,16.1 554.2,19.5 558.3,20.3 562.5,20.5 566.6,18.4 570.8,13.6 574.9,13.4 579.0,13.6 583.2,13.5 587.3,13.4 591.4,13.7 595.6,13.0 599.7,16.5 603.9,17.1 608.0,20.6 608,114"
-                  fill="url(#eq-grad)"
-                />
-                <polyline
-                  id="equity-polyline"
-                  points="12.0,97.0 16.1,100.0 20.3,99.2 24.4,99.2 28.6,98.3 32.7,97.7 36.8,95.6 41.0,92.7 45.1,93.3 49.2,91.0 53.4,89.5 57.5,89.1 61.7,89.3 65.8,88.5 69.9,91.6 74.1,92.3 78.2,90.9 82.4,89.9 86.5,87.6 90.6,87.5 94.8,87.0 98.9,83.0 103.1,83.6 107.2,86.7 111.3,80.0 115.5,83.1 119.6,80.7 123.8,79.1 127.9,77.5 132.0,80.7 136.2,78.9 140.3,75.1 144.4,74.5 148.6,71.7 152.7,74.9 156.9,75.4 161.0,74.6 165.1,73.1 169.3,76.3 173.4,79.5 177.6,75.0 181.7,78.5 185.8,81.6 190.0,84.7 194.1,79.8 198.2,79.8 202.4,82.9 206.5,77.3 210.7,76.1 214.8,75.3 218.9,73.8 223.1,74.3 227.2,68.7 231.4,69.4 235.5,69.1 239.6,66.0 243.8,65.7 247.9,64.6 252.1,62.4 256.2,65.6 260.3,68.8 264.5,72.0 268.6,70.7 272.8,68.1 276.9,69.5 281.0,67.1 285.2,67.8 289.3,71.0 293.4,74.1 297.6,69.5 301.7,71.3 305.9,74.5 310.0,72.9 314.1,76.1 318.3,74.0 322.4,77.1 326.6,80.3 330.7,78.4 334.8,77.2 339.0,76.1 343.1,73.9 347.2,72.3 351.4,72.0 355.5,76.6 359.7,41.1 363.8,39.8 367.9,39.3 372.1,39.8 376.2,43.2 380.4,49.8 384.5,47.9 388.6,48.0 392.8,46.9 396.9,39.5 401.1,34.2 405.2,35.0 409.3,34.1 413.5,33.7 417.6,33.0 421.8,36.3 425.9,40.8 430.0,40.6 434.2,39.9 438.3,38.4 442.4,39.5 446.6,34.8 450.7,33.9 454.9,37.3 459.0,38.1 463.1,37.0 467.3,35.4 471.4,34.6 475.6,33.0 479.7,32.4 483.8,31.2 488.0,33.6 492.1,31.8 496.2,30.3 500.4,29.3 504.5,25.9 508.7,24.1 512.8,19.2 516.9,17.3 521.1,15.5 525.2,13.4 529.4,16.9 533.5,20.3 537.6,18.9 541.8,17.8 545.9,16.9 550.1,16.1 554.2,19.5 558.3,20.3 562.5,20.5 566.6,18.4 570.8,13.6 574.9,13.4 579.0,13.6 583.2,13.5 587.3,13.4 591.4,13.7 595.6,13.0 599.7,16.5 603.9,17.1 608.0,20.6"
-                  fill="none"
-                  stroke="#2dd4bf"
-                  stroke-width="2.5"
-                  stroke-linejoin="round"
-                />
-              </g>
-              <g class="replay-cursor" id="replay-cursor" aria-hidden="true">
-                <path d="M0 10V114" stroke="#5eead4" stroke-opacity="0.45" stroke-dasharray="3 4" />
-                <circle r="7" fill="#2dd4bf" fill-opacity="0.25" />
-                <circle r="3.5" fill="#99f6e4" />
-              </g>
-            </svg>
 
-            <div class="chart-axis">
-              <span>Trade 1</span>
-              <span>Holdout Boundary (Trade 100)</span>
-              <span>Trade 144</span>
-            </div>
 
-            <div class="hero-card-footer">
-              <span>Simulated after costs · Live results unverified</span>
-              <a href="#trade-inspector">
-                Inspect simulated fills
-                <span aria-hidden="true">→</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      <!-- ====================================================================
-           3. PROBLEM -> SOLUTION CONTRAST BAND
-           ==================================================================== -->
-      <section class="contrast-band" aria-labelledby="problem-heading">
-        <div class="container">
-          <div class="contrast-header">
-            <div>
-              <p class="kicker">What a profitable backtest can hide</p>
-              <h2 id="problem-heading">
-                More trades. Higher returns.<br />
-                <span>Then the strategy lost money.</span>
-              </h2>
-            </div>
-            <p>
-              In our EMA simulation, relaxing one rule lifted the initial return from +1.22% to +4.66%. On later data, the same change took returns from +2.03% to −1.50%. Both versions had too few later trades for a firm conclusion.
-            </p>
-          </div>
-
-          <div class="pillars-grid">
-            <article class="pillar-card">
-              <div class="pillar-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-              </div>
-              <h3>What changed?</h3>
-              <p>We lowered the RSI entry threshold from 50 to 45. Check both sets of rules and see why the second version took 16 more trades overall.</p>
-            </article>
-
-            <article class="pillar-card">
-              <div class="pillar-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8m-6 0h6v6"/></svg>
-              </div>
-              <h3>Did costs erase the gain?</h3>
-              <p>Double the modeled costs in this example. The revised strategy lost money in the later period even at the original costs.</p>
-            </article>
-
-            <article class="pillar-card">
-              <div class="pillar-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 16v-4m6 4V8m6 8V4"/></svg>
-              </div>
-              <h3>Enough trades to trust it?</h3>
-              <p>Only 10 and 13 trades closed in the later period. Both missed our minimum of 30. Keep researching before paper testing.</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <!-- ====================================================================
-           4. INTERACTIVE STRATEGY WORKBENCH (#workflow)
-           ==================================================================== -->
-      <section class="section-block" id="workflow" aria-labelledby="workflow-heading">
-        <div class="container">
-          <div class="section-header">
-            <p class="kicker">Three saved examples</p>
-            <h2 id="workflow-heading">What happens when one rule changes?</h2>
-            <p>
-              These VA strategies show how to read a backtest. Change the EMA cost assumptions below, or <a href="demo.html" target="_blank" rel="noopener" style="color:#2254cd;text-decoration:underline">open Indicator Preview ↗</a> to explore signals without signing up.</p>
-          </div>
-
-          <div class="workbench">
-            <div class="workbench-tabs" role="tablist" aria-label="Sample strategy experiments">
-              <button
-                type="button"
-                class="tab-btn"
-                role="tab"
-                id="tab-comparison"
-                aria-selected="true"
-                aria-controls="panel-comparison"
-                data-tab="comparison"
-              >
-                <span class="tab-code">VA-001</span>
-                EMA Reclaim Comparison
-              </button>
-              <button
-                type="button"
-                class="tab-btn"
-                role="tab"
-                id="tab-pullback"
-                aria-selected="false"
-                aria-controls="panel-pullback"
-                data-tab="pullback"
-              >
-                <span class="tab-code">VA-003</span>
-                RSI2 Pullback
-              </button>
-              <button
-                type="button"
-                class="tab-btn"
-                role="tab"
-                id="tab-breakout"
-                aria-selected="false"
-                aria-controls="panel-breakout"
-                data-tab="breakout"
-              >
-                <span class="tab-code">VA-005</span>
-                Bollinger Squeeze Breakout
-              </button>
-            </div>
-
-            <!-- TAB 1: VA-001 EMA Reclaim Comparison -->
-            <div class="workbench-panel" role="tabpanel" id="panel-comparison" aria-labelledby="tab-comparison">
-              <div class="wb-top-grid">
-                <div class="wb-brief">
-                  <div>
-                    <span class="wb-brief-label">1. Experiment Hypothesis</span>
-                    <h3>EMA Reclaim Parameter Test</h3>
-                    <p class="wb-market-meta">VA-001 · NASDAQ-100 proxy · 1-Hour Bars</p>
-                  </div>
-                  <blockquote>
-                    “Will lowering the RSI threshold from 50 to 45 capture more pullbacks without weakening results on the later holdout period?”
-                  </blockquote>
-                </div>
-
-                <div class="wb-rules">
-                  <h4>2. Rule Blueprint</h4>
-                  <dl class="rules-dl">
-                    <dt>Entry</dt>
-                    <dd>Go long at next open if EMA(20) &gt; EMA(50), close crosses above EMA(20), and RSI(14) clears the selected threshold.</dd>
-                    <dt>Exit</dt>
-                    <dd>Protective stop at 1.5 × ATR(14) and profit target at 3.0 × ATR(14) from entry fill.</dd>
-                    <dt>Risk</dt>
-                    <dd>25,000 simulated account units; position sized to risk 0.5% of equity per trade.</dd>
-                    <dt>Variable</dt>
-                    <dd>Only the RSI threshold changes (50 vs. 45). Identical data window and cost assumptions.</dd>
-                  </dl>
-                </div>
-              </div>
-
-              <div class="readiness-box">
-                <div class="readiness-header">
-                  <span class="readiness-badge">
-                    <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 6a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 6zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
-                    Deployment Readiness: Not Ready for Live Deployment
-                  </span>
-                  <span class="readiness-sub">Lowering the RSI threshold added trades but degraded holdout profitability.</span>
-                </div>
-                <div class="readiness-grid">
-                  <div>
-                    <strong>Holdout Sample Size:</strong> Below threshold. RSI &gt; 50 recorded 10 trades and RSI &gt; 45 recorded 13, against a 30-trade minimum.
-                  </div>
-                  <div>
-                    <strong>Holdout Profitability:</strong> Mixed. RSI &gt; 50 stayed positive at base (+2.03%) and 2× costs (+1.96%). RSI &gt; 45 lost money under both.
-                  </div>
-                </div>
-                <p class="readiness-next">
-                  <strong>Next step:</strong> Keep this experiment in research and test the chosen rules on a fresh out-of-sample window.
-                </p>
-              </div>
-
-              <details class="wb-accordion" open>
-                <summary>3. Compare Recorded Runs &amp; Cost Stress Scenarios</summary>
-                <div class="wb-accordion-body">
-                  <p class="footnote">
-                    Yahoo Finance ^NDX · 3,477 hourly bars · 20 Nov 2024 to 19 Nov 2026 · 30% chronological holdout starting 20 Apr 2026.
-                  </p>
-                  <div class="controls-bar" id="comparison-cost-control">
-                    <div class="control-field" style="max-width: 280px;">
-                      <label for="comparison-cost">Execution Cost Scenario</label>
-                      <select id="comparison-cost">
-                        <option value="base_cost">Base costs (1 pt spread · 0.5 pt slip/side)</option>
-                        <option value="double_cost">Double costs (2 pt spread · 1.0 pt slip/side)</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div data-cost-panel="base_cost">
-                    <div class="table-scroll" tabindex="0" role="region" aria-label="Base cost comparison table">
-                      <table class="data-table tnum">
-                        <thead>
-                          <tr>
-                            <th scope="col">Period</th>
-                            <th scope="col">Metric</th>
-                            <th scope="col">RSI &gt; 50</th>
-                            <th scope="col">RSI &gt; 45</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr><th scope="rowgroup" rowspan="4">Development</th><th scope="row">Closed trades</th><td>25</td><td>38</td></tr>
-                          <tr><th scope="row">Net return</th><td>+1.22%</td><td>+4.66%</td></tr>
-                          <tr><th scope="row">Profit factor</th><td>1.14</td><td>1.37</td></tr>
-                          <tr><th scope="row">Max drawdown</th><td>−4.48%</td><td>−4.70%</td></tr>
-                        </tbody>
-                        <tbody>
-                          <tr><th scope="rowgroup" rowspan="4">Holdout</th><th scope="row">Closed trades</th><td>10</td><td>13</td></tr>
-                          <tr><th scope="row">Net return</th><td class="cell-pos">+2.03%</td><td class="cell-warn">−1.50%</td></tr>
-                          <tr><th scope="row">Profit factor</th><td>1.69</td><td>0.77</td></tr>
-                          <tr><th scope="row">Max drawdown</th><td>−1.50%</td><td>−4.68%</td></tr>
-                        </tbody>
-                        <tbody>
-                          <tr><th scope="rowgroup" rowspan="4">Full Run</th><th scope="row">Closed trades</th><td>35</td><td>51</td></tr>
-                          <tr><th scope="row">Net return</th><td>+3.27%</td><td>+3.08%</td></tr>
-                          <tr><th scope="row">Profit factor</th><td>1.28</td><td>1.16</td></tr>
-                          <tr><th scope="row">Max drawdown</th><td>−4.48%</td><td>−5.41%</td></tr>
-                        </tbody>
-                      </table>
-                    </div>
-                    <p class="callout-warn">
-                      <strong>Finding:</strong> Both runs fell short of the 30-trade holdout minimum. Holdout net return dropped from <strong>+2.03%</strong> to <strong>−1.50%</strong> when the RSI threshold was lowered.
-                    </p>
-                  </div>
-
-                  <div data-cost-panel="double_cost" hidden>
-                    <div class="table-scroll" tabindex="0" role="region" aria-label="Double cost comparison table">
-                      <table class="data-table tnum">
-                        <thead>
-                          <tr>
-                            <th scope="col">Period</th>
-                            <th scope="col">Metric</th>
-                            <th scope="col">RSI &gt; 50</th>
-                            <th scope="col">RSI &gt; 45</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr><th scope="rowgroup" rowspan="4">Development</th><th scope="row">Closed trades</th><td>25</td><td>38</td></tr>
-                          <tr><th scope="row">Net return</th><td>+1.01%</td><td>+4.31%</td></tr>
-                          <tr><th scope="row">Profit factor</th><td>1.12</td><td>1.34</td></tr>
-                          <tr><th scope="row">Max drawdown</th><td>−4.47%</td><td>−4.70%</td></tr>
-                        </tbody>
-                        <tbody>
-                          <tr><th scope="rowgroup" rowspan="4">Holdout</th><th scope="row">Closed trades</th><td>10</td><td>13</td></tr>
-                          <tr><th scope="row">Net return</th><td class="cell-pos">+1.96%</td><td class="cell-warn">−1.56%</td></tr>
-                          <tr><th scope="row">Profit factor</th><td>1.66</td><td>0.76</td></tr>
-                          <tr><th scope="row">Max drawdown</th><td>−1.49%</td><td>−4.68%</td></tr>
-                        </tbody>
-                        <tbody>
-                          <tr><th scope="rowgroup" rowspan="4">Full Run</th><th scope="row">Closed trades</th><td>35</td><td>51</td></tr>
-                          <tr><th scope="row">Net return</th><td>+2.98%</td><td>+2.69%</td></tr>
-                          <tr><th scope="row">Profit factor</th><td>1.26</td><td>1.14</td></tr>
-                          <tr><th scope="row">Max drawdown</th><td>−4.47%</td><td>−5.47%</td></tr>
-                        </tbody>
-                      </table>
-                    </div>
-                    <p class="callout-warn">
-                      <strong>Finding at 2× costs:</strong> Both runs fell short of the 30-trade holdout minimum. Holdout net return went from <strong>+1.96%</strong> to <strong>−1.56%</strong> when the RSI threshold was lowered.
-                    </p>
-                  </div>
-
-                  <p class="footnote">
-                    <strong>Signal diagnosis:</strong> In development, lowering the threshold increased qualifying signals from 35 to 55; an open position blocked 10 and 17 of those signals, respectively.
-                  </p>
-                </div>
-              </details>
-
-              <details class="wb-accordion" id="comparison-inspector">
-                <summary>4. Inspect Individual Holdout Trades</summary>
-                <div class="wb-accordion-body">
-                  <div class="controls-bar" id="comparison-trade-controls">
-                    <div class="control-field" style="max-width: 180px;">
-                      <label for="comparison-run">Parameter Variant</label>
-                      <select id="comparison-run">
-                        <option value="50">RSI &gt; 50</option>
-                        <option value="45">RSI &gt; 45</option>
-                      </select>
-                    </div>
-                    <div class="control-field">
-                      <label for="comparison-trade">Holdout Trade</label>
-                      <select id="comparison-trade"></select>
-                    </div>
-                    <button type="button" class="btn-step" id="comparison-prev">Previous</button>
-                    <button type="button" class="btn-step" id="comparison-next">Next</button>
-                  </div>
-                  <p class="footnote" id="comparison-trade-context"></p>
-                  <div id="comparison-trade-details" aria-live="polite"></div>
-                  <p class="footnote">Times shown in America/New_York. Fill prices and P&amp;L are simulated.</p>
-                </div>
-              </details>
-            </div>
-
-            <!-- TAB 2: VA-003 RSI2 Pullback -->
-            <div class="workbench-panel" role="tabpanel" id="panel-pullback" aria-labelledby="tab-pullback" hidden>
-              <div class="wb-top-grid">
-                <div class="wb-brief">
-                  <div>
-                    <span class="wb-brief-label">1. Strategy Idea</span>
-                    <h3>RSI2 Mean-Reversion Pullback</h3>
-                    <p class="wb-market-meta">VA-003 · NASDAQ-100 proxy · Daily Bars</p>
-                  </div>
-                  <blockquote>
-                    “Buy a sharp two-day oversold dip inside a confirmed long-term uptrend. Exit when price closes back above its 5-day average, after 10 bars, or at the ATR stop.”
-                  </blockquote>
-                </div>
-
-                <div class="wb-rules">
-                  <h4>2. Rule Blueprint</h4>
-                  <dl class="rules-dl">
-                    <dt>Entry</dt>
-                    <dd>Daily close above SMA(200) and Wilder RSI(2) &lt; 10. Execute long at the next available open.</dd>
-                    <dt>Stop</dt>
-                    <dd>Initial protective stop placed 2.0 × Wilder ATR(14) below the signal close.</dd>
-                    <dt>Exit</dt>
-                    <dd>Next open after a daily close above SMA(5), or after 10 completed holding bars, unless stopped earlier.</dd>
-                    <dt>Risk</dt>
-                    <dd>One open position at a time; 0.5% equity risk per trade on 25,000 simulated units.</dd>
-                  </dl>
-                </div>
-              </div>
-
-              <div class="readiness-box readiness-box--candidate">
-                <div class="readiness-header">
-                  <span class="readiness-badge">
-                    <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"/></svg>
-                    Deployment Readiness: Paper-Validation Candidate
-                  </span>
-                  <span class="readiness-sub">Passed historical screen; selected for prospective paper tracking. Live deployment remains unverified.</span>
-                </div>
-                <div class="readiness-grid">
-                  <div>
-                    <strong>Holdout Sample &amp; Costs:</strong> Passed historical checks with 44 holdout trades. Profit factor was 1.74 at base costs and 1.72 at doubled costs.
-                  </div>
-                  <div>
-                    <strong>Prospective Paper Test:</strong> Protocol prepared on QQQ; requires at least 30 new closed paper trades before live capital review.
-                  </div>
-                </div>
-                <p class="readiness-next">
-                  <strong>Next step:</strong> Activate paper account tracking and log the full 144-trade historical ledger below.
-                </p>
-              </div>
-
-              <details class="wb-accordion" open>
-                <summary>3. View Recorded Summary Metrics</summary>
-                <div class="wb-accordion-body">
-                  <div class="wb-metrics-row tnum">
-                    <div class="wb-metric-tile">
-                      <small>Full-Run Net Return</small>
-                      <strong style="color: #0d9488;">+12.54%</strong>
-                    </div>
-                    <div class="wb-metric-tile">
-                      <small>Holdout Net Return</small>
-                      <strong style="color: #0d9488;">+3.04%</strong>
-                    </div>
-                    <div class="wb-metric-tile">
-                      <small>Holdout Trades</small>
-                      <strong>44</strong>
-                    </div>
-                  </div>
-                  <p class="footnote">
-                    November 2011 to November 2026 (3,770 daily bars). <a href="#evidence">Explore the complete VA-003 breakdown and 144-trade inspector below →</a>
-                  </p>
-                </div>
-              </details>
-            </div>
-
-            <!-- TAB 3: Bollinger Squeeze Breakout -->
-            <div class="workbench-panel" role="tabpanel" id="panel-breakout" aria-labelledby="tab-breakout" hidden>
-              <div class="wb-top-grid">
-                <div class="wb-brief">
-                  <div>
-                    <span class="wb-brief-label">1. Strategy Idea</span>
-                    <h3>Bollinger Squeeze Breakout</h3>
-                    <p class="wb-market-meta">VA-005 · NASDAQ-100 proxy · 1-Hour Bars</p>
-                  </div>
-                  <blockquote>
-                    “Buy an upside breakout after Bollinger Band width compresses to its lowest quintile. Use an ATR stop and take profit at 2× initial risk.”
-                  </blockquote>
-                </div>
-
-                <div class="wb-rules">
-                  <h4>2. Rule Blueprint</h4>
-                  <dl class="rules-dl">
-                    <dt>Entry</dt>
-                    <dd>Prior bar 20-period, 2-SD band width at or below its 20th percentile over 120 bars; enter at next open after close crosses above upper band.</dd>
-                    <dt>Stop</dt>
-                    <dd>1.5 × Wilder ATR(14) below the signal close.</dd>
-                    <dt>Target</dt>
-                    <dd>2.0 × initial stop distance above the entry fill.</dd>
-                    <dt>Costs</dt>
-                    <dd>1-point spread, 0.5 points slippage per side, zero commission.</dd>
-                  </dl>
-                </div>
-              </div>
-
-              <div class="readiness-box">
-                <div class="readiness-header">
-                  <span class="readiness-badge">
-                    <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 6a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 6zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>
-                    Deployment Readiness: Not Ready for Live Deployment
-                  </span>
-                  <span class="readiness-sub">Insufficient sample size and negative net return across both periods.</span>
-                </div>
-                <div class="readiness-grid">
-                  <div>
-                    <strong>Sample Size:</strong> Below threshold. Recorded 22 development trades and 8 holdout trades (minimum 30 per period required).
-                  </div>
-                  <div>
-                    <strong>Holdout Profitability:</strong> Negative. Net holdout return was −1.14% after modeled execution costs.
-                  </div>
-                </div>
-                <p class="readiness-next">
-                  <strong>Next step:</strong> Revise compression filter or timeframe and run a fresh hypothesis before re-evaluating.
-                </p>
-              </div>
-
-              <details class="wb-accordion" open>
-                <summary>3. View Recorded Summary Metrics</summary>
-                <div class="wb-accordion-body">
-                  <div class="wb-metrics-row tnum">
-                    <div class="wb-metric-tile">
-                      <small>Full-Run Net Return</small>
-                      <strong style="color: #dc2626;">−2.72%</strong>
-                    </div>
-                    <div class="wb-metric-tile">
-                      <small>Holdout Net Return</small>
-                      <strong style="color: #dc2626;">−1.14%</strong>
-                    </div>
-                    <div class="wb-metric-tile">
-                      <small>Holdout Trades</small>
-                      <strong>8</strong>
-                    </div>
-                  </div>
-                  <p class="footnote">
-                    November 2024 to November 2026. Both periods lost money after modeled spread and slippage.
-                  </p>
-                </div>
-              </details>
-
-              <div class="eval-sim-card" id="eval-rule-sim" aria-live="polite">
-                <div class="eval-sim-head">
-                  <h5>Challenge Rule Stress Check (Evaluation Model Benchmark)</h5>
-                  <span class="eval-verdict eval-verdict--warn" id="eval-sim-badge">Checking…</span>
-                </div>
-                <div class="controls-bar" style="margin: 8px 0 4px;">
-                  <div class="control-field" style="max-width: 240px;">
-                    <label for="eval-model-select">Evaluation Rule Profile</label>
-                    <select id="eval-model-select">
-                      <option value="1step">1-Step Style (12% Target · 3% Daily · 6% Max Loss)</option>
-                      <option value="2step">2-Step P1 Style (8% Target · 3% Daily · 10% Max Loss)</option>
-                    </select>
-                  </div>
-                  <div class="control-field" style="max-width: 200px;">
-                    <label for="eval-account-select">Simulated Account Size</label>
-                    <select id="eval-account-select">
-                      <option value="25000">25,000 units</option>
-                      <option value="50000">50,000 units</option>
-                      <option value="100000" selected>100,000 units</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="eval-sim-grid tnum" id="eval-sim-tiles"></div>
-                <p class="footnote" id="eval-sim-note"></p>
-              </div>
-            </div>
-          </div>
-
-          <p class="workbench-caption">
-            These saved simulations use the full research engine. <a href="demo.html" target="_blank" rel="noopener">Indicator Preview ↗</a> uses a simpler model and different data. <a href="#pricing">See supported markets and plans →</a>
-          </p>
-        </div>
-      </section>
-
-      <!-- ====================================================================
-           5. PUBLIC EVIDENCE & 144-TRADE LEDGER (#evidence)
-           ==================================================================== -->
-      <section class="section-block section-subtle" id="evidence" aria-labelledby="evidence-heading">
-        <div class="container">
-          <div class="evidence-top">
-            <div>
-              <p class="kicker">Public Evidence · VA-003</p>
-              <h2 id="evidence-heading">How RSI2 Pullback passed the historical screen</h2>
-              <p>
-                Audit the exact rules, chronological development/holdout split, 2× cost stress test, and every single simulated fill from the 15-year test.
-              </p>
-            </div>
-
-            <aside class="split-card" aria-label="Historical split summary">
-              <div class="split-card-head">
-                <span class="check-badge" aria-hidden="true">✓</span>
-                <span>Passed Historical Holdout Checks</span>
-              </div>
-              <p>Profit factor held at <strong>1.74</strong> (base costs) and <strong>1.72</strong> (2× costs).</p>
-              <div class="split-bar" aria-hidden="true">
-                <span></span>
-                <span></span>
-              </div>
-              <div class="split-labels tnum">
-                <span>100 Development Trades</span>
-                <span>44 Holdout Trades</span>
-              </div>
-            </aside>
-          </div>
-
-          <div class="evidence-kpis tnum">
-            <div class="ev-kpi ev-kpi--pos">
-              <small>Full-Run Net Return</small>
-              <strong>+12.54%</strong>
-            </div>
-            <div class="ev-kpi">
-              <small>Profit Factor</small>
-              <strong>1.61</strong>
-            </div>
-            <div class="ev-kpi ev-kpi--neg">
-              <small>Max Drawdown</small>
-              <strong>−4.31%</strong>
-            </div>
-            <div class="ev-kpi">
-              <small>Closed Trades</small>
-              <strong>144</strong>
-            </div>
-          </div>
-
-          <div class="evidence-rules-grid">
-            <div class="ev-box">
-              <h3>Tested Rule Specification</h3>
-              <ol>
-                <li>At the daily close, require price above its 200-day moving average and Wilder RSI(2) below 10.</li>
-                <li>Buy at the next available open (one position at a time). Place a protective stop 2.0 × Wilder ATR(14) below the signal close.</li>
-                <li>Exit at the next open after a close above SMA(5) or after 10 completed holding bars, unless stopped earlier.</li>
-              </ol>
-              <p class="footnote">
-                Yahoo Finance ^NDX cash-index proxy · 3,770 daily bars · 21 Nov 2011–18 Nov 2026 · 30% chronological holdout · 1-pt spread, 0.5-pt slip/side, 0.5% risk on 25,000 units.
-              </p>
-            </div>
-
-            <div class="ev-box">
-              <h3>Validation Gate Criteria</h3>
-              <ul>
-                <li><strong>Minimum sample size:</strong> At least 30 trades per split (observed: 100 development, 44 holdout).</li>
-                <li><strong>Profitability threshold:</strong> Positive net return and profit factor ≥ 1.10 in both splits.</li>
-                <li><strong>Out-of-sample retention:</strong> Holdout profit factor retains ≥ 70% of development and drawdown stays within 25%.</li>
-                <li><strong>Cost resilience:</strong> Both base-cost and double-cost reruns pass all criteria.</li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="ev-card-full">
-            <h3>Development, Holdout &amp; Cost Stress Comparison</h3>
-            <div class="table-scroll" tabindex="0" role="region" aria-label="VA-003 performance table">
-              <table class="data-table tnum">
-                <thead>
-                  <tr>
-                    <th scope="col">Sample Window</th>
-                    <th scope="col">Trades</th>
-                    <th scope="col">Net Return</th>
-                    <th scope="col">Profit Factor</th>
-                    <th scope="col">Max Drawdown</th>
-                    <th scope="col">Net Return at 2× Costs</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row">Full Run</th>
-                    <td>144</td>
-                    <td class="cell-pos">+12.54%</td>
-                    <td>1.61</td>
-                    <td class="cell-warn">−4.31%</td>
-                    <td class="cell-pos">+11.20%</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Development (70%)</th>
-                    <td>100</td>
-                    <td class="cell-pos">+9.22%</td>
-                    <td>1.57</td>
-                    <td class="cell-warn">−4.31%</td>
-                    <td class="cell-pos">+8.01%</td>
-                  </tr>
-                  <tr class="table-highlight-row">
-                    <th scope="row">Holdout (30%)</th>
-                    <td>44</td>
-                    <td class="cell-pos">+3.04%</td>
-                    <td>1.74</td>
-                    <td class="cell-warn">−1.66%</td>
-                    <td class="cell-pos">+2.95%</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p class="footnote">
-              Returns are cumulative within each sample. VA-003 was selected after screening six models, so prospective paper validation on fresh data is pending. Simulated performance does not guarantee future results (<a href="#risk-disclosure">Risk Disclosure</a>).
-            </p>
-          </div>
-
-          <div class="ev-card-full" id="trade-inspector">
-            <h3>Interactive Trade Fill Inspector (All 144 Simulated Trades)</h3>
-            <div class="controls-bar">
-              <div class="control-field">
-                <label for="sample-trade">Select Recorded Trade</label>
-                <select id="sample-trade"></select>
-              </div>
-              <button type="button" class="btn-step" id="sample-prev">Previous</button>
-              <button type="button" class="btn-step" id="sample-next">Next</button>
-            </div>
-            <div id="sample-details" aria-live="polite"></div>
-            <p class="footnote">
-              Dates follow the New York trading calendar. Daily bars identify execution dates; prices reflect simulated fills and initial stop levels.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- ====================================================================
-           6. PLATFORM CAPABILITIES BENTO GRID (#platform)
-           ==================================================================== -->
-      <section class="section-block" id="platform" aria-labelledby="platform-heading">
-        <div class="container">
-          <div class="section-header centered">
-            <p class="kicker">Strategy Lab</p>
-            <h2 id="platform-heading">From trading idea to paper test</h2>
-            <p>Review the rules, account for trading costs and decide whether your idea has enough evidence for a paper test.</p>
-          </div>
-
-          <div class="bento-grid">
-            <article class="bento-card bento-card--featured">
-              <div>
-                <span class="bento-step-pill">01 · BLUEPRINT</span>
-                <div class="bento-icon bento-icon--blue" aria-hidden="true">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                </div>
-                <h3>Rule Blueprint</h3>
-                <p>
+<section aria-labelledby="platform-heading" class="section-block" id="platform">
+<div class="container">
+<div class="section-header centered">
+<p class="kicker">Strategy Lab</p>
+<h2 id="platform-heading">From trading idea to paper test</h2>
+<p>Review the rules, account for trading costs and decide whether your idea has enough evidence for a paper test.</p>
+</div>
+<div class="bento-grid">
+<article class="bento-card bento-card--featured">
+<div>
+<span class="bento-step-pill">01 · BLUEPRINT</span>
+<div aria-hidden="true" class="bento-icon bento-icon--blue">
+<svg fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="22"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" x2="8" y1="13" y2="13"></line><line x1="16" x2="8" y1="17" y2="17"></line></svg>
+</div>
+<h3>Rule Blueprint</h3>
+<p>
                   Describe a setup in plain English. Check how the AI interpreted your entry, exit and risk rules before you run the test.
                 </p>
-                <div class="blueprint-preview">
-                  <span class="blueprint-preview-tag">VA-003 Example · Verified Entry Rule</span>
-                  <p>“Buy at next open when close &gt; SMA(200) and Wilder RSI(2) &lt; 10.”</p>
-                </div>
-              </div>
-              <div class="bento-motion-rail" aria-hidden="true"><span class="bento-motion-pulse"></span></div>
-            </article>
-
-            <article class="bento-card">
-              <div>
-                <span class="bento-step-pill">02 · ENGINE</span>
-                <div class="bento-icon bento-icon--teal" aria-hidden="true">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-                </div>
-                <h3>Cost-Aware Backtest Engine</h3>
-                <p>
+<div class="blueprint-preview">
+<span class="blueprint-preview-tag">Illustrative entry rule</span>
+<p>“Buy at next open when close &gt; SMA(200) and Wilder RSI(2) &lt; 10.”</p>
+</div>
+</div>
+<div aria-hidden="true" class="bento-motion-rail"><span class="bento-motion-pulse"></span></div>
+</article>
+<article class="bento-card">
+<div>
+<span class="bento-step-pill">02 · ENGINE</span>
+<div aria-hidden="true" class="bento-icon bento-icon--teal">
+<svg fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="22"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+</div>
+<h3>Cost-Aware Backtest Engine</h3>
+<p>
                   Configure spread, slippage, and commission. Analyze net performance across chronological splits, inspect individual entry/exit prices, and export full CSV trade ledgers.
                 </p>
-              </div>
-              <div class="bento-motion-rail" aria-hidden="true"><span class="bento-motion-pulse"></span></div>
-            </article>
-
-            <article class="bento-card">
-              <div>
-                <span class="bento-step-pill">03 · DIAGNOSIS</span>
-                <div class="bento-icon bento-icon--amber" aria-hidden="true">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                </div>
-                <h3>Strategy Diagnosis</h3>
-                <p>
+</div>
+<div aria-hidden="true" class="bento-motion-rail"><span class="bento-motion-pulse"></span></div>
+</article>
+<article class="bento-card">
+<div>
+<span class="bento-step-pill">03 · DIAGNOSIS</span>
+<div aria-hidden="true" class="bento-icon bento-icon--amber">
+<svg fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="22"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line></svg>
+</div>
+<h3>Strategy Diagnosis</h3>
+<p>
                   Pinpoint why a strategy struggled—whether too few signals qualified, existing positions blocked valid entries, or edge decayed during the holdout window.
                 </p>
-              </div>
-              <div class="bento-motion-rail" aria-hidden="true"><span class="bento-motion-pulse"></span></div>
-            </article>
+</div>
+<div aria-hidden="true" class="bento-motion-rail"><span class="bento-motion-pulse"></span></div>
+</article>
+<article class="bento-card">
+<div>
+<span class="bento-step-pill">04 · READINESS</span>
+<div aria-hidden="true" class="bento-icon bento-icon--violet">
+<svg fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="22"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+</div>
+<h3>Deployment Readiness Checks</h3>
+<p>Check trade counts, drawdown and profit factor in the holdout before deciding what to investigate next.</p>
+</div>
+<div aria-hidden="true" class="bento-motion-rail"><span class="bento-motion-pulse"></span></div>
+</article>
+</div>
+</div>
+</section>
 
-            <article class="bento-card">
-              <div>
-                <span class="bento-step-pill">04 · READINESS</span>
-                <div class="bento-icon bento-icon--violet" aria-hidden="true">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                </div>
-                <h3>Deployment Readiness Checks</h3>
-                <p>
-                  Automated gates evaluate trade sample size, profit factor retention, drawdown stability, and 2× cost resilience to classify ideas for further research or controlled paper testing.
-                </p>
-              </div>
-              <div class="bento-motion-rail" aria-hidden="true"><span class="bento-motion-pulse"></span></div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <!-- ====================================================================
-           7. PRICING (#pricing) & FOUNDERS (#about)
-           ==================================================================== -->
-      <section id="expert-advisor" aria-labelledby="eaTitle">
+<section aria-labelledby="eaTitle" id="expert-advisor">
 <style>
 #expert-advisor{background:radial-gradient(ellipse at 86% 20%,#193e74,transparent 58%),#091932;color:white;padding:clamp(42px,5vw,75px) 0;scroll-margin-top:84px}
 #expert-advisor .container{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center}
@@ -3331,11 +2688,11 @@ html{scroll-padding-top:88px}
 @media(max-width:820px){#expert-advisor .container{grid-template-columns:1fr;gap:26px}}
 @media(prefers-reduced-motion:no-preference){#eaFlow button,#eaFlow span{transition:background .25s,border-color .25s}#eaFlow button[aria-pressed=true] span{animation:earipple 2s ease-out 2}@keyframes earipple{from{box-shadow:0 0 0 0 #67e7d55c}to{box-shadow:0 0 0 10px transparent}}}
 </style>
-<div class="container"><div><small>EXPERT ADVISOR &nbsp; / &nbsp; METATRADER</small>
+<div class="container"><div><small>EXPERT ADVISOR   /   METATRADER</small>
 <h2>From your strategy to an Expert Advisor.</h2>
 <p>Choose the backtest you trust. Confirm your rules and download your EA brief today. We plan to turn those rules into a custom trading robot for your MetaTrader demo account.</p>
-<a href="demo.html#ea" target="_blank" rel="noopener">Create my EA brief ↗</a></div>
-<div id="eaFlow" role="group" aria-label="Explore the steps to an Expert Advisor">
+<a href="demo.html#ea" rel="noopener" target="_blank">Create my EA brief ↗</a></div>
+<div aria-label="Explore the steps to an Expert Advisor" id="eaFlow" role="group">
 <button aria-pressed="true"><span>01</span>Review your strategy</button>
 <button aria-pressed="false"><span>02</span>Approve the EA brief</button>
 <button aria-pressed="false"><span>03</span>Test your EA<em>Planned</em></button>
@@ -3343,857 +2700,206 @@ html{scroll-padding-top:88px}
 <script>
 (()=>{const flow=document.getElementById('eaFlow'),steps=flow.querySelectorAll('button'),notes=[flow.querySelector('p').textContent,'Choose MT4 or MT5, then confirm the tested rules. Download a JSON brief with your settings and simulation results.','We plan to deliver an EA for your MetaTrader demo account. Compare its trades with the backtest before considering live use. No robot is generated here yet.'];steps.forEach((b,i)=>b.onclick=()=>{steps.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));flow.querySelector('p').textContent=notes[i]})})();
 </script></section>
-<section class="section-block section-subtle" id="pricing" aria-labelledby="pricing-heading">
-        <div class="container pricing-grid">
-          <div class="pricing-info">
-            <p class="kicker">Founding Beta</p>
-            <h2 id="pricing-heading">Your first two backtests are free.</h2>
-            <p>
-              Create a Strategy Lab account without a card. Each completed backtest counts once, including reruns. Failed attempts and opening saved results are free.
-            </p>
-
-            <div class="coverage-panel" id="plan-coverage">
-              <h3>Where should I start?</h3>
-              <dl class="coverage-dl">
-                <dt>Indicator Preview · No signup</dt><dd>Combine two of 140 studies on daily FX data, practice bars or your own CSV. Explore as often as you like.</dd>
-                <dt>Strategy Lab · Free account</dt><dd>Describe your rules, check costs and review results on later data. Run two backtests and keep access to saved results.</dd>
-                <dt>Markets and timeframes</dt><dd>258 entries across eight market groups, plus custom Yahoo tickers. Choose 15 minutes, 1 hour, 4 hours or daily bars, subject to data availability.</dd>
-              </dl>
-              <p>NAS100 and US30 use cash indices. XAUUSD uses gold futures as a proxy. Broker prices may differ.</p>
-            </div>
-          </div>
-
-          <article class="price-card">
-            <span class="price-badge">AFTER YOUR TWO FREE TESTS</span>
-            <h3>VectorAlgoAI Pro</h3>
-            <div class="price-amount tnum">
-              <strong>€18.99</strong>
-              <span>/ month</span>
-            </div>
-            <ul class="price-features">
-              <li>
-                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 8 14.5 16 6.5"/></svg>
-                Write your strategy in plain English and verify the rules
-              </li>
-              <li>
-                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 8 14.5 16 6.5"/></svg>
-                Check trading costs and performance on later data
-              </li>
-              <li>
-                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 8 14.5 16 6.5"/></svg>
-                Saved research archive, side-by-side comparisons &amp; CSV trade export
-              </li>
-              <li>
-                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 8 14.5 16 6.5"/></svg>
-                MNQ 1-minute futures EMA Reclaim tester
-              </li>
-            </ul>
-            <a
-              class="btn btn-primary"
-              href="https://app.vectoralgoai.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Start with 2 free tests
-              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 15 15 5M7 5h8v8" />
-              </svg>
-            </a>
-            <small class="price-fineprint">
-              Subscribe through Stripe only when you want more backtests. No automatic charge after the free tests. Cancel anytime.
-            </small>
-          </article>
-        </div>
-      </section>
-
-      <section class="founders-band" id="about" aria-labelledby="about-heading">
-        <div class="container founders-grid">
-          <div>
-            <p class="kicker">Why We Built This</p>
-            <h2 id="about-heading">Edge Over Ego. Evidence Before Capital.</h2>
-          </div>
-          <div class="founders-story">
-            <p>
+<section class="section-block section-subtle" id="pricing"><div class="container">
+<div class="section-header centered"><p class="kicker">Plans &amp; pricing</p><h2>Start with two free backtests.</h2><p>No card required. Subscribe only when you want to test more strategies.</p></div>
+<div class="tiers">
+<article><div class="planTop"><h3>Explorer</h3></div><strong>€0</strong><p>Free forever</p><ul><li>Indicator library</li><li>Combine two studies</li><li>2 saved backtests per account</li><li>Strategy library preview</li></ul><a href="https://app.vectoralgoai.com/">Start free →</a></article>
+<article class="trader"><div class="planTop"><h3>Trader</h3><span>Available now</span></div><strong>€18.99 <small>/ month</small></strong><p>Proposed standard price €19.99/month</p><ul><li>All 140 indicators</li><li>Backtests beyond the free limit</li><li>Historical market data</li><li>Custom strategy rules</li><li>Trade replay, comparison and CSV export</li></ul><a href="https://app.vectoralgoai.com/">Sign in to subscribe →</a></article>
+<article><div class="planTop"><h3>Quant Pro</h3><span>Planned</span></div><strong>€49.99 <small>/ month</small></strong><p>Proposed price · Not yet available</p><ul><li>Everything in Trader</li><li>Monte Carlo analysis</li><li>Walk-forward testing</li><li>AI strategy diagnostics</li><li>Portfolio analysis</li></ul><a href="mailto:info@vectoralgoai.com?subject=Quant%20Pro%20interest">Request early access ↗</a></article></div>
+<p class="planFine">Trader is billed monthly through Stripe. Cancel in Plan &amp; billing → Manage billing. Free accounts never upgrade automatically.</p></div></section>
+<section aria-labelledby="about-heading" class="founders-band" id="about">
+<div class="container founders-grid">
+<div>
+<p class="kicker">Why We Built This</p>
+<h2 id="about-heading">Edge Over Ego. Evidence Before Capital.</h2>
+</div>
+<div class="founders-story">
+<p>
               It’s easy to remember the trades that worked. We built VectorAlgoAI so independent traders can review every simulated win and loss, see the effect of costs and question their own assumptions.
             </p>
-            <p>
+<p>
               A useful test can change your mind. Save the evidence behind each decision, whether you revise a rule, drop an idea or take it into paper testing.
             </p>
-            <div class="founders-list">
-              <div class="founder-person">
-                <span class="founder-avatar" aria-hidden="true">PK</span>
-                <div>
-                  <strong>Praveen Kumar</strong>
-                  <small>Co-founder · Trading &amp; Strategy</small>
-                </div>
-              </div>
-              <div class="founder-person">
-                <span class="founder-avatar" aria-hidden="true">SM</span>
-                <div>
-                  <strong>Sandhya Moni</strong>
-                  <small>Co-founder · Product &amp; Technology</small>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+<div class="founders-list">
+<div class="founder-person">
+<span aria-hidden="true" class="founder-avatar">PK</span>
+<div>
+<strong>Praveen Kumar</strong>
+<small>Co-founder · Trading &amp; Strategy</small>
+</div>
+</div>
+<div class="founder-person">
+<span aria-hidden="true" class="founder-avatar">SM</span>
+<div>
+<strong>Sandhya Moni</strong>
+<small>Co-founder · Product &amp; Technology</small>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
 
-      <!-- ====================================================================
-           8. QUICK-START GUIDE & FAQ ACCORDIONS (#guide, #faq)
-           ==================================================================== -->
-      <section class="section-block" aria-label="Quick-Start Guide and Frequently Asked Questions">
-        <div class="container resources-grid">
-          <!-- Left Column: Quick-Start Guide -->
-          <div class="resource-col" id="guide">
-            <p class="kicker">Quick-Start Guide</p>
-            <h2>How to use VectorAlgoAI</h2>
-            <p>Run your first backtest in minutes using the VA-003 starter template.</p>
+<section aria-label="Quick-Start Guide and Frequently Asked Questions" class="section-block">
+<div class="container resources-grid">
 
-            <div class="accordion-stack">
-              <details class="acc-item" id="guide-first-backtest" open>
-                <summary>1. Run your first backtest (VA-003 starter)</summary>
-                <div class="acc-body">
-                  <ol>
-                    <li>Sign in and open <strong>Strategy Library</strong>. Under <strong>Index Proxies</strong>, select <strong>VA-003 · RSI2 pullback in a long-term uptrend</strong> and click <strong>Open as new research draft</strong>.</li>
-                    <li>Click <strong>Build Rule Blueprint</strong>, verify the market, timeframe, entry, exit, and sizing rules, then click <strong>Approve &amp; Run Backtest</strong>.</li>
-                    <li>On <strong>Backtest Results</strong>, click <strong>Run Backtest</strong> to inspect performance alongside modeled trading costs.</li>
-                  </ol>
-                  <div class="prompt-copy-box">
-                    <label for="starter-prompt">Or paste this starter prompt into New Strategy (NAS100 · 1d):</label>
-                    <input id="starter-prompt" type="text" readonly value="VA-003: RSI2 pullback in a long-term uptrend" />
-                    <div class="prompt-copy-actions">
-                      <button type="button" class="btn-copy" id="copy-prompt-btn">Copy starter prompt</button>
-                      <span class="copy-feedback" id="copy-status" role="status" aria-live="polite"></span>
-                    </div>
-                  </div>
-                </div>
-              </details>
+<div class="resource-col" id="guide">
+<p class="kicker">Quick-Start Guide</p>
+<h2>How to use VectorAlgoAI</h2>
+<p>From a trading idea to your first saved result.</p>
+<div class="accordion-stack"><details class="acc-item" id="guide-first-backtest"><summary>1. Choose a starting point</summary><div class="acc-body"><p>Try a guest example, or sign in and open Strategy library. Choose Use in builder to edit a starter.</p></div></details><details class="acc-item" id="guide-market"><summary>2. Check your rules and costs</summary><div class="acc-body"><p>Select a market and timeframe, enter your costs, then choose Review rules. Edit any misunderstood conditions before approving.</p></div></details><details class="acc-item" id="guide-read-results"><summary>3. Inspect the result</summary><div class="acc-body"><p>Select Run and save. Start with the verdict, check the holdout, then open a trade to review the entry and exit.</p></div></details><details class="acc-item" id="guide-troubleshooting"><summary>4. Why did I get so few trades?</summary><div class="acc-body"><p>Check the historical dates and market sessions. Short intraday windows and strict filters can leave too few trades for a useful conclusion.</p></div></details></div>
+</div>
 
-              <details class="acc-item" id="guide-read-results">
-                <summary>2. Read results, holdouts &amp; trade fills</summary>
-                <div class="acc-body">
-                  <ol>
-                    <li><strong>Check costs &amp; coverage:</strong> Review the date range, trade count, net return, and max drawdown.</li>
-                    <li><strong>Evaluate the holdout:</strong> Verify whether the strategy held up on later data held aside during development and check trade count sufficiency.</li>
-                    <li><strong>Inspect fills:</strong> Open <strong>Trade Journal</strong>, <strong>Strategy Diagnosis</strong>, and <strong>Deployment Readiness</strong>, or download the CSV ledger.</li>
-                  </ol>
-                </div>
-              </details>
+<div class="resource-col" id="faq">
+<p class="kicker">FAQ</p>
+<h2>Frequently asked questions</h2>
+<p>Answers on data, execution modeling, validation, and billing.</p>
+<div class="accordion-stack"><details class="acc-item" id="guest"><summary>Can I try it without signing up?</summary><div class="acc-body"><p>Yes. You can try two preset examples per browser. Your account includes two separate saved tests for your own strategies.</p></div></details><details class="acc-item" id="limits"><summary>What counts as a free test?</summary><div class="acc-body"><p>Each newly saved result counts, even with no trades. Reviewing rules, opening saved results and practicing with indicators are free.</p></div></details><details class="acc-item" id="coverage"><summary>Which markets can I test?</summary><div class="acc-body"><p>Indices, futures, forex, commodities, crypto, ETFs and stocks are available. History varies by ticker and timeframe. Yahoo Finance proxies can differ from broker prices.</p></div></details><details class="acc-item" id="live"><summary>Does a good result mean I should trade live?</summary><div class="acc-body"><p>No. Simulations can miss real execution costs and risks. Repeated changes using the same holdout can make a weak strategy look successful.</p></div></details></div>
+</div>
+</div>
+</section>
 
-              <details class="acc-item" id="guide-mnq">
-                <summary>3. Test MNQ EMA Reclaim (1-minute futures)</summary>
-                <div class="acc-body">
-                  <ol>
-                    <li>Open <strong>Dashboard</strong> and select <strong>MNQ EMA Reclaim</strong> under <strong>Dashboard view</strong>.</li>
-                    <li>Load historical 1-minute contract bars from Databento (when available) or upload compatible 1-minute MNQ bars.</li>
-                    <li>Set <strong>All-in cost per round trip (USD)</strong> and click <strong>Run EMA Reclaim</strong>.</li>
-                  </ol>
-                </div>
-              </details>
 
-              <details class="acc-item" id="guide-troubleshooting">
-                <summary>4. Troubleshooting common questions</summary>
-                <div class="acc-body">
-                  <p><strong>Run Backtest disabled?</strong> Ensure you clicked <em>Approve &amp; Run Backtest</em> on the Rule Blueprint, or selected valid market data and a positive round-trip cost in MNQ.</p>
-                  <p><strong>Need to upload a file?</strong> No—supported markets in the standard workflow load historical data automatically.</p>
-                  <p><strong>Zero or few trades?</strong> Check your date range, timeframe, and entry filters; test a longer window so the holdout captures enough trades.</p>
-                </div>
-              </details>
-            </div>
-          </div>
-
-          <!-- Right Column: FAQ -->
-          <div class="resource-col" id="faq">
-            <p class="kicker">FAQ</p>
-            <h2>Frequently asked questions</h2>
-            <p>Answers on data, execution modeling, validation, and billing.</p>
-
-            <div class="accordion-stack">
-              <details class="acc-item">
-                <summary>Does the preview use my free tests?</summary><div class="acc-body"><p>No. Explore indicators as often as you like. Your two free tests apply to completed Strategy Lab backtests, including reruns. After that you can still review saved results without subscribing.</p></div></details><details class="acc-item"><summary>Can I try VectorAlgoAI without creating an account?</summary>
-                <div class="acc-body">
-                  <p>Yes. <a href="demo.html" target="_blank" rel="noopener">Open Indicator Preview ↗</a> to combine entry and exit rules, change costs and inspect the simulated trades. The three VA examples on this page are saved research, not a limit on what you can build.</p>
-                </div>
-              </details>
-
-              <details class="acc-item"><summary>Can I turn my strategy into an Expert Advisor?</summary><p>Open Indicator Preview, review your simulation and accept the rules to download a development brief. We plan to use that brief to build an Expert Advisor for MetaTrader demo testing. Executable files and broker connections are currently unavailable.</p></details><details class="acc-item">
-                <summary>Do I need to know how to code?</summary>
-                <div class="acc-body">
-                  <p>No. Describe your entry, exit, and risk rules in plain English. The Rule Blueprint translates them into explicit conditions for your review before running the simulation.</p>
-                </div>
-              </details>
-
-              <details class="acc-item">
-                <summary>Which markets and timeframes are supported?</summary>
-                <div class="acc-body">
-                  <p>Strategy Lab lists indices, index futures, forex, commodities, rates and currency futures, crypto, ETFs and stocks. Data coverage varies by symbol and timeframe. The separate MNQ tester uses one-minute bars. Indicator Preview includes daily FX reference rates and accepts your own CSV.</p>
-                </div>
-              </details>
-
-              <details class="acc-item">
-                <summary>How are trading costs and fills modeled?</summary>
-                <div class="acc-body">
-                  <p>Backtests simulate order execution on historical bars with configurable spread, slippage, and commission—plus an automatic 2× cost stress rerun. See the <a href="#trade-inspector">144-trade inspector</a> for fill-level detail.</p>
-                </div>
-              </details>
-
-              <details class="acc-item">
-                <summary>Does a positive backtest mean a strategy is ready for live trading?</summary>
-                <div class="acc-body">
-                  <p>No. A positive historical run is only a research screen. Always check sample size, drawdown, cost sensitivity, and prospective paper trading performance on fresh data before committing capital.</p>
-                </div>
-              </details>
-
-              <details class="acc-item">
-                <summary>What does Pro cost, and can I cancel anytime?</summary>
-                <div class="acc-body">
-                  <p>After two free tests, you can choose to subscribe for €18.99/month through Stripe. Cancel anytime through the billing portal.</p>
-                </div>
-              </details>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ====================================================================
-           9. BOTTOM CTA & RISK DISCLOSURE
-           ==================================================================== -->
-      <div class="container cta-banner-wrap">
-        <div class="cta-banner">
-          <div>
-            <p class="kicker">Start With Evidence</p>
-            <h2>Which rule would you<br />test first?</h2>
-          </div>
-          <div class="cta-banner-actions">
-            <a
-              class="btn btn-primary"
-              href="https://app.vectoralgoai.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Start with 2 free tests
-              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 15 15 5M7 5h8v8" />
-              </svg>
-            </a>
-            <a class="btn btn-dark-outline" href="demo.html" target="_blank" rel="noopener">Preview indicators ↗</a>
-          </div>
-        </div>
-      </div>
-
-      <section class="container risk-wrap" aria-label="Regulatory Risk Disclosure">
-        <details class="risk-box" id="risk-disclosure">
-          <summary>
-            <span class="risk-summary-title">
-              <span class="risk-icon" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4-2.5 7-7 10-4.5-3-7-6-7-10V6zM12 8v5m0 3v.1"/></svg>
-              </span>
-              <span>
-                <strong>Risk Disclosure</strong>
-                <small>Simulated backtest results do not guarantee future performance. Trading involves substantial risk of loss.</small>
-              </span>
-            </span>
-          </summary>
-          <div class="risk-content">
-            <p>
+<section aria-label="Regulatory Risk Disclosure" class="container risk-wrap">
+<details class="risk-box" id="risk-disclosure">
+<summary>
+<span class="risk-summary-title">
+<span aria-hidden="true" class="risk-icon">
+<svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18"><path d="M12 3l7 3v5c0 4-2.5 7-7 10-4.5-3-7-6-7-10V6zM12 8v5m0 3v.1"></path></svg>
+</span>
+<span>
+<strong>Risk Disclosure</strong>
+<small>Simulated backtest results do not guarantee future performance. Trading involves substantial risk of loss.</small>
+</span>
+</span>
+</summary>
+<div class="risk-content">
+<p>
               VectorAlgoAI provides software tools for strategy backtesting and quantitative research. Its outputs do not constitute investment advice, financial advice, or a recommendation to buy, sell, or hold any financial instrument.
             </p>
-            <h3>Simulated Results and Execution</h3>
-            <p>
+<h3>Simulated Results and Execution</h3>
+<p>
               Backtests apply strategy rules to historical data using simulated fills and do not represent actual trades or live account performance. Past performance, whether actual or simulated, does not guarantee future results. Live prices, liquidity, execution latency, spreads, slippage, commissions, and financing costs can differ materially from simulation. Stop orders may execute at worse prices than modeled.
             </p>
-            <h3>Data and Validation Limitations</h3>
-            <p>
+<h3>Data and Validation Limitations</h3>
+<p>
               Historical datasets can contain missing or inaccurate prices, and certain instruments use cash-index or futures proxies that behave differently from tradable CFDs or ETFs. Strategies can appear stronger due to hindsight, parameter selection, or small sample sizes.
             </p>
-            <h3>AI-Generated Rules and Analysis</h3>
-            <p>
+<h3>AI-Generated Rules and Analysis</h3>
+<p>
               Natural-language AI parsing can misinterpret intent or produce incomplete analysis. Always review the Rule Blueprint and verify execution assumptions before relying on any test output.
             </p>
-            <h3>Risk of Trading Losses</h3>
-            <p>
+<h3>Risk of Trading Losses</h3>
+<p>
               Trading financial instruments can result in the loss of some or all committed capital, and leverage can amplify losses. You are solely responsible for your trading decisions. Questions? <a href="mailto:info@vectoralgoai.com">Contact VectorAlgoAI</a>.
             </p>
-          </div>
-        </details>
-      </section>
-    </main>
+</div>
+</details>
+</section>
+</main>
 
-    <!-- ======================================================================
-         FOOTER & LIVE MARKET TICKER
-         ====================================================================== -->
-    <footer class="site-footer">
-      <div class="container">
-        <div class="ticker-shell">
-          <div class="ticker-head">
-            <span>Reference market quotes</span>
-            <span>biquote feed</span>
-          </div>
-          <div class="market-tape">
-            <div
-              data-biquote-widget="ticker"
-              data-theme="dark"
-              data-speed-sec="40"
-              data-symbols="USTEC,US30,US500,EURUSD,GBPUSD,USDJPY,USDCHF,AUDUSD,XAUUSD,BTCUSD,ETHUSD,SOLUSD,BNBUSD,XRPUSD"
-              aria-label="Scrolling market prices and daily percentage changes"
-            ></div>
-            <p class="market-loading" id="market-loading-status" role="status">Connecting to market data…</p>
-          </div>
-          <p class="ticker-note">
+<footer class="site-footer">
+<div class="container">
+<div class="ticker-shell">
+<div class="ticker-head">
+<span>Reference market quotes</span>
+<span>biquote feed</span>
+</div>
+<div class="market-tape">
+<div aria-label="Scrolling market prices and daily percentage changes" data-biquote-widget="ticker" data-speed-sec="40" data-symbols="USTEC,US30,US500,EURUSD,GBPUSD,USDJPY,USDCHF,AUDUSD,XAUUSD,BTCUSD,ETHUSD,SOLUSD,BNBUSD,XRPUSD" data-theme="dark"></div>
+<p class="market-loading" id="market-loading-status" role="status">Connecting to market data…</p>
+</div>
+<p class="ticker-note">
             Market data provided by biquote. USTEC (Nasdaq-100), US30, and US500 (S&amp;P 500) are index CFD quotes and may differ from backtest proxy datasets or broker feeds.
           </p>
-        </div>
+</div>
+<div class="footer-main">
+<div>
+<a aria-label="VectorAlgoAI Home" class="brand" href="#top">
+<span aria-hidden="true" class="brand-mark">
+<svg fill="none" viewbox="0 0 72 72">
+<circle cx="14" cy="15" fill="currentColor" r="7"></circle>
+<circle cx="28" cy="59" fill="currentColor" r="5"></circle>
+<circle cx="46" cy="14" fill="currentColor" r="4"></circle>
+<circle cx="9" cy="39" fill="currentColor" r="4"></circle>
+<path d="M22 33 38 11" stroke="currentColor" stroke-linecap="round" stroke-width="9"></path>
+<path d="M35 42 48 24" stroke="currentColor" stroke-linecap="round" stroke-width="9"></path>
+<path d="M40 58 56 36" stroke="currentColor" stroke-linecap="round" stroke-width="9"></path>
+<path d="M55 29 66 14" stroke="currentColor" stroke-linecap="round" stroke-width="9"></path>
+</svg>
+</span>
+<span class="brand-text">
+<span class="brand-title">Vector Algo<span>AI</span></span>
+<span class="brand-sub">“Edge Over Ego.”</span>
+</span>
+</a>
+<p class="footer-tagline">Evidence before capital.</p>
+</div>
+<div class="footer-col">
+<h4>Products</h4>
+<ul>
+<li><a href="#expert-advisor">Expert Advisor</a></li><li><a href="#platform">How it works</a></li>
 
-        <div class="footer-main">
-          <div>
-            <a class="brand" href="#top" aria-label="VectorAlgoAI Home">
-              <span class="brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 72 72" fill="none">
-                  <circle cx="14" cy="15" r="7" fill="currentColor" />
-                  <circle cx="28" cy="59" r="5" fill="currentColor" />
-                  <circle cx="46" cy="14" r="4" fill="currentColor" />
-                  <circle cx="9" cy="39" r="4" fill="currentColor" />
-                  <path d="M22 33 38 11" stroke="currentColor" stroke-width="9" stroke-linecap="round" />
-                  <path d="M35 42 48 24" stroke="currentColor" stroke-width="9" stroke-linecap="round" />
-                  <path d="M40 58 56 36" stroke="currentColor" stroke-width="9" stroke-linecap="round" />
-                  <path d="M55 29 66 14" stroke="currentColor" stroke-width="9" stroke-linecap="round" />
-                </svg>
-              </span>
-              <span class="brand-text">
-                <span class="brand-title">Vector Algo<span>AI</span></span>
-                <span class="brand-sub">“Edge Over Ego.”</span>
-              </span>
-            </a>
-            <p class="footer-tagline">Evidence before capital.</p>
-          </div>
+<li><a href="#platform">Platform</a></li>
+<li><a href="#pricing">Pricing</a></li>
+<li><a href="https://app.vectoralgoai.com/" rel="noopener noreferrer" target="_blank">Open Strategy Lab ↗</a></li>
+</ul>
+</div>
+<div class="footer-col">
+<h4>Resources</h4>
+<ul>
+<li><a href="#guide-first-backtest">Quick-Start Guide</a></li>
 
-          <div class="footer-col">
-            <h4>Products</h4>
-            <ul>
-              <li><a href="demo.html" target="_blank" rel="noopener">Indicator Preview ↗</a></li><li><a href="demo.html#library" target="_blank" rel="noopener">Indicator library ↗</a></li><li><a href="#expert-advisor">Expert Advisor</a></li><li><a href="#workflow">Strategy examples</a></li>
-              <li><a href="#evidence">VA-003 Evidence</a></li>
-              <li><a href="#platform">Platform</a></li>
-              <li><a href="#pricing">Pricing</a></li>
-              <li><a href="https://app.vectoralgoai.com/" target="_blank" rel="noopener noreferrer">Open Strategy Lab ↗</a></li>
-            </ul>
-          </div>
+<li><a href="#faq">FAQ</a></li>
 
-          <div class="footer-col">
-            <h4>Resources</h4>
-            <ul>
-              <li><a href="#guide-first-backtest">Quick-Start Guide</a></li>
-              <li><a href="#guide-mnq">MNQ 1m Futures Tester</a></li>
-              <li><a href="#faq">FAQ</a></li>
-              <li><a href="#trade-inspector">144-Trade Inspector</a></li>
-            </ul>
-          </div>
+</ul>
+</div>
+<div class="footer-col">
+<h4>Company</h4>
+<ul>
+<li><a href="#about">About &amp; Founders</a></li>
+<li><a href="mailto:info@vectoralgoai.com">info@vectoralgoai.com</a></li>
+<li><a href="https://www.linkedin.com/company/vectoralgoai" rel="noopener noreferrer" target="_blank">LinkedIn ↗</a></li>
+<li><a href="https://x.com/vectoralgoai" rel="noopener noreferrer" target="_blank">X / Twitter ↗</a></li>
+<li><a href="https://www.instagram.com/vectoralgoai/" rel="noopener noreferrer" target="_blank">Instagram ↗</a></li>
+<li><a href="https://discord.gg/92t5F3qU" rel="noopener noreferrer" target="_blank">Discord ↗</a></li>
+</ul>
+</div>
+</div>
+<div class="footer-bottom">
+<span>© 2026 VectorAlgoAI. All rights reserved. Research tools, not financial advice.</span>
+<div class="footer-bottom-links">
+<a href="#risk-disclosure">Risk Disclosure</a>
+<a href="mailto:info@vectoralgoai.com">Contact</a>
+</div>
+</div>
+</div>
+</footer>
 
-          <div class="footer-col">
-            <h4>Company</h4>
-            <ul>
-              <li><a href="#about">About &amp; Founders</a></li>
-              <li><a href="mailto:info@vectoralgoai.com">info@vectoralgoai.com</a></li>
-              <li><a href="https://www.linkedin.com/company/vectoralgoai" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></li>
-              <li><a href="https://x.com/vectoralgoai" target="_blank" rel="noopener noreferrer">X / Twitter ↗</a></li>
-              <li><a href="https://www.instagram.com/vectoralgoai/" target="_blank" rel="noopener noreferrer">Instagram ↗</a></li>
-              <li><a href="https://discord.gg/92t5F3qU" target="_blank" rel="noopener noreferrer">Discord ↗</a></li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="footer-bottom">
-          <span>© 2026 VectorAlgoAI. All rights reserved. Research tools, not financial advice.</span>
-          <div class="footer-bottom-links">
-            <a href="#risk-disclosure">Risk Disclosure</a>
-            <a href="mailto:info@vectoralgoai.com">Contact</a>
-          </div>
-        </div>
-      </div>
-    </footer>
-
-    <!-- ======================================================================
-         INTERACTIVE WORKBENCH, TRADE INSPECTOR & REPLAY ENGINE
-         ====================================================================== -->
-    <script>
-      (() => {
-        /* 2. Workbench Tab Switcher */
-        const tabButtons = document.querySelectorAll('.workbench-tabs [role="tab"]');
-        const tabPanels = document.querySelectorAll('.workbench-panel[role="tabpanel"]');
-        const activateWorkbenchTab = (target) => {
-          tabButtons.forEach((b) => {
-            const selected = b.dataset.tab === target;
-            b.setAttribute("aria-selected", String(selected));
-          });
-          tabPanels.forEach((panel) => {
-            panel.hidden = panel.id !== "panel-" + target;
-          });
-        };
-        tabButtons.forEach((btn) => {
-          btn.addEventListener("click", () => {
-            activateWorkbenchTab(btn.dataset.tab);
-          });
-        });
-
-        /* 3. Real Embedded Datasets (144 VA-003 Trades + VA-001 Holdout Trades) */
-        const records = [["2012-09-24T04:00:00.000Z","2012-09-25T04:00:00.000Z","2012-09-26T04:00:00.000Z",2851.6499,2789.9736,2789.9736,null,-125.0,-1.0,"SL"],["2012-09-26T04:00:00.000Z","2012-09-27T04:00:00.000Z","2012-10-03T04:00:00.000Z",2790.78,2810.1599,2722.6912,null,30.84,0.248,"indicator_exit"],["2012-10-09T04:00:00.000Z","2012-10-10T04:00:00.000Z","2012-10-16T04:00:00.000Z",2743.5801,2746.1399,2677.5212,null,1.02,0.008,"indicator_exit"],["2012-10-19T04:00:00.000Z","2012-10-22T04:00:00.000Z","2012-11-02T04:00:00.000Z",2678.8899,2701.9099,2609.5149,null,36.68,0.295,"indicator_exit"],["2013-02-21T05:00:00.000Z","2013-02-22T05:00:00.000Z","2013-02-28T05:00:00.000Z",2726.27,2742.3799,2655.7047,null,24.25,0.194,"indicator_exit"],["2013-06-05T04:00:00.000Z","2013-06-06T04:00:00.000Z","2013-06-10T04:00:00.000Z",2940.8701,2995.03,2868.4659,null,87.52,0.701,"indicator_exit"],["2013-06-21T04:00:00.000Z","2013-06-24T04:00:00.000Z","2013-06-27T04:00:00.000Z",2852.6499,2909.8799,2797.5978,null,121.28,0.968,"indicator_exit"],["2013-07-19T04:00:00.000Z","2013-07-22T04:00:00.000Z","2013-07-26T04:00:00.000Z",3061.5,3046.1201,2981.459,null,-26.67,-0.212,"indicator_exit"],["2013-08-15T04:00:00.000Z","2013-08-16T04:00:00.000Z","2013-08-23T04:00:00.000Z",3076.8301,3126.25,3014.9465,null,93.34,0.742,"indicator_exit"],["2013-10-08T04:00:00.000Z","2013-10-09T04:00:00.000Z","2013-10-11T04:00:00.000Z",3161.3501,3203.49,3083.7876,null,63.68,0.505,"indicator_exit"],["2013-11-07T05:00:00.000Z","2013-11-08T05:00:00.000Z","2013-11-13T05:00:00.000Z",3333.9199,3346.45,3250.6357,null,15.62,0.123,"indicator_exit"],["2013-12-12T05:00:00.000Z","2013-12-13T05:00:00.000Z","2013-12-17T05:00:00.000Z",3476.8799,3474.73,3400.8037,null,-6.73,-0.053,"indicator_exit"],["2014-01-06T05:00:00.000Z","2014-01-07T05:00:00.000Z","2014-01-08T05:00:00.000Z",3539.29,3558.3,3467.8518,null,29.32,0.232,"indicator_exit"],["2014-01-24T05:00:00.000Z","2014-01-27T05:00:00.000Z","2014-01-29T05:00:00.000Z",3543.5,3469.3354,3469.3354,null,-126.73,-1.0,"SL"],["2014-01-29T05:00:00.000Z","2014-01-30T05:00:00.000Z","2014-01-31T05:00:00.000Z",3514.25,3488.3701,3392.2197,null,-28.34,-0.225,"indicator_exit"],["2014-03-14T04:00:00.000Z","2014-03-17T04:00:00.000Z","2014-03-19T04:00:00.000Z",3653.1899,3705.51,3543.2438,null,56.62,0.45,"indicator_exit"],["2014-03-27T04:00:00.000Z","2014-03-28T04:00:00.000Z","2014-04-01T04:00:00.000Z",3576.1799,3615.9099,3462.3971,null,41.14,0.326,"indicator_exit"],["2014-04-04T04:00:00.000Z","2014-04-07T04:00:00.000Z","2014-04-10T04:00:00.000Z",3522.21,3597.5801,3427.9927,null,96.42,0.763,"indicator_exit"],["2014-06-12T04:00:00.000Z","2014-06-13T04:00:00.000Z","2014-06-18T04:00:00.000Z",3782.8401,3786.1899,3694.8526,null,1.9,0.015,"indicator_exit"],["2014-07-31T04:00:00.000Z","2014-08-01T04:00:00.000Z","2014-08-11T04:00:00.000Z",3886.1001,3899.98,3815.0271,null,20.64,0.163,"indicator_exit"],["2014-09-15T04:00:00.000Z","2014-09-16T04:00:00.000Z","2014-09-18T04:00:00.000Z",4012.53,4084.51,3960.2596,null,163.81,1.289,"indicator_exit"],["2014-10-13T04:00:00.000Z","2014-10-14T04:00:00.000Z","2014-10-20T04:00:00.000Z",3837.22,3813.6001,3690.5033,null,-22.03,-0.172,"indicator_exit"],["2014-12-08T05:00:00.000Z","2014-12-09T05:00:00.000Z","2014-12-15T05:00:00.000Z",4228.21,4198.6924,4198.6924,null,-127.74,-1.0,"SL"],["2014-12-15T05:00:00.000Z","2014-12-16T05:00:00.000Z","2014-12-19T05:00:00.000Z",4122.23,4272.75,4055.7133,null,275.52,2.168,"indicator_exit"],["2014-12-31T05:00:00.000Z","2015-01-02T05:00:00.000Z","2015-01-06T05:00:00.000Z",4258.6001,4137.1879,4137.1879,null,-128.48,-1.0,"SL"],["2015-01-06T05:00:00.000Z","2015-01-07T05:00:00.000Z","2015-01-09T05:00:00.000Z",4139.8501,4250.98,4000.1639,null,98.46,0.77,"indicator_exit"],["2015-01-15T05:00:00.000Z","2015-01-16T05:00:00.000Z","2015-01-21T05:00:00.000Z",4087.8799,4158.1299,3961.0758,null,68.0,0.53,"indicator_exit"],["2015-01-28T05:00:00.000Z","2015-01-29T05:00:00.000Z","2015-02-03T05:00:00.000Z",4134.52,4201.9399,4003.3434,null,63.21,0.491,"indicator_exit"],["2015-03-06T05:00:00.000Z","2015-03-09T04:00:00.000Z","2015-03-11T04:00:00.000Z",4406.8701,4310.6476,4310.6476,null,-128.99,-1.0,"SL"],["2015-03-11T04:00:00.000Z","2015-03-12T04:00:00.000Z","2015-03-17T04:00:00.000Z",4302.73,4355.8301,4213.7964,null,72.12,0.562,"indicator_exit"],["2015-03-25T04:00:00.000Z","2015-03-26T04:00:00.000Z","2015-03-31T04:00:00.000Z",4288.1602,4364.1401,4228.9954,null,155.67,1.21,"indicator_exit"],["2015-04-30T04:00:00.000Z","2015-05-01T04:00:00.000Z","2015-05-05T04:00:00.000Z",4437.7002,4464.21,4308.8617,null,24.26,0.187,"indicator_exit"],["2015-06-08T04:00:00.000Z","2015-06-09T04:00:00.000Z","2015-06-11T04:00:00.000Z",4421.02,4498.4902,4337.5876,null,114.49,0.883,"indicator_exit"],["2015-06-26T04:00:00.000Z","2015-06-29T04:00:00.000Z","2015-06-29T04:00:00.000Z",4433.1099,4395.1526,4395.1526,null,-130.18,-1.0,"SL"],["2015-06-29T04:00:00.000Z","2015-06-30T04:00:00.000Z","2015-07-06T04:00:00.000Z",4414.8599,4394.4399,4281.8164,null,-21.5,-0.166,"indicator_exit"],["2015-07-08T04:00:00.000Z","2015-07-09T04:00:00.000Z","2015-07-13T04:00:00.000Z",4410.27,4457.7598,4246.2533,null,35.46,0.274,"indicator_exit"],["2015-07-24T04:00:00.000Z","2015-07-27T04:00:00.000Z","2015-07-30T04:00:00.000Z",4530.3701,4570.77,4447.0147,null,58.3,0.45,"indicator_exit"],["2015-08-20T04:00:00.000Z","2015-08-21T04:00:00.000Z","2015-08-21T04:00:00.000Z",4313.1899,4261.6748,4261.6748,null,-129.89,-1.0,"SL"],["2015-11-09T05:00:00.000Z","2015-11-10T05:00:00.000Z","2015-11-13T05:00:00.000Z",4628.8301,4536.2826,4536.2826,null,-129.24,-1.0,"SL"],["2015-11-13T05:00:00.000Z","2015-11-16T05:00:00.000Z","2015-11-19T05:00:00.000Z",4494.5601,4657.6099,4383.6823,null,183.47,1.427,"indicator_exit"],["2016-01-04T05:00:00.000Z","2016-01-05T05:00:00.000Z","2016-01-07T05:00:00.000Z",4512.04,4349.1401,4364.0199,null,-142.35,-1.099,"SL"],["2016-04-22T04:00:00.000Z","2016-04-25T04:00:00.000Z","2016-04-28T04:00:00.000Z",4459.6699,4364.2014,4364.2014,null,-128.8,-1.0,"SL"],["2016-06-10T04:00:00.000Z","2016-06-13T04:00:00.000Z","2016-06-16T04:00:00.000Z",4436.1201,4373.6257,4373.6257,null,-128.15,-1.0,"SL"],["2016-09-09T04:00:00.000Z","2016-09-12T04:00:00.000Z","2016-09-15T04:00:00.000Z",4656.5898,4749.71,4600.6137,null,200.41,1.572,"indicator_exit"],["2016-10-13T04:00:00.000Z","2016-10-14T04:00:00.000Z","2016-10-19T04:00:00.000Z",4828.8999,4833.8101,4709.3648,null,3.08,0.024,"indicator_exit"],["2016-10-28T04:00:00.000Z","2016-10-31T04:00:00.000Z","2016-11-03T04:00:00.000Z",4821.3101,4716.8856,4716.8856,null,-128.53,-1.0,"SL"],["2016-11-03T04:00:00.000Z","2016-11-04T04:00:00.000Z","2016-11-08T05:00:00.000Z",4647.5898,4766.48,4584.2282,null,228.71,1.788,"indicator_exit"],["2016-12-01T05:00:00.000Z","2016-12-02T05:00:00.000Z","2016-12-07T05:00:00.000Z",4734.3799,4778.8599,4623.5628,null,48.58,0.377,"indicator_exit"],["2016-12-30T05:00:00.000Z","2017-01-03T05:00:00.000Z","2017-01-05T05:00:00.000Z",4900.8501,4936.3501,4770.1677,null,32.64,0.252,"indicator_exit"],["2017-03-21T04:00:00.000Z","2017-03-22T04:00:00.000Z","2017-03-28T04:00:00.000Z",5332.6401,5371.8999,5257.3721,null,62.42,0.482,"indicator_exit"],["2017-04-11T04:00:00.000Z","2017-04-12T04:00:00.000Z","2017-04-18T04:00:00.000Z",5394.6099,5383.7402,5317.1565,null,-21.02,-0.162,"indicator_exit"],["2017-06-09T04:00:00.000Z","2017-06-12T04:00:00.000Z","2017-06-20T04:00:00.000Z",5677.1602,5763.0,5632.3783,null,232.34,1.792,"indicator_exit"],["2017-06-27T04:00:00.000Z","2017-06-28T04:00:00.000Z","2017-07-10T04:00:00.000Z",5693.48,5662.71,5542.9234,null,-28.1,-0.215,"indicator_exit"],["2017-07-31T04:00:00.000Z","2017-08-01T04:00:00.000Z","2017-08-03T04:00:00.000Z",5900.6401,5915.73,5762.8916,null,12.24,0.094,"indicator_exit"],["2017-08-10T04:00:00.000Z","2017-08-11T04:00:00.000Z","2017-08-15T04:00:00.000Z",5792.3198,5917.29,5667.328,null,126.59,0.968,"indicator_exit"],["2017-09-21T04:00:00.000Z","2017-09-22T04:00:00.000Z","2017-09-28T04:00:00.000Z",5912.2002,5920.6499,5825.2154,null,9.52,0.072,"indicator_exit"],["2017-11-15T05:00:00.000Z","2017-11-16T05:00:00.000Z","2017-11-17T05:00:00.000Z",6293.46,6343.6401,6157.1103,null,45.76,0.348,"indicator_exit"],["2017-12-26T05:00:00.000Z","2017-12-27T05:00:00.000Z","2018-01-03T05:00:00.000Z",6437.0601,6520.0298,6324.4959,null,93.03,0.707,"indicator_exit"],["2018-02-02T05:00:00.000Z","2018-02-05T05:00:00.000Z","2018-02-05T05:00:00.000Z",6687.4702,6611.0807,6611.0807,null,-132.1,-1.0,"SL"],["2018-02-05T05:00:00.000Z","2018-02-06T05:00:00.000Z","2018-02-08T05:00:00.000Z",6378.6001,6312.7156,6312.7156,null,-131.44,-1.0,"SL"],["2018-03-19T04:00:00.000Z","2018-03-20T04:00:00.000Z","2018-03-23T04:00:00.000Z",6871.0898,6636.4579,6636.4579,null,-130.78,-1.0,"SL"],["2018-03-23T04:00:00.000Z","2018-03-26T04:00:00.000Z","2018-03-27T04:00:00.000Z",6644.3999,6791.3901,6267.503,null,49.8,0.383,"indicator_exit"],["2018-04-24T04:00:00.000Z","2018-04-25T04:00:00.000Z","2018-04-27T04:00:00.000Z",6514.3301,6748.5898,6232.4193,null,106.66,0.818,"indicator_exit"],["2018-06-25T04:00:00.000Z","2018-06-26T04:00:00.000Z","2018-07-02T04:00:00.000Z",7061.23,6979.54,6860.2076,null,-53.96,-0.412,"indicator_exit"],["2018-07-30T04:00:00.000Z","2018-07-31T04:00:00.000Z","2018-08-03T04:00:00.000Z",7219.6699,7389.3599,6999.6086,null,98.65,0.755,"indicator_exit"],["2018-09-05T04:00:00.000Z","2018-09-06T04:00:00.000Z","2018-09-12T04:00:00.000Z",7527.2202,7493.3799,7369.8724,null,-29.49,-0.225,"indicator_exit"],["2018-10-04T04:00:00.000Z","2018-10-05T04:00:00.000Z","2018-10-08T04:00:00.000Z",7482.04,7315.3283,7315.3283,null,-130.99,-1.0,"SL"],["2018-10-08T04:00:00.000Z","2018-10-09T04:00:00.000Z","2018-10-10T04:00:00.000Z",7352.4399,7156.716,7156.716,null,-130.33,-1.0,"SL"],["2018-10-10T04:00:00.000Z","2018-10-11T04:00:00.000Z","2018-10-17T04:00:00.000Z",7013.48,7310.0,6816.3254,null,191.78,1.479,"indicator_exit"],["2019-05-02T04:00:00.000Z","2019-05-03T04:00:00.000Z","2019-05-06T04:00:00.000Z",7784.29,7662.9199,7572.5529,null,-75.41,-0.577,"indicator_exit"],["2019-05-09T04:00:00.000Z","2019-05-10T04:00:00.000Z","2019-05-13T04:00:00.000Z",7556.04,7384.8754,7384.8754,null,-130.26,-1.0,"SL"],["2019-05-13T04:00:00.000Z","2019-05-14T04:00:00.000Z","2019-05-16T04:00:00.000Z",7366.6401,7509.9102,7087.0662,null,65.03,0.502,"indicator_exit"],["2019-05-28T04:00:00.000Z","2019-05-29T04:00:00.000Z","2019-06-03T04:00:00.000Z",7222.5498,7049.3124,7049.3124,null,-129.94,-1.0,"SL"],["2019-06-25T04:00:00.000Z","2019-06-26T04:00:00.000Z","2019-07-01T04:00:00.000Z",7642.9199,7816.5601,7388.4643,null,86.53,0.669,"indicator_exit"],["2019-07-31T04:00:00.000Z","2019-08-01T04:00:00.000Z","2019-08-02T04:00:00.000Z",7866.6001,7669.6784,7669.6784,null,-129.72,-1.0,"SL"],["2019-08-02T04:00:00.000Z","2019-08-05T04:00:00.000Z","2019-08-05T04:00:00.000Z",7510.02,7485.3242,7485.3242,null,-129.07,-1.0,"SL"],["2019-08-05T04:00:00.000Z","2019-08-06T04:00:00.000Z","2019-08-09T04:00:00.000Z",7492.02,7684.5601,7174.9584,null,76.69,0.597,"indicator_exit"],["2019-08-23T04:00:00.000Z","2019-08-26T04:00:00.000Z","2019-08-29T04:00:00.000Z",7540.6899,7678.6899,7183.7226,null,48.8,0.379,"indicator_exit"],["2019-09-24T04:00:00.000Z","2019-09-25T04:00:00.000Z","2019-10-01T04:00:00.000Z",7706.5,7782.8198,7502.4942,null,46.56,0.361,"indicator_exit"],["2019-10-02T04:00:00.000Z","2019-10-03T04:00:00.000Z","2019-10-07T04:00:00.000Z",7557.1899,7725.6802,7319.0922,null,89.65,0.693,"indicator_exit"],["2019-12-03T05:00:00.000Z","2019-12-04T05:00:00.000Z","2019-12-09T05:00:00.000Z",8291.8604,8388.75,8099.9972,null,63.5,0.489,"indicator_exit"],["2020-01-27T05:00:00.000Z","2020-01-28T05:00:00.000Z","2020-01-30T05:00:00.000Z",9013.2305,9038.9199,8765.0788,null,12.32,0.095,"indicator_exit"],["2020-02-24T05:00:00.000Z","2020-02-25T05:00:00.000Z","2020-02-27T05:00:00.000Z",9167.3301,8632.54,8793.3158,null,-185.74,-1.428,"SL"],["2020-02-27T05:00:00.000Z","2020-02-28T05:00:00.000Z","2020-03-03T05:00:00.000Z",8133.8501,8892.6797,8068.6693,null,1455.32,11.266,"indicator_exit"],["2020-08-11T04:00:00.000Z","2020-08-12T04:00:00.000Z","2020-08-13T04:00:00.000Z",10972.0703,11174.6396,10468.8358,null,54.17,0.397,"indicator_exit"],["2020-09-08T04:00:00.000Z","2020-09-09T04:00:00.000Z","2020-09-15T04:00:00.000Z",11308.25,11432.9404,10500.611,null,20.72,0.152,"indicator_exit"],["2020-10-19T04:00:00.000Z","2020-10-20T04:00:00.000Z","2020-10-26T04:00:00.000Z",11679.0801,11584.1699,11110.2234,null,-23.23,-0.17,"indicator_exit"],["2020-10-26T04:00:00.000Z","2020-10-27T04:00:00.000Z","2020-10-30T04:00:00.000Z",11560.8604,11014.5357,11014.5357,null,-136.72,-1.0,"SL"],["2021-02-19T05:00:00.000Z","2021-02-22T05:00:00.000Z","2021-02-23T05:00:00.000Z",13414.04,12982.3604,13199.2132,null,-272.08,-2.0,"SL"],["2021-02-23T05:00:00.000Z","2021-02-24T05:00:00.000Z","2021-03-02T05:00:00.000Z",13095.8604,13297.7598,12746.2735,null,76.57,0.569,"indicator_exit"],["2021-05-04T04:00:00.000Z","2021-05-05T04:00:00.000Z","2021-05-10T04:00:00.000Z",13649.1201,13647.7305,13130.0574,null,-0.88,-0.007,"indicator_exit"],["2021-05-12T04:00:00.000Z","2021-05-13T04:00:00.000Z","2021-05-17T04:00:00.000Z",13133.7305,13329.8604,12533.1937,null,43.51,0.322,"indicator_exit"],["2021-07-16T04:00:00.000Z","2021-07-19T04:00:00.000Z","2021-07-22T04:00:00.000Z",14517.96,14865.4697,14366.0458,null,303.66,2.245,"indicator_exit"],["2021-08-18T04:00:00.000Z","2021-08-19T04:00:00.000Z","2021-08-23T04:00:00.000Z",14773.1904,15140.1396,14544.9198,null,216.79,1.585,"indicator_exit"],["2021-09-10T04:00:00.000Z","2021-09-13T04:00:00.000Z","2021-09-16T04:00:00.000Z",15545.6602,15452.6699,15149.2299,null,-32.87,-0.238,"indicator_exit"],["2021-09-20T04:00:00.000Z","2021-09-21T04:00:00.000Z","2021-09-24T04:00:00.000Z",15096.9697,15222.9697,14639.1437,null,37.14,0.27,"indicator_exit"],["2021-09-28T04:00:00.000Z","2021-09-29T04:00:00.000Z","2021-10-07T04:00:00.000Z",14835.5098,14899.0703,14363.8242,null,17.92,0.13,"indicator_exit"],["2021-11-10T05:00:00.000Z","2021-11-11T05:00:00.000Z","2021-11-15T05:00:00.000Z",16114.0498,16227.0098,15597.6558,null,29.53,0.214,"indicator_exit"],["2022-01-05T05:00:00.000Z","2022-01-06T05:00:00.000Z","2022-01-10T05:00:00.000Z",15675.2197,15200.6308,15200.6308,null,-138.13,-1.0,"SL"],["2022-01-19T05:00:00.000Z","2022-01-20T05:00:00.000Z","2022-01-24T05:00:00.000Z",15176.3799,14160.9102,14414.138,null,-182.98,-1.331,"SL"],["2023-02-21T05:00:00.000Z","2023-02-22T05:00:00.000Z","2023-03-03T05:00:00.000Z",12085.6699,12110.71,11539.1426,null,5.73,0.042,"indicator_exit"],["2023-04-12T04:00:00.000Z","2023-04-13T04:00:00.000Z","2023-04-14T04:00:00.000Z",12922.9004,13044.6904,12416.4333,null,32.17,0.236,"indicator_exit"],["2023-04-20T04:00:00.000Z","2023-04-21T04:00:00.000Z","2023-04-28T04:00:00.000Z",12970.3203,13139.3496,12585.3164,null,59.01,0.432,"indicator_exit"],["2023-08-02T04:00:00.000Z","2023-08-03T04:00:00.000Z","2023-08-15T04:00:00.000Z",15287.7695,15172.0801,14926.25,null,-44.36,-0.324,"indicator_exit"],["2023-08-17T04:00:00.000Z","2023-08-18T04:00:00.000Z","2023-08-22T04:00:00.000Z",14589.71,15035.0703,14276.3841,null,192.33,1.406,"indicator_exit"],["2023-09-07T04:00:00.000Z","2023-09-08T04:00:00.000Z","2023-09-12T04:00:00.000Z",15265.5703,15390.5898,14819.9014,null,37.85,0.275,"indicator_exit"],["2023-09-20T04:00:00.000Z","2023-09-21T04:00:00.000Z","2023-09-26T04:00:00.000Z",14813.4902,14557.6317,14557.6317,null,-137.94,-1.0,"SL"],["2023-10-19T04:00:00.000Z","2023-10-20T04:00:00.000Z","2023-10-25T04:00:00.000Z",14752.5898,14642.0801,14306.421,null,-34.46,-0.251,"indicator_exit"],["2023-10-26T04:00:00.000Z","2023-10-27T04:00:00.000Z","2023-11-01T04:00:00.000Z",14245.75,14453.6797,13600.565,null,43.62,0.318,"indicator_exit"],["2024-01-02T05:00:00.000Z","2024-01-03T05:00:00.000Z","2024-01-09T05:00:00.000Z",16413.2598,16531.9609,16178.1095,null,67.56,0.492,"indicator_exit"],["2024-02-21T05:00:00.000Z","2024-02-22T05:00:00.000Z","2024-02-23T05:00:00.000Z",17857.7598,18052.5898,17045.7629,null,32.6,0.237,"indicator_exit"],["2024-04-04T04:00:00.000Z","2024-04-05T04:00:00.000Z","2024-04-09T04:00:00.000Z",17940.2793,18188.8691,17414.7029,null,64.41,0.467,"indicator_exit"],["2024-04-17T04:00:00.000Z","2024-04-18T04:00:00.000Z","2024-04-24T04:00:00.000Z",17514.7695,17613.6602,16970.7246,null,24.51,0.177,"indicator_exit"],["2024-06-24T04:00:00.000Z","2024-06-25T04:00:00.000Z","2024-06-27T04:00:00.000Z",19555.8398,19740.5195,19033.8587,null,48.2,0.349,"indicator_exit"],["2024-07-17T04:00:00.000Z","2024-07-18T04:00:00.000Z","2024-07-24T04:00:00.000Z",19936.2402,19475.6602,19269.1328,null,-95.74,-0.691,"indicator_exit"],["2024-07-24T04:00:00.000Z","2024-07-25T04:00:00.000Z","2024-08-01T04:00:00.000Z",19041.1504,19375.9707,18420.9791,null,73.82,0.535,"indicator_exit"],["2024-08-05T04:00:00.000Z","2024-08-06T04:00:00.000Z","2024-08-09T04:00:00.000Z",17961.4492,18373.8906,17010.3943,null,59.59,0.431,"indicator_exit"],["2024-09-06T04:00:00.000Z","2024-09-09T04:00:00.000Z","2024-09-11T04:00:00.000Z",18579.8008,18866.0,17665.8942,null,43.03,0.31,"indicator_exit"],["2024-10-31T04:00:00.000Z","2024-11-01T04:00:00.000Z","2024-11-06T05:00:00.000Z",19955.8301,20571.2891,19344.9549,null,139.02,1.001,"indicator_exit"],["2024-11-15T05:00:00.000Z","2024-11-18T05:00:00.000Z","2024-11-21T05:00:00.000Z",20450.2109,20775.2695,19827.2128,null,72.15,0.517,"indicator_exit"],["2024-12-19T05:00:00.000Z","2024-12-20T05:00:00.000Z","2024-12-24T05:00:00.000Z",20939.6406,21564.3691,20510.9398,null,202.33,1.446,"indicator_exit"],["2024-12-31T05:00:00.000Z","2025-01-02T05:00:00.000Z","2025-01-06T05:00:00.000Z",21120.0508,21551.1797,20358.8675,null,79.26,0.562,"indicator_exit"],["2025-01-13T05:00:00.000Z","2025-01-14T05:00:00.000Z","2025-01-16T05:00:00.000Z",20896.3594,21324.9805,20082.1056,null,73.88,0.523,"indicator_exit"],["2025-01-27T05:00:00.000Z","2025-01-28T05:00:00.000Z","2025-01-31T05:00:00.000Z",21186.0801,21661.5605,20393.9861,null,84.5,0.596,"indicator_exit"],["2025-02-21T05:00:00.000Z","2025-02-24T05:00:00.000Z","2025-02-25T05:00:00.000Z",21669.3594,20995.2637,20995.2637,null,-142.14,-1.0,"SL"],["2025-02-25T05:00:00.000Z","2025-02-26T05:00:00.000Z","2025-02-28T05:00:00.000Z",21170.5098,20442.3108,20442.3108,null,-141.43,-1.0,"SL"],["2025-05-21T04:00:00.000Z","2025-05-22T04:00:00.000Z","2025-05-28T04:00:00.000Z",21097.4609,21451.6895,20225.2875,null,56.7,0.403,"indicator_exit"],["2025-08-01T04:00:00.000Z","2025-08-04T04:00:00.000Z","2025-08-05T04:00:00.000Z",22986.7695,23235.3105,22272.0125,null,48.5,0.344,"indicator_exit"],["2025-08-19T04:00:00.000Z","2025-08-20T04:00:00.000Z","2025-08-25T04:00:00.000Z",23343.4102,23454.2793,22891.4897,null,33.88,0.24,"indicator_exit"],["2025-10-10T04:00:00.000Z","2025-10-13T04:00:00.000Z","2025-10-16T04:00:00.000Z",24625.7402,24882.2207,23635.4032,null,36.27,0.256,"indicator_exit"],["2025-11-17T05:00:00.000Z","2025-11-18T05:00:00.000Z","2025-11-21T05:00:00.000Z",24651.7793,23963.4185,23963.4185,null,-141.6,-1.0,"SL"],["2025-12-12T05:00:00.000Z","2025-12-15T05:00:00.000Z","2025-12-19T05:00:00.000Z",25352.8691,25147.3008,24409.4839,null,-30.93,-0.22,"indicator_exit"],["2025-12-31T05:00:00.000Z","2026-01-02T05:00:00.000Z","2026-01-06T05:00:00.000Z",25524.2695,25462.0605,24641.2813,null,-10.21,-0.073,"indicator_exit"],["2026-01-20T05:00:00.000Z","2026-01-21T05:00:00.000Z","2026-01-23T05:00:00.000Z",25048.5508,25501.9102,24330.54,null,88.19,0.627,"indicator_exit"],["2026-02-04T05:00:00.000Z","2026-02-05T05:00:00.000Z","2026-02-10T05:00:00.000Z",24614.8594,25314.2305,24110.4305,null,194.34,1.377,"indicator_exit"],["2026-03-12T04:00:00.000Z","2026-03-13T04:00:00.000Z","2026-03-18T04:00:00.000Z",24660.1895,24727.0703,23673.2643,null,9.32,0.066,"indicator_exit"],["2026-06-05T04:00:00.000Z","2026-06-08T04:00:00.000Z","2026-06-12T04:00:00.000Z",29482.1895,29380.6797,27987.8859,null,-9.83,-0.069,"indicator_exit"],["2026-07-17T04:00:00.000Z","2026-07-20T04:00:00.000Z","2026-07-22T04:00:00.000Z",28871.1602,28949.8105,27345.9936,null,7.13,0.05,"indicator_exit"],["2026-07-24T04:00:00.000Z","2026-07-27T04:00:00.000Z","2026-07-31T04:00:00.000Z",28412.3105,28446.9902,26969.4803,null,3.21,0.023,"indicator_exit"],["2026-08-18T04:00:00.000Z","2026-08-19T04:00:00.000Z","2026-08-27T04:00:00.000Z",29580.8496,29480.9902,28488.0011,null,-13.22,-0.093,"indicator_exit"],["2026-09-10T04:00:00.000Z","2026-09-11T04:00:00.000Z","2026-09-18T04:00:00.000Z",29331.4805,29529.6406,28367.5894,null,28.85,0.203,"indicator_exit"],["2026-10-14T04:00:00.000Z","2026-10-15T04:00:00.000Z","2026-10-16T04:00:00.000Z",29526.7109,29177.0735,29177.0735,null,-142.23,-1.0,"SL"],["2026-10-16T04:00:00.000Z","2026-10-19T04:00:00.000Z","2026-10-22T04:00:00.000Z",29539.3105,29304.3008,28320.6358,null,-27.48,-0.194,"indicator_exit"],["2026-10-30T04:00:00.000Z","2026-11-02T05:00:00.000Z","2026-11-05T05:00:00.000Z",28561.1699,27341.308,27341.308,null,-141.38,-1.0,"SL"]];
-
-        const comparisonTrades = {
-          base_cost: {
-            "50": [
-              ["2026-04-22T13:30:00.000Z","2026-04-22T14:30:00.000Z","2026-04-23T17:30:00.000Z",26832.46484375,26641.2795061384,26641.2795061384,27214.8355189732,-125.0,-1.0,"SL",1.294094071],
-              ["2026-04-23T17:30:00.000Z","2026-04-23T18:30:00.000Z","2026-04-24T15:30:00.000Z",26790.814453125,27209.2562779018,26581.5935407366,27209.2562779018,245.2169691483,1.9715937218,"TP",1.1776769506],
-              ["2026-04-30T14:30:00.000Z","2026-04-30T15:30:00.000Z","2026-05-01T13:30:00.000Z",27274.05859375,27610.4344308036,27105.8706752232,27610.4344308036,246.7740850448,1.9647448535,"TP",1.4760282156],
-              ["2026-05-20T13:30:00.000Z","2026-05-20T14:30:00.000Z","2026-05-26T13:30:00.000Z",29122.28125,29747.3623046875,28809.7407226562,29747.3623046875,251.2504775421,1.9809245567,"TP",0.8064776666],
-              ["2026-07-01T18:30:00.000Z","2026-07-01T19:30:00.000Z","2026-07-02T13:30:00.000Z",29930.390625,29707.7774832589,29707.7774832589,30375.6169084821,-128.0912076587,-1.0,"SL",1.1405495392],
-              ["2026-08-12T13:30:00.000Z","2026-08-12T14:30:00.000Z","2026-08-13T14:30:00.000Z",29812.916015625,30141.2578125,29648.7451171875,30141.2578125,250.2995872801,1.9638925946,"TP",1.5339719869],
-              ["2026-08-28T17:30:00.000Z","2026-08-28T18:30:00.000Z","2026-09-01T13:30:00.000Z",29426.646484375,29064.25,29223.3267996652,29833.2858537946,-228.4176859902,-1.7747761735,"SL",1.2536766724],
-              ["2026-09-30T13:30:00.000Z","2026-09-30T14:30:00.000Z","2026-10-01T13:30:00.000Z",30549.88671875,30367.5389927455,30367.5389927455,30914.5821707589,-127.5601611268,-1.0,"SL",1.3839081598],
-              ["2026-10-01T16:30:00.000Z","2026-10-01T17:30:00.000Z","2026-10-02T13:30:00.000Z",30533.611328125,30928.6692243304,30336.0823800223,30928.6692243304,250.028060608,1.9699291754,"TP",1.2722200115],
-              ["2026-10-07T15:30:00.000Z","2026-10-07T16:30:00.000Z","2026-10-08T13:30:00.000Z",31084.802734375,30935.5288783482,30935.5288783482,31383.3504464286,-128.1725006242,-1.0,"SL",1.6945757052]
-            ],
-            "45": [
-              ["2026-04-22T13:30:00.000Z","2026-04-22T14:30:00.000Z","2026-04-23T17:30:00.000Z",26832.46484375,26641.2795061384,26641.2795061384,27214.8355189732,-125.0,-1.0,"SL",1.294094071],
-              ["2026-04-23T17:30:00.000Z","2026-04-23T18:30:00.000Z","2026-04-24T15:30:00.000Z",26790.814453125,27209.2562779018,26581.5935407366,27209.2562779018,245.2169691483,1.9715937218,"TP",1.1776769506],
-              ["2026-04-30T14:30:00.000Z","2026-04-30T15:30:00.000Z","2026-05-01T13:30:00.000Z",27274.05859375,27610.4344308036,27105.8706752232,27610.4344308036,246.7740850448,1.9647448535,"TP",1.4760282156],
-              ["2026-05-20T13:30:00.000Z","2026-05-20T14:30:00.000Z","2026-05-26T13:30:00.000Z",29122.28125,29747.3623046875,28809.7407226562,29747.3623046875,251.2504775421,1.9809245567,"TP",0.8064776666],
-              ["2026-06-03T16:30:00.000Z","2026-06-03T17:30:00.000Z","2026-06-04T13:30:00.000Z",30523.759765625,30159.47265625,30353.7784598214,30863.7223772321,-272.8096403875,-2.1298077001,"SL",1.489594547],
-              ["2026-06-04T17:30:00.000Z","2026-06-04T18:30:00.000Z","2026-06-05T13:30:00.000Z",30528.294921875,29974.931640625,30306.3976702009,30972.0894252232,-314.3388789864,-2.4804381344,"SL",1.1320117465],
-              ["2026-06-18T13:30:00.000Z","2026-06-18T14:30:00.000Z","2026-06-23T13:30:00.000Z",30204.767578125,29385.3359375,29863.2788085938,30887.7451171875,-299.3013691225,-2.3914366742,"SL",0.7287310455],
-              ["2026-07-01T18:30:00.000Z","2026-07-01T19:30:00.000Z","2026-07-02T13:30:00.000Z",29930.390625,29707.7774832589,29707.7774832589,30375.6169084821,-123.6589582162,-1.0,"SL",1.1010839104],
-              ["2026-08-12T13:30:00.000Z","2026-08-12T14:30:00.000Z","2026-08-13T14:30:00.000Z",29812.916015625,30141.2578125,29648.7451171875,30141.2578125,241.638647732,1.9638925946,"TP",1.4808930394],
-              ["2026-08-28T17:30:00.000Z","2026-08-28T18:30:00.000Z","2026-09-01T13:30:00.000Z",29426.646484375,29064.25,29223.3267996652,29833.2858537946,-220.5139103924,-1.7747761735,"SL",1.2102965854],
-              ["2026-09-30T13:30:00.000Z","2026-09-30T14:30:00.000Z","2026-10-01T13:30:00.000Z",30549.88671875,30367.5389927455,30367.5389927455,30914.5821707589,-123.1462871118,-1.0,"SL",1.3360217647],
-              ["2026-10-01T16:30:00.000Z","2026-10-01T17:30:00.000Z","2026-10-02T13:30:00.000Z",30533.611328125,30928.6692243304,30336.0823800223,30928.6692243304,241.3765165052,1.9699291754,"TP",1.2281982824],
-              ["2026-10-07T15:30:00.000Z","2026-10-07T16:30:00.000Z","2026-10-08T13:30:00.000Z",31084.802734375,30935.5288783482,30935.5288783482,31383.3504464286,-123.7374382588,-1.0,"SL",1.6359395008]
-            ]
-          },
-          double_cost: {
-            "50": [
-              ["2026-04-22T13:30:00.000Z","2026-04-22T14:30:00.000Z","2026-04-23T17:30:00.000Z",26832.46484375,26641.2795061384,26641.2795061384,27214.8355189732,-125.0,-1.0,"SL",2.5616678287],
-              ["2026-04-23T17:30:00.000Z","2026-04-23T18:30:00.000Z","2026-04-24T15:30:00.000Z",26790.814453125,27209.2562779018,26581.5935407366,27209.2562779018,241.7502175524,1.9437203421,"TP",2.3332608159],
-              ["2026-04-30T14:30:00.000Z","2026-04-30T15:30:00.000Z","2026-05-01T13:30:00.000Z",27274.05859375,27610.4344308036,27105.8706752232,27610.4344308036,242.4154072205,1.9303086993,"TP",2.917364985],
-              ["2026-05-20T13:30:00.000Z","2026-05-20T14:30:00.000Z","2026-05-26T13:30:00.000Z",29122.28125,29747.3623046875,28809.7407226562,29747.3623046875,248.7848469894,1.9620901624,"TP",1.6022697528],
-              ["2026-07-01T18:30:00.000Z","2026-07-01T19:30:00.000Z","2026-07-02T13:30:00.000Z",29930.390625,29707.7774832589,29707.7774832589,30375.6169084821,-128.0397523588,-1.0,"SL",2.2600587305],
-              ["2026-08-12T13:30:00.000Z","2026-08-12T14:30:00.000Z","2026-08-13T14:30:00.000Z",29812.916015625,30141.2578125,29648.7451171875,30141.2578125,245.7083866391,1.9286440156,"TP",3.030240185],
-              ["2026-08-28T17:30:00.000Z","2026-08-28T18:30:00.000Z","2026-09-01T13:30:00.000Z",29426.646484375,29064.25,29223.3267996652,29833.2858537946,-227.3246848705,-1.7673019563,"SL",2.4817343459],
-              ["2026-09-30T13:30:00.000Z","2026-09-30T14:30:00.000Z","2026-10-01T13:30:00.000Z",30549.88671875,30367.5389927455,30367.5389927455,30914.5821707589,-127.4914721059,-1.0,"SL",2.736635962],
-              ["2026-10-01T16:30:00.000Z","2026-10-01T17:30:00.000Z","2026-10-02T13:30:00.000Z",30533.611328125,30928.6692243304,30336.0823800223,30928.6692243304,246.1545331256,1.9404552045,"TP",2.5178321217],
-              ["2026-10-07T15:30:00.000Z","2026-10-07T16:30:00.000Z","2026-10-08T13:30:00.000Z",31084.802734375,30935.5288783482,30935.5288783482,31383.3504464286,-128.084787411,-1.0,"SL",3.3426388748]
-            ],
-            "45": [
-              ["2026-04-22T13:30:00.000Z","2026-04-22T14:30:00.000Z","2026-04-23T17:30:00.000Z",26832.46484375,26641.2795061384,26641.2795061384,27214.8355189732,-125.0,-1.0,"SL",2.5616678287],
-              ["2026-04-23T17:30:00.000Z","2026-04-23T18:30:00.000Z","2026-04-24T15:30:00.000Z",26790.814453125,27209.2562779018,26581.5935407366,27209.2562779018,241.7502175524,1.9437203421,"TP",2.3332608159],
-              ["2026-04-30T14:30:00.000Z","2026-04-30T15:30:00.000Z","2026-05-01T13:30:00.000Z",27274.05859375,27610.4344308036,27105.8706752232,27610.4344308036,242.4154072205,1.9303086993,"TP",2.917364985],
-              ["2026-05-20T13:30:00.000Z","2026-05-20T14:30:00.000Z","2026-05-26T13:30:00.000Z",29122.28125,29747.3623046875,28809.7407226562,29747.3623046875,248.7848469894,1.9620901624,"TP",1.6022697528],
-              ["2026-06-03T16:30:00.000Z","2026-06-03T17:30:00.000Z","2026-06-04T13:30:00.000Z",30523.759765625,30159.47265625,30353.7784598214,30863.7223772321,-271.0371097833,-2.1168200093,"SL",2.9437588543],
-              ["2026-06-04T17:30:00.000Z","2026-06-04T18:30:00.000Z","2026-06-05T13:30:00.000Z",30528.294921875,29974.931640625,30306.3976702009,30972.0894252232,-312.5727529557,-2.467330953,"SL",2.2432245788],
-              ["2026-06-18T13:30:00.000Z","2026-06-18T14:30:00.000Z","2026-06-23T13:30:00.000Z",30204.767578125,29385.3359375,29863.2788085938,30887.7451171875,-298.2127880916,-2.3833817862,"SL",1.4486340985],
-              ["2026-07-01T18:30:00.000Z","2026-07-01T19:30:00.000Z","2026-07-02T13:30:00.000Z",29930.390625,29707.7774832589,29707.7774832589,30375.6169084821,-123.6306391047,-1.0,"SL",2.1822324717],
-              ["2026-08-12T13:30:00.000Z","2026-08-12T14:30:00.000Z","2026-08-13T14:30:00.000Z",29812.916015625,30141.2578125,29648.7451171875,30141.2578125,237.2472947967,1.9286440156,"TP",2.9258923405],
-              ["2026-08-28T17:30:00.000Z","2026-08-28T18:30:00.000Z","2026-09-01T13:30:00.000Z",29426.646484375,29064.25,29223.3267996652,29833.2858537946,-219.4966450423,-1.7673019563,"SL",2.3962745758],
-              ["2026-09-30T13:30:00.000Z","2026-09-30T14:30:00.000Z","2026-10-01T13:30:00.000Z",30549.88671875,30367.5389927455,30367.5389927455,30914.5821707589,-123.1462871118,-1.0,"SL",2.6421807588],
-              ["2026-10-01T16:30:00.000Z","2026-10-01T17:30:00.000Z","2026-10-02T13:30:00.000Z",30533.611328125,30928.6692243304,30336.0823800223,30928.6692243304,237.6518701829,1.9404552045,"TP",2.4309585478],
-              ["2026-10-07T15:30:00.000Z","2026-10-07T16:30:00.000Z","2026-10-08T13:30:00.000Z",31084.802734375,30935.5288783482,30935.5288783482,31383.3504464286,-123.6746134793,-1.0,"SL",3.2274903152]
-            ]
-          }
-        };
-
-        /* Formatting & Rendering Helpers */
-        const nyDay = new Intl.DateTimeFormat("en-CA", {
-          timeZone: "America/New_York",
-          year: "numeric",
-          month: "2-digit",
-          day: "2-digit",
-        });
-        const nyTime = new Intl.DateTimeFormat("en-US", {
-          timeZone: "America/New_York",
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false,
-        });
-        const numFmt = new Intl.NumberFormat("en-US", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        });
-        const reasonLabels = {
-          SL: "Initial stop hit",
-          TP: "Profit target hit",
-          indicator_exit: "Signal exit",
-          time_exit: "Max holding bars",
-        };
-        const costLabels = {
-          base_cost: "Base costs",
-          double_cost: "Double costs",
-        };
-
-        const fmtDay = (iso) => nyDay.format(new Date(iso));
-        const fmtBar = (iso) => nyTime.format(new Date(iso));
-        const fmtNum = (val) => (val == null ? "—" : numFmt.format(val));
-        const fmtSigned = (val, suffix) =>
-          (val >= 0 ? "+" : "−") + numFmt.format(Math.abs(val)) + (suffix || "");
-        const pct = (val, min, max) => {
-          if (max === min) return 50;
-          return 6 + ((val - min) / (max - min)) * 88;
-        };
-
-        function makeEl(tag, attrs, text) {
-          const el = document.createElement(tag);
-          if (attrs) {
-            Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
-          }
-          if (text !== undefined) el.textContent = text;
-          return el;
-        }
-
-        function renderTradeCard(container, trade, options) {
-          const [signalTs, entryTs, exitTs, entry, exit, stop, target, pnl, rMult, reason, cost] = trade;
-          const fmtStamp = options.intraday ? fmtBar : fmtDay;
-          const prices = [entry, exit, stop, target].filter((v) => v != null);
-          const min = Math.min(...prices);
-          const max = Math.max(...prices);
-          const points = [
-            ["Stop", stop],
-            ["Entry", entry],
-            ["Exit", exit],
-          ];
-          if (target != null) points.push(["Target", target]);
-
-          const timeline = makeEl("div", { class: "trade-timeline tnum" });
-          [
-            ["Signal", fmtStamp(signalTs)],
-            ["Entry Fill", fmtStamp(entryTs)],
-            ["Exit Fill", fmtStamp(exitTs)],
-          ].forEach(([label, val]) => {
-            const box = makeEl("div");
-            box.append(makeEl("small", null, label), makeEl("strong", null, val));
-            timeline.append(box);
-          });
-
-          const levels = makeEl("div", { class: "trade-levels tnum" });
-          const levelData = [
-            ["Entry", fmtNum(entry)],
-            ["Exit", fmtNum(exit)],
-            ["Initial Stop", fmtNum(stop)],
-          ];
-          if (target != null) levelData.push(["Profit Target", fmtNum(target)]);
-          levelData.push(["Exit Reason", reasonLabels[reason] || reason]);
-          if (cost != null) levelData.push(["Modeled Cost", fmtNum(cost) + " units"]);
-          levelData.forEach(([label, val]) => {
-            const box = makeEl("div");
-            box.append(makeEl("small", null, label), makeEl("strong", null, val));
-            levels.append(box);
-          });
-
-          const map = makeEl("div", { class: "price-map tnum" });
-          map.append(makeEl("strong", null, "Price Levels on This Trade"));
-          points.forEach(([label, val]) => {
-            const row = makeEl("div", { class: "price-row", "data-kind": label });
-            const track = makeEl("span", { class: "price-track" });
-            const dot = makeEl("span", {
-              class: "price-dot",
-              style: "left:" + pct(val, min, max).toFixed(1) + "%",
-            });
-            track.append(dot);
-            row.append(
-              makeEl("span", null, label),
-              track,
-              makeEl("span", { class: "price-val" }, fmtNum(val))
-            );
-            map.append(row);
-          });
-
-          const outcome = makeEl(
-            "p",
-            { class: "trade-outcome tnum", "data-tone": pnl >= 0 ? "win" : "loss" },
-            "Simulated net P&L: " + fmtSigned(pnl, " units") + " (" + fmtSigned(rMult, " R") + ")"
-          );
-
-          container.replaceChildren(timeline, levels, map, outcome);
-        }
-
-        /* 4. Wire up VA-003 144-Trade Ledger Inspector */
-        const sampleSelect = document.getElementById("sample-trade");
-        const sampleDetails = document.getElementById("sample-details");
-        const samplePrev = document.getElementById("sample-prev");
-        const sampleNext = document.getElementById("sample-next");
-
-        if (sampleSelect && sampleDetails) {
-          records.forEach((trade, i) => {
-            const period = i < 100 ? "Development" : "Holdout";
-            const label =
-              "Trade " +
-              (i + 1) +
-              " of " +
-              records.length +
-              " (" +
-              period +
-              ") · " +
-              fmtDay(trade[1]) +
-              " · " +
-              fmtSigned(trade[7], " units");
-            sampleSelect.append(makeEl("option", { value: String(i) }, label));
-          });
-
-          const showSampleTrade = (rawIdx) => {
-            const i = Math.min(Math.max(Number(rawIdx) || 0, 0), records.length - 1);
-            sampleSelect.value = String(i);
-            samplePrev.disabled = i === 0;
-            sampleNext.disabled = i === records.length - 1;
-            renderTradeCard(sampleDetails, records[i], { intraday: false });
-          };
-
-          sampleSelect.addEventListener("change", () => showSampleTrade(sampleSelect.value));
-          samplePrev.addEventListener("click", () => showSampleTrade(Number(sampleSelect.value) - 1));
-          sampleNext.addEventListener("click", () => showSampleTrade(Number(sampleSelect.value) + 1));
-          showSampleTrade(100);
-        }
-
-        /* 5. Wire up VA-001 Cost Scenario & Holdout Trade Inspector */
-        const costSelect = document.getElementById("comparison-cost");
-        const runSelect = document.getElementById("comparison-run");
-        const compTradeSelect = document.getElementById("comparison-trade");
-        const compContext = document.getElementById("comparison-trade-context");
-        const compDetails = document.getElementById("comparison-trade-details");
-        const compPrev = document.getElementById("comparison-prev");
-        const compNext = document.getElementById("comparison-next");
-
-        if (costSelect && runSelect && compTradeSelect && compDetails) {
-          const updateComparisonInspector = (rawIdx) => {
-            const costKey = costSelect.value;
-            const runKey = runSelect.value;
-            const list = comparisonTrades[costKey][runKey];
-            const i = Math.min(Math.max(Number(rawIdx) || 0, 0), list.length - 1);
-
-            compTradeSelect.replaceChildren();
-            list.forEach((trade, idx) => {
-              const label =
-                "Holdout trade " +
-                (idx + 1) +
-                " of " +
-                list.length +
-                " · " +
-                fmtDay(trade[1]) +
-                " · " +
-                fmtSigned(trade[7], " units");
-              compTradeSelect.append(makeEl("option", { value: String(idx) }, label));
-            });
-
-            compTradeSelect.value = String(i);
-            compPrev.disabled = i === 0;
-            compNext.disabled = i === list.length - 1;
-            compContext.textContent =
-              "Showing RSI > " + runKey + " · " + costLabels[costKey] + " · Holdout window (20 Apr 2026 – 19 Nov 2026).";
-            renderTradeCard(compDetails, list[i], { intraday: true });
-          };
-
-          costSelect.addEventListener("change", () => {
-            const selected = costSelect.value;
-            document.querySelectorAll("[data-cost-panel]").forEach((panel) => {
-              panel.hidden = panel.dataset.costPanel !== selected;
-            });
-            updateComparisonInspector(compTradeSelect.value);
-          });
-
-          runSelect.addEventListener("change", () => updateComparisonInspector(0));
-          compTradeSelect.addEventListener("change", () => updateComparisonInspector(compTradeSelect.value));
-          compPrev.addEventListener("click", () => updateComparisonInspector(Number(compTradeSelect.value) - 1));
-          compNext.addEventListener("click", () => updateComparisonInspector(Number(compTradeSelect.value) + 1));
-
-          updateComparisonInspector(0);
-        }
-
-        /* 5b. Evaluation Rule Benchmark Simulator (1-Step & 2-Step Style) */
-        const evalModelSelect = document.getElementById("eval-model-select");
-        const evalAccountSelect = document.getElementById("eval-account-select");
-        const evalSimTiles = document.getElementById("eval-sim-tiles");
-        const evalSimBadge = document.getElementById("eval-sim-badge");
-        const evalSimNote = document.getElementById("eval-sim-note");
-
-        if (evalModelSelect && evalAccountSelect && evalSimTiles && evalSimBadge && evalSimNote) {
-          const runPresets = {
-            comparison: {
-              label: "VA-001 (EMA Reclaim RSI > 50 · Full Run)",
-              netPct: 3.27,
-              ddPct: 4.48,
-              trades: 35,
-            },
-            pullback: {
-              label: "VA-003 (RSI2 Pullback · Full Run)",
-              netPct: 12.54,
-              ddPct: 4.31,
-              trades: 144,
-            },
-            breakout: {
-              label: "VA-005 (Bollinger Squeeze · Full Run)",
-              netPct: -2.72,
-              ddPct: 5.41,
-              trades: 30,
-            },
-          };
-
-          const ruleProfiles = {
-            "1step": { name: "1-Step Style", targetPct: 12.0, dailyPct: 3.0, maxLossPct: 6.0 },
-            "2step": { name: "2-Step Phase 1 Style", targetPct: 8.0, dailyPct: 3.0, maxLossPct: 10.0 },
-          };
-
-          const getActiveRunKey = () => {
-            const activeTab = document.querySelector('.workbench-tabs [role="tab"][aria-selected="true"]');
-            return (activeTab && activeTab.dataset.tab) || "comparison";
-          };
-
-          const renderEvalSim = () => {
-            const run = runPresets[getActiveRunKey()] || runPresets.comparison;
-            const rule = ruleProfiles[evalModelSelect.value] || ruleProfiles["1step"];
-            const acct = Number(evalAccountSelect.value) || 100000;
-
-            const targetAmt = (acct * rule.targetPct) / 100;
-            const dailyAmt = (acct * rule.dailyPct) / 100;
-            const maxLossAmt = (acct * rule.maxLossPct) / 100;
-            const simNetAmt = (acct * run.netPct) / 100;
-            const simDdAmt = (acct * run.ddPct) / 100;
-
-            const withinMaxLoss = run.ddPct <= rule.maxLossPct;
-            const hitTarget = run.netPct >= rule.targetPct;
-            const passed = withinMaxLoss && hitTarget;
-
-            evalSimBadge.textContent = passed
-              ? "TARGET & MAX-LOSS MET (HIST.)"
-              : withinMaxLoss
-                ? "WITHIN MAX LOSS · BELOW TARGET"
-                : "MAX LOSS EXCEEDED IN TEST";
-            evalSimBadge.className =
-              "eval-verdict " + (passed ? "eval-verdict--pass" : "eval-verdict--warn");
-
-            evalSimTiles.replaceChildren();
-            [
-              [
-                "Profit Target (" + rule.targetPct + "%)",
-                "+" + numFmt.format(targetAmt) + " vs. " + (simNetAmt >= 0 ? "+" : "−") + numFmt.format(Math.abs(simNetAmt)),
-              ],
-              [
-                "Max Loss Buffer (" + rule.maxLossPct + "%)",
-                "−" + numFmt.format(maxLossAmt) + " vs. −" + numFmt.format(simDdAmt) + " max DD",
-              ],
-              [
-                "Daily Loss Limit (" + rule.dailyPct + "%)",
-                "−" + numFmt.format(dailyAmt) + " / day cap",
-              ],
-            ].forEach(([label, val]) => {
-              const tile = makeEl("div", { class: "eval-sim-tile" });
-              tile.append(makeEl("small", null, label), makeEl("strong", null, val));
-              evalSimTiles.append(tile);
-            });
-
-            evalSimNote.textContent =
-              run.label +
-              " (" +
-              run.trades +
-              " closed trades) modeled on " +
-              numFmt.format(acct) +
-              " units under " +
-              rule.name +
-              " thresholds. Evaluation rules are simulated benchmarks only—always verify live program rules and paper trade before risking capital.";
-          };
-
-          evalModelSelect.addEventListener("change", renderEvalSim);
-          evalAccountSelect.addEventListener("change", renderEvalSim);
-          tabButtons.forEach((btn) => btn.addEventListener("click", renderEvalSim));
-          document.querySelectorAll("[data-sidebar-tab]").forEach((btn) =>
-            btn.addEventListener("click", renderEvalSim)
-          );
-          renderEvalSim();
-        }
-
-        /* 6. Hero Equity Curve Replay Animation */
-        const replayToolbar = document.getElementById("replay-toolbar");
-        const replayTrigger = document.getElementById("replay-trigger");
-        const replayStatus = document.getElementById("replay-status");
-        const equityChart = document.getElementById("equity-chart");
-        const equityPolyline = document.getElementById("equity-polyline");
-        const clipRect = document.querySelector("#eq-clip rect");
-        const replayCursor = document.getElementById("replay-cursor");
-
-        if (
-          replayToolbar &&
-          replayTrigger &&
-          equityChart &&
-          equityPolyline &&
-          clipRect &&
-          replayCursor &&
-          !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ) {
-          const pts = equityPolyline
-            .getAttribute("points")
-            .trim()
-            .split(/\s+/)
-            .map((pair) => pair.split(",").map(Number))
-            .filter((pair) => pair.length >= 2 && Number.isFinite(pair[0]) && Number.isFinite(pair[1]));
-          let rafId = null;
-          if (pts.length > 0) {
-            replayToolbar.hidden = false;
-          }
-
-          replayTrigger.addEventListener("click", () => {
-            if (!pts.length) return;
-            if (rafId) cancelAnimationFrame(rafId);
-            const start = performance.now();
-            const duration = 2600;
-            equityChart.classList.add("is-replaying");
-
-            const step = (now) => {
-              const elapsed = Math.max(0, (Number(now) || performance.now()) - start);
-              const t = Math.min(1, elapsed / duration);
-              const idx = Math.max(0, Math.min(pts.length - 1, Math.floor(t * (pts.length - 1))));
-              const point = pts[idx] || pts[0];
-              if (!Array.isArray(point)) return;
-              const [x, y] = point;
-              clipRect.setAttribute("width", String(x));
-              replayCursor.querySelector("path").setAttribute("d", "M" + x + " 10V114");
-              replayCursor.querySelectorAll("circle").forEach((c) => {
-                c.setAttribute("cx", String(x));
-                c.setAttribute("cy", String(y));
-              });
-              replayStatus.textContent = "Trade " + (idx + 1) + " of " + pts.length;
-
-              if (t < 1) {
-                rafId = requestAnimationFrame(step);
-              } else {
-                clipRect.setAttribute("width", "620");
-                equityChart.classList.remove("is-replaying");
-                replayStatus.textContent = pts.length + " recorded trades";
-                rafId = null;
-              }
-            };
-            rafId = requestAnimationFrame(step);
-          });
-        }
-
-        /* 7. Starter Prompt One-Click Copy */
-        const copyBtn = document.getElementById("copy-prompt-btn");
-        const promptInput = document.getElementById("starter-prompt");
-        const copyStatus = document.getElementById("copy-status");
-        if (copyBtn && promptInput) {
-          copyBtn.addEventListener("click", () => {
-            promptInput.select();
-            promptInput.setSelectionRange(0, 99999);
-            try {
-              document.execCommand("copy");
-              if (copyStatus) copyStatus.textContent = "Copied to clipboard.";
-            } catch (e) {
-              if (copyStatus) copyStatus.textContent = "Selected — press Ctrl/Cmd+C to copy.";
-            }
-            window.setTimeout(() => {
-              if (copyStatus) copyStatus.textContent = "";
-            }, 3500);
-          });
-        }
-
-        /* 8. Market Ticker Graceful Fallback */
-        const marketStatus = document.getElementById("market-loading-status");
+<script>(()=>{
+const get=id=>document.getElementById(id);
+const gross=[22,-14,31,-13,28,40,-23,18,-31,20,45,17,-28,24,16,-7,31,-12,32,15,-26,19,32,-14,17,25,-30,-16,12,32,42,-19,21,5,-12,29,25,-10,32,-6,26,18,-21,-14,25,36,-8,17];
+const money=x=>(x<0?"−":"")+"$"+Math.abs(x).toFixed(Number.isInteger(x)?0:2);
+let frame;
+function render(replay=false){
+ cancelAnimationFrame(frame);
+ const cost=+get("fee").value,n=gross.length,curve=[0];gross.forEach(v=>curve.push(curve.at(-1)+v));
+ const net=curve.map((v,i)=>v-i*cost),low=Math.min(...net,0),high=Math.max(...curve),y=v=>145-134*(v-low)/(high-low),x=i=>5+530*i/n;
+ const points=a=>a.map((v,i)=>x(i)+" "+y(v));
+ const first=points(curve),last=points(net);
+ get("costOut").textContent=money(cost);get("zero").setAttribute("d","M5 "+y(0)+"H535");
+ function paint(i){
+ const path="M"+last.slice(0,i+1).join("L");
+ get("before").setAttribute("d","M"+first.slice(0,i+1).join("L"));get("after").setAttribute("d",path);
+ get("fillarea").setAttribute("d",path+"L"+x(i)+" 150H5Z");get("cursor").setAttribute("cx",x(i));get("cursor").setAttribute("cy",y(net[i]));
+ get("gross").textContent=money(curve[i]);get("fees").textContent=money(i*cost);get("net").textContent=money(net[i]);get("net").style.color=net[i]<0?"#ff9b94":"#5eead4";
+ get("lesson").textContent=i<n?"Replaying fictional trade "+i+" of "+n:"Break-even cost in this example is "+money(curve[n]/n)+" per trade. "+(net[n]<0?"Fees erased the entire gain.":"Try moving the slider above it.");
+ }
+ if(!replay||matchMedia("(prefers-reduced-motion: reduce)").matches)return paint(n);
+ let start=performance.now();function animate(t){let i=Math.min(n,Math.max(1,Math.floor((t-start)/40)));paint(i);if(i<n)frame=requestAnimationFrame(animate)}frame=requestAnimationFrame(animate)
+}
+get("fee").oninput=()=>render();get("replay").onclick=()=>render(true);render();
+const marketStatus = document.getElementById("market-loading-status");
         const marketTape = document.querySelector(".market-tape");
         const biquoteEl = document.querySelector('[data-biquote-widget="ticker"]');
 
@@ -4212,8 +2918,8 @@ html{scroll-padding-top:88px}
         }
       })();
     </script>
-    <script async src="https://cdn.biquote.com/widget/ticker.js"></script>
-  <script>(()=>{
+<script async="" src="https://cdn.biquote.com/widget/ticker.js"></script>
+<script>(()=>{
  const root=document.getElementById('va-head'),toggle=document.getElementById('va-toggle'),buttons=[...root.querySelectorAll('[data-panel]')];
  const small=matchMedia('(max-width:1100px)');
  function panel(next){
@@ -4237,5 +2943,7 @@ html{scroll-padding-top:88px}
  window.addEventListener('hashchange',reveal);window.addEventListener('DOMContentLoaded',reveal);
  document.getElementById('library')?.addEventListener('close',()=>{if(location.hash==='#library')history.replaceState(null,'',location.pathname+location.search)});
 })();
+</script><script>
+(()=>{const target=new Map([['#workflow','platform'],['#evidence','demo'],['#trade-inspector','demo'],['#guide-mnq','guide-market']]).get(location.hash);if(target)location.replace('#'+target)})();
 </script></body>
 </html>
