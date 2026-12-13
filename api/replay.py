@@ -1,0 +1,63 @@
+"""Price context for closed trades. Never simulate a replacement trade."""
+
+import pandas as pd
+
+from core.backtester_adapter import _check_conditions, _get_val
+from core.session_rejection import rejection_features
+
+
+def explain(rule, row, before):
+    left, right = rule["left"], rule["right"]
+
+    def show(x):
+        try:
+            return f"{float(x):g}"
+        except ValueError:
+            return f"{str(x).replace('_', ' ').upper()} ({_get_val(row, x):,.8g})"
+
+    if rule.get("type") == "cross_above":
+        return f"{show(left)} crossed above {show(right)}. Previous bar: {_get_val(before, left):,.8g} ≤ {_get_val(before, right):,.8g}."
+    op = {
+        ">": "was above",
+        "<": "was below",
+        ">=": "was at least",
+        "<=": "was at most",
+        "==": "equaled",
+    }[rule.get("op", "==")]
+    return f"{show(left)} {op} {show(right)}."
+
+
+def snapshot(df, cfg, fills):
+    setup = cfg.raw.get("session_rejection")
+    if setup:
+        df = rejection_features(df, float(setup["buffer_points"]))
+    bars = [
+        [ts.isoformat(), *map(float, values)]
+        for ts, values in zip(df.index, df[["open", "high", "low", "close"]].values)
+    ]
+
+    def match(t):
+        try:
+            s, i, j = [
+                int(df.index.get_loc(pd.Timestamp(t[k])))
+                for k in ("signal_time", "entry_time", "exit_time")
+            ]
+            if (
+                s + 1 != i
+                or j < i
+                or abs(bars[i][1] - t["entry_price"]) > 1e-7
+                or not bars[j][3] - 1e-7 <= t["exit_price"] <= bars[j][2] + 1e-7
+            ):
+                return None
+            rules = cfg.raw["entry"][t["direction"]]
+            row, before = df.iloc[s], df.iloc[s - 1] if s else None
+            if _check_conditions(row, rules, before):
+                return {
+                    "entry": i,
+                    "exit": j,
+                    "why": [explain(r, row, before) for r in rules],
+                }
+        except (KeyError, ValueError, TypeError, IndexError):
+            return None
+
+    return {"bars": bars, "trades": [match(t) for t in fills]}

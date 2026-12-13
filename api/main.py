@@ -6,6 +6,7 @@ from hashlib import sha256
 from threading import BoundedSemaphore
 from typing import Literal
 
+import pandas as pd
 import requests
 import yaml
 from fastapi import Depends, FastAPI, HTTPException
@@ -13,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
+from api.replay import snapshot
 from core.ai_strategy_builder import build_strategy_from_text
 from core.auth import AccessServiceError, AuthSession, SupabaseAccessClient
 from core.backtester_adapter import ExecutionCostModel
@@ -195,13 +197,18 @@ def simulate(idea, d):
     validation["full"]["metrics"]["data_coverage"] = describe_coverage(
         prices, cfg.market, cfg.timeframe, idea.years
     )
-    return build_research_record(
+    record = build_research_record(
         strategy_name=idea.name,
         strategy_yaml=raw,
         contract=approved,
         cfg=cfg,
         validation=validation,
     )
+    if record["trade_records"]:
+        record["regime_analysis"]["replay_v1"] = snapshot(
+            features, cfg, record["trade_records"]
+        )
+    return record
 
 
 def save(db, user, record, slots):
@@ -301,5 +308,56 @@ def run(body: Run, user=user_dependency, db=db_dependency):
                 "holdout_metrics",
             )
         }
+    finally:
+        capacity.release()
+
+
+class Replay(BaseModel):
+    record_hash: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
+@app.post("/replay")
+def replay(body: Replay, user=user_dependency, db=db_dependency):
+    try:
+        row = db.research_record(user, body.record_hash)
+    except AccessServiceError:
+        raise HTTPException(404, "Saved test unavailable.")
+    if row.get("user_id") != user.user_id or row.get("record_hash") != body.record_hash:
+        raise HTTPException(404, "Saved test unavailable.")
+    saved = (row.get("regime_analysis") or {}).get("replay_v1")
+    if saved:
+        return {"snapshot": saved, "original": True}
+    if not capacity.acquire(blocking=False):
+        raise HTTPException(429, "Research service busy.")
+    try:
+        idea = Idea(
+            name="Replay",
+            text=row["source_text"],
+            market=row["market"],
+            timeframe=row["timeframe"],
+            years=row["full_metrics"]["data_coverage"]["requested_years"],
+            spread=0,
+            slippage=0,
+            commission=0,
+            holdout=30,
+        )
+        approved = approve_strategy_contract(
+            compile_idea(idea), assumptions_accepted=True
+        )
+        if (
+            not row.get("contract_fingerprint")
+            or approved["strategy_contract"]["machine_fingerprint"]
+            != row["contract_fingerprint"]
+        ):
+            raise ValueError("Changed rules")
+        cfg = parse_strategy_yaml(yaml.safe_dump(approved, sort_keys=False))
+        prices = load_ohlcv(cfg.market, cfg.timeframe, idea.years)
+        df = apply_all_indicators(
+            prices.loc[pd.Timestamp(row["data_start"]) : pd.Timestamp(row["data_end"])],
+            cfg,
+        )
+        return {"snapshot": snapshot(df, cfg, row["trade_records"]), "original": False}
+    except Exception as e:
+        raise HTTPException(422, "Historical candles unavailable for this test.") from e
     finally:
         capacity.release()

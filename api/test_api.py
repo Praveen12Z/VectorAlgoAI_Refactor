@@ -176,3 +176,30 @@ def test_dashboard_origins():
             ).status_code
             == 401
         )
+
+
+def test_replay(env):
+    c, db = env
+    body = approved(c)
+    with (
+        patch.object(m, "load_ohlcv", return_value=prices()),
+        patch.object(m.requests, "post") as save,
+    ):
+        assert c.post("/run", json=body).status_code == 200
+        row = save.call_args.kwargs["json"][0]
+        db.research_record.return_value = row
+        db.free_slots.reset_mock()
+        data = {"record_hash": row["record_hash"]}
+        r = c.post("/replay", json=data).json()
+        assert (
+            r["original"]
+            and all(t and t["why"] for t in r["snapshot"]["trades"])
+            and r["snapshot"]["trades"]
+        )
+        del row["regime_analysis"]["replay_v1"]
+        assert c.post("/replay", json=data).json()["snapshot"] == r["snapshot"]
+        row["trade_records"][0]["entry_price"] += 100
+        assert c.post("/replay", json=data).json()["snapshot"]["trades"][0] is None
+        row["user_id"] = "other"
+        assert c.post("/replay", json=data).status_code == 404
+        db.free_slots.assert_not_called()
