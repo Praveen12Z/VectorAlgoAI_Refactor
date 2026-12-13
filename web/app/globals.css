@@ -603,3 +603,72 @@ footer {
     padding: 12px;
   }
 }
+.signin {
+  max-width: 455px;
+  margin: 6vh auto;
+  padding: clamp(20px, 4vw, 36px);
+  text-align: center;
+}
+.authIcon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  background: #edf3ff;
+  color: var(--blue);
+  border-radius: 16px;
+  margin: 0 auto 20px;
+}
+.signin h1 {
+  font-size: 25px;
+}
+.signin p,
+.personal p {
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.signin form,
+.signin label,
+.personal label {
+  display: grid;
+  gap: 12px;
+  text-align: left;
+  font-weight: 550;
+  font-size: 13px;
+}
+.signin form {
+  margin: 24px 0 0;
+}
+.signin small {
+  font-weight: 400;
+  text-align: center;
+}
+.signin input,
+.personal select {
+  padding: 10px 12px;
+  border: 1px solid #cad6e8;
+  border-radius: 9px;
+  background: white;
+  width: 100%;
+  min-width: 0;
+  font-size: 15px;
+}
+.personal select {
+  appearance: auto;
+}
+.signin .btn {
+  width: 100%;
+  height: 44px;
+}
+.signin .textbtn {
+  margin-top: 24px;
+}
+[role="alert"] {
+  color: #a72944;
+}
+.personal > * {
+  margin-bottom: 20px;
+}
+.personal label {
+  grid-template-columns: minmax(0, 1fr);
+}

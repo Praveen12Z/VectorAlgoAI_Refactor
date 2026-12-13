@@ -1,0 +1,373 @@
+"use client";
+import { useEffect, useState, type FormEvent } from "react";
+import {
+  createClient,
+  type SupabaseClient,
+  type User,
+} from "@supabase/supabase-js";
+import { ArrowRight, LockKeyhole, Mail, RefreshCw } from "lucide-react";
+import { config, research, type Run } from "./research";
+const project = config(
+  process.env.NEXT_PUBLIC_SUPABASE_URL,
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+);
+let singleton: SupabaseClient | undefined;
+export function useAccount(open: () => void) {
+  const [db, setDb] = useState<SupabaseClient>(),
+    [user, setUser] = useState<User | null>(null),
+    [checking, setChecking] = useState(!!project),
+    [fault, setFault] = useState(false);
+  useEffect(() => {
+    if (!project) return;
+    const client = (singleton ??= createClient(project.url, project.key, {
+      auth: {
+        detectSessionInUrl: false,
+        storage: window.sessionStorage,
+        storageKey: "vector-lab-session",
+      },
+    }));
+    setDb(client);
+    let revision = 0;
+    const { data } = client.auth.onAuthStateChange((event, session) => {
+      const id = ++revision;
+      if (!session) {
+        setUser(null);
+        setChecking(false);
+        return;
+      }
+      if (
+        event === "TOKEN_REFRESHED" ||
+        event === "SIGNED_IN" ||
+        event === "INITIAL_SESSION"
+      ) {
+        setUser((prev) => (prev?.id === session.user.id ? prev : null));
+        setFault(false);
+        setTimeout(async () => {
+          if (id !== revision) return;
+          try {
+            const result = await client.auth.getUser();
+            if (id !== revision) return;
+            if (
+              result.error ||
+              !result.data.user ||
+              result.data.user.id !== session.user.id
+            )
+              throw Error();
+            setUser(result.data.user);
+            if (event === "SIGNED_IN" || event === "INITIAL_SESSION") open();
+          } catch {
+            if (id === revision) {
+              setUser(null);
+              setFault(true);
+            }
+          } finally {
+            if (id === revision) setChecking(false);
+          }
+        }, 0);
+      }
+    });
+    return () => {
+      revision++;
+      data.subscription.unsubscribe();
+    };
+  }, []);
+  async function logout() {
+    setUser(null);
+    open();
+    try {
+      await db?.auth.signOut({ scope: "local" });
+    } finally {
+      sessionStorage.removeItem("vector-lab-session");
+      window.location.reload();
+    }
+  }
+  return { db, user, checking, fault, logout };
+}
+export function Account({
+  account,
+  examples,
+}: {
+  account: ReturnType<typeof useAccount>;
+  examples: () => void;
+}) {
+  const { db, user, checking, fault } = account;
+  if (checking) return <p role="status">Checking your session…</p>;
+  if (user && db) return <Saved key={user.id} db={db} user={user} />;
+  return (
+    <section className="signin">
+      <div className="authIcon">
+        <LockKeyhole size={23} />
+      </div>
+      <h1>Your trading workspace</h1>
+      <p>
+        Sign in with your VectorAlgoAI email to review your saved strategy
+        tests.
+      </p>
+      {fault && (
+        <p role="alert">
+          Your session could not be verified. Please sign in again.
+        </p>
+      )}
+      {db ? (
+        <Login db={db} />
+      ) : (
+        <a className="btn primary" href="https://vectoralgoai.streamlit.app/">
+          Sign in on the live MVP <ArrowRight size={16} />
+        </a>
+      )}
+      <button className="textbtn" onClick={examples}>
+        Explore example results
+      </button>
+    </section>
+  );
+}
+function Login({ db }: { db: SupabaseClient }) {
+  const [email, setEmail] = useState(""),
+    [code, setCode] = useState(""),
+    [sent, setSent] = useState(false),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState(""),
+    [wait, setWait] = useState(0);
+  useEffect(() => {
+    if (!wait) return;
+    const t = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(t);
+  }, [wait]);
+  async function send(verify: boolean) {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const address = email.toLowerCase().trim();
+      const { error } = verify
+        ? await db.auth.verifyOtp({
+            email: address,
+            token: code.trim(),
+            type: "email",
+          })
+        : await db.auth.signInWithOtp({
+            email: address,
+            options: { shouldCreateUser: true },
+          });
+      if (error) throw error;
+      if (!verify) {
+        setSent(true);
+        setWait(60);
+        setCode("");
+      }
+    } catch {
+      setError(
+        verify
+          ? "We could not verify that code. Check the latest email or request a new code."
+          : "Unable to send a code. Check the email address and try again in a minute.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <form
+      onSubmit={(e: FormEvent) => {
+        e.preventDefault();
+        void send(sent);
+      }}
+    >
+      {sent ? (
+        <>
+          <p>
+            Enter the code sent to <strong>{email}</strong>.
+          </p>
+          <label>
+            Email code
+            <input
+              required
+              autoFocus
+              autoComplete="one-time-code"
+              inputMode="numeric"
+              pattern="[0-9]{6,10}"
+              maxLength={10}
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+            />
+          </label>
+        </>
+      ) : (
+        <label>
+          Email address
+          <input
+            type="email"
+            placeholder="you@example.com"
+            autoComplete="email"
+            value={email}
+            required
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </label>
+      )}
+      {error && <p role="alert">{error}</p>}
+      <button disabled={busy} className="btn primary">
+        <Mail size={17} />
+        {busy
+          ? "Please wait…"
+          : sent
+            ? "Verify and sign in"
+            : "Email me a code"}
+      </button>
+      {sent ? (
+        <div className="between">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setSent(false);
+              setError("");
+              setCode("");
+            }}
+          >
+            Change email
+          </button>
+          <button
+            type="button"
+            disabled={busy || !!wait}
+            onClick={() => send(false)}
+          >
+            Resend{wait ? " in " + wait + "s" : " code"}
+          </button>
+        </div>
+      ) : (
+        <small>
+          New here? Verifying your email creates a free account. Signing in uses
+          no backtests.
+        </small>
+      )}
+    </form>
+  );
+}
+function Saved({ db, user }: { db: SupabaseClient; user: User }) {
+  const [runs, setRuns] = useState<Run[] | null>(null),
+    [failed, setFailed] = useState(false),
+    [retry, setRetry] = useState(0),
+    [idx, setIdx] = useState(0),
+    [sample, setSample] = useState<
+      "full_metrics" | "holdout_metrics" | "development_metrics"
+    >("full_metrics");
+  useEffect(() => {
+    const controller = new AbortController();
+    setFailed(false);
+    setRuns(null);
+    setIdx(0);
+    research(db, user.id, controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) setRuns(data);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      });
+    return () => controller.abort();
+  }, [db, user.id, retry]);
+  const run = runs?.[idx],
+    metrics = run?.[sample];
+  return (
+    <div className="personal">
+      <div className="heading">
+        <div>
+          <h1>My dashboard</h1>
+          <p>{user.email}</p>
+        </div>
+        <button className="btn" onClick={() => setRetry(retry + 1)}>
+          <RefreshCw size={15} />
+          Refresh
+        </button>
+      </div>
+      {failed ? (
+        <section role="alert">
+          We couldn’t load your tests. Refresh to try again.
+        </section>
+      ) : !runs ? (
+        <p role="status">Loading saved tests…</p>
+      ) : !run ? (
+        <section>
+          <h2>Your first backtest starts here</h2>
+          <p>
+            Run a test in the live builder, then refresh this dashboard to see
+            your results.
+          </p>
+        </section>
+      ) : (
+        <>
+          <label>
+            Saved tests · Latest {runs.length}
+            <select
+              value={idx}
+              onChange={(e) => {
+                setIdx(Number(e.target.value));
+                setSample("full_metrics");
+              }}
+            >
+              {runs.map((r, i) => (
+                <option key={r.id} value={i}>
+                  {r.strategy_name} · {r.market} · {r.timeframe} ·{" "}
+                  {r.created_at.slice(0, 10)} · {r.record_hash.slice(0, 6)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <section>
+            <h2>{run.strategy_name}</h2>
+            <p>
+              {run.market} · {run.timeframe} · {run.data_start?.slice(0, 10)} –{" "}
+              {run.data_end?.slice(0, 10)}
+            </p>
+            <strong>{run.validation_status}</strong>
+          </section>
+          <div className="switch">
+            {(
+              [
+                "full_metrics",
+                "development_metrics",
+                "holdout_metrics",
+              ] as const
+            ).map((s, i) => (
+              <button
+                key={s}
+                aria-pressed={sample === s}
+                onClick={() => setSample(s)}
+              >
+                {["Full test", "Development", "Holdout"][i]}
+              </button>
+            ))}
+          </div>
+          <div className="kpis">
+            {[
+              ["Net return", "total_return_pct", "%"],
+              ["Max drawdown", "max_drawdown_pct", "%"],
+              ["Profit factor", "profit_factor", ""],
+              ["Trades", "num_trades", ""],
+            ].map(([label, key, unit]) => {
+              const n = metrics?.[key];
+              return (
+                <section className="kpi" key={key}>
+                  <span>{label}</span>
+                  <b>
+                    {typeof n === "number" && Number.isFinite(n)
+                      ? n.toFixed(key === "num_trades" ? 0 : 2) + unit
+                      : "—"}
+                  </b>
+                </section>
+              );
+            })}
+          </div>
+        </>
+      )}
+      <a
+        className="btn primary"
+        href="https://vectoralgoai.streamlit.app/"
+        target="_blank"
+        rel="noopener"
+      >
+        Open live builder <ArrowRight size={16} />
+      </a>
+      <p>The builder may ask you to sign in separately.</p>
+    </div>
+  );
+}

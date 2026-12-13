@@ -33,17 +33,26 @@ import {
   YAxis,
   Tooltip,
 } from "recharts";
+import { Account, useAccount } from "./account";
+import { CircleUserRound } from "lucide-react";
 import ledger from "./ledger.json";
 import { date, signed, number, summarize, type Trade } from "./model";
 
 const member = "https://vectoralgoai.streamlit.app/";
 const pages = [
-  "Dashboard",
+  "Example results",
   "Strategy library",
   "Indicator Lab",
-  "Trade journal",
+  "Example trades",
+  "My dashboard",
 ];
-const icons = [LayoutDashboard, BookOpen, SlidersHorizontal, ClipboardList];
+const icons = [
+  LayoutDashboard,
+  BookOpen,
+  SlidersHorizontal,
+  ClipboardList,
+  CircleUserRound,
+];
 const names = ["RSI2 Pullback", "EMA Reclaim"];
 const reasons: Record<string, string> = {
   SL: "Stop loss",
@@ -70,7 +79,7 @@ function download(rows: Trade[]) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 export default function Page() {
-  const [page, setPage] = useState(0),
+  const [page, setPage] = useState(4),
     [drawer, setDrawer] = useState(false),
     [ema, setEma] = useState(false),
     [cost, setCost] = useState(false),
@@ -101,6 +110,7 @@ export default function Page() {
     setPage(n);
     window.scrollTo(0, 0);
   };
+  const account = useAccount(() => navigate(4));
   const choose = (isEMA: boolean) => {
     setEma(isEMA);
     setPeriod("All trades");
@@ -229,7 +239,8 @@ export default function Page() {
           </div>
         </div>
         <div className="navTitle">Workspace</div>
-        {pages.map((n, i) => {
+        {[4, 0, 1, 2, 3].map((i) => {
+          const n = pages[i];
           const Icon = icons[i];
           return (
             <button
@@ -266,7 +277,7 @@ export default function Page() {
         <div className="sideFoot">
           <FlaskConical size={22} />
           <b>Strategy Lab</b>
-          <p>Sign in to run two free backtests and review saved results.</p>
+          <p>Use the live builder for new backtests and account settings.</p>
           {access}
         </div>
       </aside>
@@ -283,344 +294,390 @@ export default function Page() {
           <ChevronRight size={14} />
           <strong>{pages[page]}</strong>
           <div className="grow" />
-          <button className="preview" onClick={() => setModal("Guide")}>
-            <Info size={15} /> Research preview
-          </button>
+          {account.user ? (
+            <button className="preview" onClick={account.logout}>
+              Sign out
+            </button>
+          ) : page === 4 ? (
+            <button className="preview" onClick={() => setModal("Guide")}>
+              Quick guide
+            </button>
+          ) : (
+            <button className="preview" onClick={() => navigate(4)}>
+              Sign in
+            </button>
+          )}
         </header>
         <div className="wrap">
-          <div className="heading">
-            <div>
-              <h1>{page === 0 ? "Strategy overview" : pages[page]}</h1>
-              <p>
-                {
-                  [
-                    "Explore historical simulations and inspect individual trades.",
-                    "Open a recorded run or explore a new idea.",
-                    "Combine up to two studies on practice data or your own CSV.",
-                    "Search simulated trades by date, number, outcome or exit.",
-                  ][page]
-                }
-              </p>
-            </div>
-            <div className="flex gap-2">
-              {page !== 2 && (
-                <>
-                  <button className="btn" onClick={() => download(rows)}>
-                    <Download size={16} />
-                    Export CSV
-                  </button>
-                  <button
-                    className="btn primary"
-                    onClick={() => setModal("New strategy")}
-                  >
-                    <Plus size={18} />
-                    New strategy
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-          {(page === 0 || page === 3) && (
-            <div className="toolbar">
-              {settings}
-              <span className="meta">
-                NAS100 · {ema ? "1h · Holdout only" : "Daily"} ·{" "}
-                {date(rows[0][1])} – {date(rows.at(-1)![2])}
-              </span>
-            </div>
-          )}
-          {page === 0 && (
+          {page === 4 ? (
+            <Account account={account} examples={() => navigate(0)} />
+          ) : (
             <>
-              <div className="kpis">
-                {(
-                  [
-                    [
-                      "Net return",
-                      signed(stats.percent) + "%",
-                      signed(stats.pnl) + " units",
-                      TrendingUp,
-                    ],
-                    [
-                      "Profit factor",
-                      stats.factor,
-                      "Gross profit / gross loss",
-                      Layers3,
-                    ],
-                    [
-                      "Win rate",
-                      number(stats.rate) + "%",
-                      stats.wins + " winning trades",
-                      Target,
-                    ],
-                    [
-                      "Max drawdown",
-                      number(stats.dd) + "%",
-                      "Closed equity",
-                      TrendingDown,
-                    ],
-                  ] as const
-                ).map(([label, val, note, Icon], i) => (
-                  <section key={label} className={"kpi k" + i}>
-                    <div>
-                      <span>{label}</span>
-                      <Icon size={18} />
-                    </div>
-                    <b
-                      style={{
-                        color:
-                          i === 3 || (i === 0 && stats.pnl < 0)
-                            ? "#c73c50"
-                            : i === 0
-                              ? "#00846c"
-                              : undefined,
-                      }}
-                    >
-                      {val}
-                    </b>
-                    <small>{note}</small>
-                  </section>
-                ))}
-              </div>
-              <div className="graphs">
-                <section>
-                  <div className="between">
-                    <h2>{dd ? "Drawdown" : "Equity curve"}</h2>
-                    <div className="switch">
-                      {(["balance", "drawdown"] as const).map((x) => (
-                        <button
-                          key={x}
-                          aria-pressed={x === metric}
-                          onClick={() => setMetric(x)}
-                        >
-                          {x === "balance" ? "Equity" : "Drawdown"}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <p className="sub">
-                    After modeled costs ·{" "}
-                    {dd ? "% below peak" : "Account units by closed trade"}
+              {" "}
+              <div className="heading">
+                <div>
+                  <h1>{page === 0 ? "Strategy overview" : pages[page]}</h1>
+                  <p>
+                    {
+                      [
+                        "Explore historical simulations and inspect individual trades.",
+                        "Open a recorded run or explore a new idea.",
+                        "Combine up to two studies on practice data or your own CSV.",
+                        "Search simulated trades by date, number, outcome or exit.",
+                      ][page]
+                    }
                   </p>
-                  <div className="curve">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart
-                        data={stats.curve}
-                        margin={{ top: 12, right: 14, left: 0, bottom: 0 }}
+                </div>
+                <div className="flex gap-2">
+                  {page !== 2 && (
+                    <>
+                      <button className="btn" onClick={() => download(rows)}>
+                        <Download size={16} />
+                        Export CSV
+                      </button>
+                      <button
+                        className="btn primary"
+                        onClick={() => setModal("New strategy")}
                       >
-                        <defs>
-                          <linearGradient id="tint" x1="0" x2="0" y1="0" y2="1">
-                            <stop
-                              offset="0%"
-                              stopColor={color}
-                              stopOpacity=".23"
-                            />
-                            <stop
-                              offset="100%"
-                              stopColor={color}
-                              stopOpacity=".01"
-                            />
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid
-                          vertical={false}
-                          stroke="#e5ebf5"
-                          strokeDasharray="4 4"
-                        />
-                        <XAxis
-                          dataKey="i"
-                          minTickGap={23}
-                          tickFormatter={(i) => "#" + (start + i)}
-                          tickLine={false}
-                          axisLine={false}
-                          tickMargin={10}
-                        />
-                        <YAxis
-                          width={57}
-                          tickFormatter={(v) =>
-                            dd ? v.toFixed(1) + "%" : v.toLocaleString("en-US")
-                          }
-                          domain={["auto", "auto"]}
-                          tickLine={false}
-                          axisLine={false}
-                        />
-                        <Tooltip
-                          labelFormatter={(_, p) => p?.[0]?.payload.stamp}
-                          formatter={(v) => [
-                            number(Number(v)) + (dd ? "%" : ""),
-                            dd ? "Drawdown" : "Equity",
-                          ]}
-                        />
-                        <Area
-                          type="linear"
-                          dataKey={metric}
-                          stroke={color}
-                          strokeWidth={2.2}
-                          fill="url(#tint)"
-                          baseValue={dd ? 0 : "dataMin"}
-                          animationDuration={420}
-                        />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </div>
-                </section>
-                <section className="breakdown">
-                  <div className="between">
-                    <h2>Trade outcomes</h2>
-                    <button
-                      aria-label="Calculation details"
-                      onClick={() => setModal("Guide")}
-                    >
-                      <Info size={17} />
-                    </button>
-                  </div>
-                  <p className="sub">
-                    {ema ? "VA-001 · EMA Reclaim" : "VA-003 · RSI2 Pullback"}
-                  </p>
-                  <div
-                    className="outcomeRing"
-                    style={{
-                      background:
-                        "conic-gradient(#09ab91 " + stats.rate + "%,#ff8290 0)",
-                    }}
-                  >
-                    <div>
-                      <b>{rows.length}</b>
-                      <span>Trades</span>
-                    </div>
-                  </div>
-                  {["Winners", "Losses"].map((l, i) => (
-                    <div className="outcome" key={l}>
-                      <i style={{ background: i ? "#ff8290" : "#09ab91" }} />
-                      {l}
-                      <div className="grow" />
-                      <strong>
-                        {i ? rows.length - stats.wins : stats.wins}
-                      </strong>
-                      <span>{number(i ? 100 - stats.rate : stats.rate)}%</span>
-                    </div>
-                  ))}
-                </section>
+                        <Plus size={18} />
+                        New strategy
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
-            </>
-          )}
-          {(page === 0 || page === 3) && (
-            <section className="journal">
-              <div className="between">
-                <h2>{page === 0 ? "Recent trades" : "Trade history"}</h2>
-                {page === 0 ? (
-                  <button className="textbtn" onClick={() => navigate(3)}>
-                    View all trades
-                  </button>
-                ) : (
-                  <label className="search">
-                    <Search size={16} />
-                    <input
-                      aria-label="Find trades"
-                      placeholder="Find trades"
-                      value={query}
-                      onChange={(e) => {
-                        setQuery(e.target.value);
-                        setOffset(0);
-                      }}
-                    />
-                  </label>
-                )}
-              </div>
-              <div className="scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      {[
-                        "Trade",
-                        "Entry date",
-                        "Exit date",
-                        "Entry price",
-                        "Exit price",
-                        "Net P&L",
-                        "Return (R)",
-                        "",
-                      ].map((h) => (
-                        <th key={h}>{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {matches.slice(offset, offset + limit).map(({ t, id }) => (
-                      <tr
-                        key={id}
-                        onClick={() => {
-                          setDetail(t);
-                          setModal("Trade #" + id);
-                        }}
-                      >
-                        <td>
-                          <button className="textbtn">#{id}</button>
-                        </td>
-                        <td>{date(t[1])}</td>
-                        <td>{date(t[2])}</td>
-                        <td>{number(t[3])}</td>
-                        <td>{number(t[4])}</td>
-                        <td className={t[7] > 0 ? "positive" : "negative"}>
-                          {signed(t[7])}
-                        </td>
-                        <td>{signed(t[8])}R</td>
-                        <td>
-                          <ChevronRight size={16} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              {!matches.length && <p>No matching trades.</p>}
-              {page === 3 && (
-                <div className="pager">
-                  {matches.length} trades
-                  <button
-                    className="btn"
-                    disabled={!offset}
-                    onClick={() => setOffset(offset - limit)}
-                  >
-                    <ChevronLeft size={16} />
-                    Previous
-                  </button>
-                  <button
-                    className="btn"
-                    disabled={offset + limit >= matches.length}
-                    onClick={() => setOffset(offset + limit)}
-                  >
-                    Next
-                    <ChevronRight size={16} />
-                  </button>
+              {(page === 0 || page === 3) && (
+                <div className="toolbar">
+                  {settings}
+                  <span className="meta">
+                    NAS100 · {ema ? "1h · Holdout only" : "Daily"} ·{" "}
+                    {date(rows[0][1])} – {date(rows.at(-1)![2])}
+                  </span>
                 </div>
               )}
-            </section>
-          )}
-          {page === 1 && (
-            <div className="library">
-              {names.map((n, i) => (
-                <section key={n}>
-                  <div className="code">
-                    {i ? "VA-001 · HOURLY" : "VA-003 · DAILY"}
+              {page === 0 && (
+                <>
+                  <div className="kpis">
+                    {(
+                      [
+                        [
+                          "Net return",
+                          signed(stats.percent) + "%",
+                          signed(stats.pnl) + " units",
+                          TrendingUp,
+                        ],
+                        [
+                          "Profit factor",
+                          stats.factor,
+                          "Gross profit / gross loss",
+                          Layers3,
+                        ],
+                        [
+                          "Win rate",
+                          number(stats.rate) + "%",
+                          stats.wins + " winning trades",
+                          Target,
+                        ],
+                        [
+                          "Max drawdown",
+                          number(stats.dd) + "%",
+                          "Closed equity",
+                          TrendingDown,
+                        ],
+                      ] as const
+                    ).map(([label, val, note, Icon], i) => (
+                      <section key={label} className={"kpi k" + i}>
+                        <div>
+                          <span>{label}</span>
+                          <Icon size={18} />
+                        </div>
+                        <b
+                          style={{
+                            color:
+                              i === 3 || (i === 0 && stats.pnl < 0)
+                                ? "#c73c50"
+                                : i === 0
+                                  ? "#00846c"
+                                  : undefined,
+                          }}
+                        >
+                          {val}
+                        </b>
+                        <small>{note}</small>
+                      </section>
+                    ))}
                   </div>
-                  <h2>{n}</h2>
-                  <p>
-                    {i
-                      ? "Compare recorded holdout trades for two RSI thresholds and two execution cost assumptions."
-                      : "Review 144 trades from a long-only pullback strategy using RSI(2) below 10 and a 200-day moving average."}
-                  </p>
-                  <button className="btn primary" onClick={() => choose(!!i)}>
-                    Inspect simulation
-                  </button>
+                  <div className="graphs">
+                    <section>
+                      <div className="between">
+                        <h2>{dd ? "Drawdown" : "Equity curve"}</h2>
+                        <div className="switch">
+                          {(["balance", "drawdown"] as const).map((x) => (
+                            <button
+                              key={x}
+                              aria-pressed={x === metric}
+                              onClick={() => setMetric(x)}
+                            >
+                              {x === "balance" ? "Equity" : "Drawdown"}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <p className="sub">
+                        After modeled costs ·{" "}
+                        {dd ? "% below peak" : "Account units by closed trade"}
+                      </p>
+                      <div className="curve">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <AreaChart
+                            data={stats.curve}
+                            margin={{ top: 12, right: 14, left: 0, bottom: 0 }}
+                          >
+                            <defs>
+                              <linearGradient
+                                id="tint"
+                                x1="0"
+                                x2="0"
+                                y1="0"
+                                y2="1"
+                              >
+                                <stop
+                                  offset="0%"
+                                  stopColor={color}
+                                  stopOpacity=".23"
+                                />
+                                <stop
+                                  offset="100%"
+                                  stopColor={color}
+                                  stopOpacity=".01"
+                                />
+                              </linearGradient>
+                            </defs>
+                            <CartesianGrid
+                              vertical={false}
+                              stroke="#e5ebf5"
+                              strokeDasharray="4 4"
+                            />
+                            <XAxis
+                              dataKey="i"
+                              minTickGap={23}
+                              tickFormatter={(i) => "#" + (start + i)}
+                              tickLine={false}
+                              axisLine={false}
+                              tickMargin={10}
+                            />
+                            <YAxis
+                              width={57}
+                              tickFormatter={(v) =>
+                                dd
+                                  ? v.toFixed(1) + "%"
+                                  : v.toLocaleString("en-US")
+                              }
+                              domain={["auto", "auto"]}
+                              tickLine={false}
+                              axisLine={false}
+                            />
+                            <Tooltip
+                              labelFormatter={(_, p) => p?.[0]?.payload.stamp}
+                              formatter={(v) => [
+                                number(Number(v)) + (dd ? "%" : ""),
+                                dd ? "Drawdown" : "Equity",
+                              ]}
+                            />
+                            <Area
+                              type="linear"
+                              dataKey={metric}
+                              stroke={color}
+                              strokeWidth={2.2}
+                              fill="url(#tint)"
+                              baseValue={dd ? 0 : "dataMin"}
+                              animationDuration={420}
+                            />
+                          </AreaChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </section>
+                    <section className="breakdown">
+                      <div className="between">
+                        <h2>Trade outcomes</h2>
+                        <button
+                          aria-label="Calculation details"
+                          onClick={() => setModal("Guide")}
+                        >
+                          <Info size={17} />
+                        </button>
+                      </div>
+                      <p className="sub">
+                        {ema
+                          ? "VA-001 · EMA Reclaim"
+                          : "VA-003 · RSI2 Pullback"}
+                      </p>
+                      <div
+                        className="outcomeRing"
+                        style={{
+                          background:
+                            "conic-gradient(#09ab91 " +
+                            stats.rate +
+                            "%,#ff8290 0)",
+                        }}
+                      >
+                        <div>
+                          <b>{rows.length}</b>
+                          <span>Trades</span>
+                        </div>
+                      </div>
+                      {["Winners", "Losses"].map((l, i) => (
+                        <div className="outcome" key={l}>
+                          <i
+                            style={{ background: i ? "#ff8290" : "#09ab91" }}
+                          />
+                          {l}
+                          <div className="grow" />
+                          <strong>
+                            {i ? rows.length - stats.wins : stats.wins}
+                          </strong>
+                          <span>
+                            {number(i ? 100 - stats.rate : stats.rate)}%
+                          </span>
+                        </div>
+                      ))}
+                    </section>
+                  </div>
+                </>
+              )}
+              {(page === 0 || page === 3) && (
+                <section className="journal">
+                  <div className="between">
+                    <h2>{page === 0 ? "Recent trades" : "Trade history"}</h2>
+                    {page === 0 ? (
+                      <button className="textbtn" onClick={() => navigate(3)}>
+                        View all trades
+                      </button>
+                    ) : (
+                      <label className="search">
+                        <Search size={16} />
+                        <input
+                          aria-label="Find trades"
+                          placeholder="Find trades"
+                          value={query}
+                          onChange={(e) => {
+                            setQuery(e.target.value);
+                            setOffset(0);
+                          }}
+                        />
+                      </label>
+                    )}
+                  </div>
+                  <div className="scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          {[
+                            "Trade",
+                            "Entry date",
+                            "Exit date",
+                            "Entry price",
+                            "Exit price",
+                            "Net P&L",
+                            "Return (R)",
+                            "",
+                          ].map((h) => (
+                            <th key={h}>{h}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {matches
+                          .slice(offset, offset + limit)
+                          .map(({ t, id }) => (
+                            <tr
+                              key={id}
+                              onClick={() => {
+                                setDetail(t);
+                                setModal("Trade #" + id);
+                              }}
+                            >
+                              <td>
+                                <button className="textbtn">#{id}</button>
+                              </td>
+                              <td>{date(t[1])}</td>
+                              <td>{date(t[2])}</td>
+                              <td>{number(t[3])}</td>
+                              <td>{number(t[4])}</td>
+                              <td
+                                className={t[7] > 0 ? "positive" : "negative"}
+                              >
+                                {signed(t[7])}
+                              </td>
+                              <td>{signed(t[8])}R</td>
+                              <td>
+                                <ChevronRight size={16} />
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {!matches.length && <p>No matching trades.</p>}
+                  {page === 3 && (
+                    <div className="pager">
+                      {matches.length} trades
+                      <button
+                        className="btn"
+                        disabled={!offset}
+                        onClick={() => setOffset(offset - limit)}
+                      >
+                        <ChevronLeft size={16} />
+                        Previous
+                      </button>
+                      <button
+                        className="btn"
+                        disabled={offset + limit >= matches.length}
+                        onClick={() => setOffset(offset + limit)}
+                      >
+                        Next
+                        <ChevronRight size={16} />
+                      </button>
+                    </div>
+                  )}
                 </section>
-              ))}
-            </div>
+              )}
+              {page === 1 && (
+                <div className="library">
+                  {names.map((n, i) => (
+                    <section key={n}>
+                      <div className="code">
+                        {i ? "VA-001 · HOURLY" : "VA-003 · DAILY"}
+                      </div>
+                      <h2>{n}</h2>
+                      <p>
+                        {i
+                          ? "Compare recorded holdout trades for two RSI thresholds and two execution cost assumptions."
+                          : "Review 144 trades from a long-only pullback strategy using RSI(2) below 10 and a 200-day moving average."}
+                      </p>
+                      <button
+                        className="btn primary"
+                        onClick={() => choose(!!i)}
+                      >
+                        Inspect simulation
+                      </button>
+                    </section>
+                  ))}
+                </div>
+              )}
+              {page === 2 && (
+                <iframe
+                  sandbox="allow-scripts allow-downloads"
+                  title="Indicator Lab"
+                  src="./lab.html"
+                />
+              )}
+              <footer>
+                Historical simulations · Nasdaq-100 cash index proxy · No live
+                execution
+              </footer>
+            </>
           )}
-          {page === 2 && <iframe title="Indicator Lab" src="./lab.html" />}
-          <footer>
-            Historical simulations · Nasdaq-100 cash index proxy · No live
-            execution
-          </footer>
         </div>
       </main>
       <dialog ref={dialog} onClose={() => setModal("")}>
@@ -644,8 +701,9 @@ export default function Page() {
               drawdown excludes open losses.
             </p>
             <p>
-              Use Indicator Lab for local simulations. Accounts, validated tests
-              and billing remain in the live MVP.
+              Use Indicator Lab for local simulations. New backtests and billing
+              remain in the live MVP. My dashboard shows your latest saved
+              tests.
             </p>
             {access}
           </>
