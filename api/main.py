@@ -238,10 +238,31 @@ def save(db, user, record, slots):
             },
         )
         if res.status_code == 409:
+            lookup = requests.get(
+                db.url + "/rest/v1/research_records",
+                headers={
+                    **db.public_headers,
+                    "Authorization": "Bearer " + user.access_token,
+                },
+                params={
+                    "select": "user_id,record_hash",
+                    "user_id": "eq." + user.user_id,
+                    "record_hash": "eq." + record["record_hash"],
+                    "limit": "1",
+                },
+                timeout=10,
+            )
+            lookup.raise_for_status()
+            if lookup.json() == [
+                {"user_id": user.user_id, "record_hash": record["record_hash"]}
+            ]:
+                return True
             raise HTTPException(
-                409, "This test or free slot is already saved. Refresh your dashboard."
+                409,
+                "Your allowance changed in another request. Review your settings again.",
             )
         res.raise_for_status()
+        return False
     except requests.RequestException:
         raise HTTPException(
             503, "Save could not be confirmed. Refresh your dashboard before retrying."
@@ -263,7 +284,8 @@ def run(body: Run, user=user_dependency, db=db_dependency):
             raise HTTPException(
                 422, "No test saved. Check market data availability and rule settings."
             ) from exc
-        save(db, user, record, slots)
+        if save(db, user, record, slots):
+            return {"record_hash": record["record_hash"], "reused": True}
         return {
             k: record[k]
             for k in (

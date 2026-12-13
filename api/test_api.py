@@ -109,9 +109,43 @@ def test_conflict_and_subscription(env):
         patch.object(m.requests, "post") as save,
     ):
         save.return_value.status_code = 409
-        assert c.post("/run", json=approved(c)).status_code == 409
+        with patch.object(m.requests, "get") as lookup:
+            lookup.return_value.json.return_value = []
+            assert c.post("/run", json=approved(c)).status_code == 409
         save.assert_called_once()
         save.return_value.status_code = 201
         db.subscription.return_value.grants_access = True
         assert c.post("/run", json=approved(c)).status_code == 200
         assert len(save.call_args.kwargs["json"]) == 1
+
+
+def test_duplicate_returns_only_owned_saved_reference(env):
+    c, _ = env
+    with (
+        patch.object(m, "load_ohlcv", return_value=prices()),
+        patch.object(m.requests, "post") as insert,
+        patch.object(m.requests, "get") as lookup,
+    ):
+        insert.return_value.status_code = 409
+
+        def match():
+            row = insert.call_args.kwargs["json"][0]
+            return [{"user_id": "owner", "record_hash": row["record_hash"]}]
+
+        lookup.return_value.json.side_effect = match
+        response = c.post("/run", json=approved(c))
+        assert response.status_code == 200
+        assert response.json() == {
+            "record_hash": match()[0]["record_hash"],
+            "reused": True,
+        }
+        params = lookup.call_args.kwargs["params"]
+        assert (
+            params["user_id"] == "eq.owner"
+            and params["record_hash"] == "eq." + match()[0]["record_hash"]
+        )
+        insert.assert_called_once()
+        lookup.return_value.json.side_effect = lambda: [
+            dict(match()[0], user_id="foreign")
+        ]
+        assert c.post("/run", json=approved(c)).status_code == 409
