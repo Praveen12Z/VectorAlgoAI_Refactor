@@ -909,3 +909,121 @@ summary {
   cursor: pointer;
   font-weight: 600;
 }
+.audit,
+.caution,
+.build .caution {
+  border-radius: 12px;
+  padding: 17px;
+  background: #e8f1ff;
+  color: #113869;
+  margin: 14px 0;
+}
+.caution,
+.build .caution {
+  color: #804306;
+  background: #fff3d6;
+  border-left: 3px solid #efa934;
+}
+.audit .scroll {
+  overflow-x: auto;
+  background: white;
+  border-radius: 10px;
+}
+.audit table {
+  white-space: nowrap;
+  min-width: 560px;
+}
+.hits {
+  max-height: 200px;
+  overflow: auto;
+  background: #f4f8ff;
+  padding: 12px;
+}
+.hits b {
+  display: block;
+  margin: 10px;
+}
+.hits .btn {
+  margin: 4px;
+}
+#confirm {
+  scroll-margin: 80px;
+}
+.build fieldset,
+.build section,
+.wrap,
+.personal,
+.build,
+main {
+  min-width: 0;
+}
+@media (max-width: 680px) {
+  .build .fields,
+  .library,
+  .startGrid {
+    grid-template-columns: 1fr;
+  }
+  .tier {
+    padding: 16px;
+  }
+  .build .templates {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .templates .btn {
+    white-space: normal;
+    height: auto;
+    padding: 10px;
+  }
+  .build select,
+  .build input,
+  .build textarea,
+  .personal select {
+    font-size: 16px;
+    max-width: 100%;
+  }
+  .wrap {
+    overflow-wrap: anywhere;
+  }
+  .personal label {
+    max-width: 100%;
+  }
+  .build h1 {
+    font-size: 26px;
+  }
+  .btn {
+    max-width: 100%;
+  }
+}
+.build section > fieldset {
+  display: block;
+  margin: 0;
+}
+.build #confirm {
+  grid-column: 1/-1;
+}
+.build form > fieldset {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 385px), 1fr));
+}
+.build form > fieldset > section {
+  width: 100%;
+}
+.build .fields label {
+  overflow-wrap: anywhere;
+}
+.guest .fields {
+  gap: 4px 14px;
+}
+.guest .fields label {
+  margin: 6px 0;
+}
+.guest details {
+  margin: 12px 0;
+}
+.guest summary {
+  padding: 10px 0;
+  color: #2551c8;
+}
+.guest .audit tr {
+  cursor: default;
+}

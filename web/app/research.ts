@@ -5,6 +5,17 @@ export type Run = {
   record_hash: string;
   strategy_name: string;
   observations?: unknown;
+  source_text?: string;
+  execution_assumptions?: {
+    input?: import("./builder").Idea;
+    holdout_start?: string;
+    holdout_pct?: number;
+    cost_model?: {
+      spread_points: number;
+      slippage_points_per_side: number;
+      commission_per_unit_round_turn: number;
+    };
+  };
   market: string;
   timeframe: string;
   validation_status: string;
@@ -36,7 +47,7 @@ export async function research(
     db
       .from("research_records")
       .select(
-        "id,user_id,record_hash,strategy_name,market,timeframe,validation_status,data_start,data_end,created_at,data_bars,observations:regime_analysis->observations,full_metrics,holdout_metrics,development_metrics",
+        "id,user_id,record_hash,strategy_name,source_text,execution_assumptions,market,timeframe,validation_status,data_start,data_end,created_at,data_bars,observations:regime_analysis->observations,full_metrics,holdout_metrics,development_metrics",
       )
       .eq("user_id", uid);
   const { data, error } = await query()

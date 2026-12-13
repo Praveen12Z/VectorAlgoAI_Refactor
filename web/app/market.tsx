@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { groups } from "./starters.json";
+import catalog from "./starters.json";
+const {groups}=catalog;
 type Prices = {
   label: string;
   source: string;

@@ -1,4 +1,5 @@
 "use client";
+import { Audit } from "./audit";
 import { Journal } from "./journal";
 import { useEffect, useState, type FormEvent } from "react";
 import {
@@ -85,6 +86,7 @@ export function useAccount(open: () => void) {
   return { db, user, checking, fault, logout };
 }
 export function Account({
+  duplicate,
   locked,
   practice,
   library,
@@ -94,6 +96,7 @@ export function Account({
   build,
   outcome,
 }: {
+  duplicate: (r: Run) => void;
   locked: boolean;
   practice: () => void;
   library: () => void;
@@ -108,6 +111,7 @@ export function Account({
   if (user && db)
     return (
       <Saved
+        duplicate={duplicate}
         locked={locked}
         practice={practice}
         library={library}
@@ -143,7 +147,7 @@ export function Account({
         </p>
       )}
       <button className="textbtn" onClick={examples}>
-        Explore example results
+        Try a free guest backtest
       </button>
     </section>
   );
@@ -271,6 +275,7 @@ function Login({ db }: { db: SupabaseClient }) {
   );
 }
 function Saved({
+  duplicate,
   locked,
   practice,
   library,
@@ -280,6 +285,7 @@ function Saved({
   build,
   outcome,
 }: {
+  duplicate: (r: Run) => void;
   locked: boolean;
   practice: () => void;
   library: () => void;
@@ -399,13 +405,14 @@ function Saved({
               ))}
             </select>
           </label>
+          <Audit key={run.id} runs={runs} run={run} copy={duplicate} />
           <section>
             <h2>{run.strategy_name}</h2>
             <p>
               {run.market} · {run.timeframe} · {run.data_start?.slice(0, 10)} –{" "}
               {run.data_end?.slice(0, 10)}
             </p>
-            <strong>{run.validation_status}</strong>
+
             <p>
               {run.data_bars} historical bars ·{" "}
               {run.full_metrics?.data_coverage?.source ?? "Source not recorded"}{" "}

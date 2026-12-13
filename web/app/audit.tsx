@@ -1,0 +1,329 @@
+import { useEffect, useState } from "react";
+import catalog from "./starters.json";
+const {starters,groups}=catalog;
+import type { Run } from "./research";
+const key = "va-preview-count-v1";
+const fields = [
+  ["Net return", "total_return_pct", "%"],
+  ["Drawdown", "max_drawdown_pct", "%"],
+  ["Trades", "num_trades", ""],
+  ["Profit factor", "profit_factor", ""],
+  ["Win rate", "win_rate_pct", "%"],
+];
+type Scores = Record<string, unknown>;
+function label(s: string) {
+  if (/TOO SMALL|INSUFFICIENT/.test(s)) return "Too few trades for a verdict";
+  if (/COSTS REQUIRED/.test(s)) return "Include trading costs";
+  if (/DEVELOPMENT EDGE FAILED/.test(s)) return "Failed the development test";
+  if (/FAILED|ADVERSE|DEGRADATION/.test(s))
+    return "Did not hold up on later data";
+  if (/PASS/.test(s)) return "Passed the historical checks";
+  return s;
+}
+function metric(m: Scores, k: string, suffix: string) {
+  const n = m?.[k];
+  return typeof n === "number"
+    ? n.toFixed(k === "num_trades" ? 0 : 2) + suffix
+    : "—";
+}
+function Table({ rows }: { rows: [string, Scores][] }) {
+  return (
+    <div className="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Sample</th>
+            {fields.map(([title]) => (
+              <th key={title}>{title}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([name, m], i) => (
+            <tr key={i}>
+              <td>{name}</td>
+              {fields.map(([, k, s]) => (
+                <td key={k}>{metric(m, k, s)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+type Reply = {
+  status: string;
+  dates: string[];
+  metrics: Scores[];
+  reason: string;
+};
+export function Guest({
+  login,
+  initial,
+}: {
+  login: () => void;
+  initial: number;
+}) {
+  const [used, count] = useState(0),
+    [choice, pick] = useState(initial),
+    [market, ticker] = useState("AAPL"),
+    [costs, set] = useState(1),
+    [busy, wait] = useState(false),
+    [error, fail] = useState(""),
+    [result, save] = useState<Reply>();
+  useEffect(() => {
+    try {
+      count(Number(localStorage.getItem(key)) || 0);
+    } catch {}
+  }, []);
+  async function run() {
+    if (used >= 2 || busy) return;
+    fail("");
+    wait(true);
+    try {
+      const r = await fetch(process.env.NEXT_PUBLIC_BACKTEST_API + "/sandbox", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ starter: choice, market, costs }),
+        signal: AbortSignal.timeout(105000),
+      });
+      if (!r.ok) {
+        fail(
+          r.status === 429
+            ? "Another test is running. Please retry shortly."
+            : "Daily history is unavailable. Try the other instrument. No preview used.",
+        );
+        return;
+      }
+      const data: Reply = await r.json();
+      if (data.metrics.length !== 3) throw Error();
+      save(data);
+      count(used + 1);
+      try {
+        localStorage.setItem(key, String(used + 1));
+      } catch {}
+    } catch {
+      fail(
+        "The research service didn’t respond. Retry in a moment. No preview used.",
+      );
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <div className="build guest">
+      <div className="heading">
+        <div>
+          <div className="code">
+            GUEST SANDBOX · {Math.max(0, 2 - used)} OF 2 LEFT IN THIS BROWSER
+          </div>
+          <h1>Try a strategy</h1>
+          <p>
+            Choose a daily setup. Sign in for custom rules and two separate
+            saved tests.
+          </p>
+        </div>
+      </div>
+      <section>
+        <fieldset
+          disabled={busy || used >= 2}
+          onChange={() => {
+            save(undefined);
+            fail("");
+          }}
+        >
+          <div className="fields">
+            <label>
+              Strategy
+              <select value={choice} onChange={(e) => pick(+e.target.value)}>
+                {starters.map((s, i) => (
+                  <option value={i} key={i}>
+                    {
+                      [
+                        "EMA reclaim",
+                        "Channel breakout",
+                        "RSI pullback",
+                        "Bollinger squeeze",
+                      ][i]
+                    }
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Market
+              <select value={market} onChange={(e) => ticker(e.target.value)}>
+                <option value="AAPL">AAPL · Apple</option>
+                <option value="MNQ">MNQ · Futures proxy</option>
+              </select>
+            </label>
+            <label>
+              Round trip per unit
+              <select value={costs} onChange={(e) => set(+e.target.value)}>
+                {[1, 2].map((n) => (
+                  <option key={n} value={n}>
+                    {n}× · {n * (market === "AAPL" ? 0.02 : 0.75)} price units
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <details>
+            <summary>Review entry and exit rules</summary>
+            <ul>
+              {starters[choice].rules.map((r, i) => (
+                <li key={i}>{r}</li>
+              ))}
+            </ul>
+          </details>
+          <p>
+            One year of daily Yahoo Finance bars · Last 30% held out · 0.5% risk
+            on 25,000 simulated units. Spread and slippage included. No
+            commissions or contract multipliers.
+          </p>
+          {used < 2 && (
+            <button className="btn primary" onClick={run}>
+              {busy
+                ? "Loading prices and testing both periods…"
+                : "Run a free backtest"}
+            </button>
+          )}
+        </fieldset>
+        {error && <p role="alert">{error}</p>}
+        {result && (
+          <div role="status" className="audit">
+            <h2>{label(result.status)}</h2>
+            <p>{result.reason}</p>
+            <p>
+              {result.dates.map((x) => x.slice(0, 10)).join(" – ")} ·
+              Independent segment tests can have different trade counts.
+            </p>
+            <Table
+              rows={result.metrics.map((m, i) => [
+                ["Full", "Development", "Holdout"][i],
+                m,
+              ])}
+            />
+          </div>
+        )}
+        <p>
+          {used >= 2 ? "Your guest runs are used. " : ""}Sign in to run and save
+          your own tests, compare variants and export trades.
+        </p>
+        <button className="btn" onClick={login}>
+          Sign in or create account →
+        </button>
+      </section>
+    </div>
+  );
+}
+export function auditKey(r: Run) {
+  const a = r.execution_assumptions;
+  const start = a?.holdout_start;
+  return [
+    r.market,
+    r.timeframe,
+    start || [r.data_start, r.data_bars, a?.holdout_pct].join("/"),
+    r.data_end,
+  ].join("|");
+}
+export function Audit({
+  runs,
+  run,
+  copy,
+}: {
+  runs: Run[];
+  run: Run;
+  copy: (r: Run) => void;
+}) {
+  const [other, select] = useState("");
+  const matches = runs.filter((r) => auditKey(run) === auditKey(r));
+  const older = matches.filter((r) => r.created_at <= run.created_at).length;
+  const candidate = runs.find((r) => r.id === other);
+  const reason = run.full_metrics?.validation_reason;
+  return (
+    <>
+      <div className="audit">
+        <h2>{label(run.validation_status)}</h2>
+        <p>
+          {typeof reason === "string"
+            ? reason
+            : "Check the trade count and net return in each period before drawing conclusions."}
+        </p>
+        <strong>
+          Run #{older} on this{" "}
+          {run.execution_assumptions?.holdout_start
+            ? "holdout"
+            : "historical split"}{" "}
+          · {matches.length} in recent saved tests
+        </strong>
+        {matches.length > 1 && (
+          <p className="caution">
+            You’ve seen this period more than once. If you adjusted your rules
+            after seeing it, use a fresh holdout before trusting the result.
+          </p>
+        )}
+      </div>
+      <div className="between">
+        {(run.execution_assumptions?.input || run.source_text) && (
+          <button className="btn" onClick={() => copy(run)}>
+            Duplicate &amp; edit
+          </button>
+        )}
+        {runs.length > 1 && (
+          <label>
+            Compare with
+            <select value={other} onChange={(e) => select(e.target.value)}>
+              <option value="">Select a saved test</option>
+              {runs
+                .filter((r) => r.id !== run.id)
+                .map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.strategy_name} · {r.market} · {r.record_hash.slice(0, 6)}
+                  </option>
+                ))}
+            </select>
+          </label>
+        )}
+      </div>
+      {candidate && (
+        <section>
+          <h2>Side-by-side results</h2>
+          {auditKey(candidate) !== auditKey(run) && (
+            <p className="caution">
+              Different instruments, timeframes or test windows. Compare with
+              care.
+            </p>
+          )}
+          <Table
+            rows={[run, candidate].flatMap((r): [string, Scores][] => [
+              [r.record_hash.slice(0, 6) + " · Full", r.full_metrics],
+              [r.record_hash.slice(0, 6) + " · Holdout", r.holdout_metrics],
+            ])}
+          />
+        </section>
+      )}
+    </>
+  );
+}
+export function defaultsFor(s: string) {
+  const group = Object.entries(groups).find(([, v]) => v.includes(s))?.[0];
+  if (group === "Forex") {
+    const pip = s.endsWith("JPY") ? 0.01 : 0.0001;
+    return { spread: pip, slippage: pip / 2, unit: "rate · 1 pip = " + pip };
+  }
+  if (group === "Index futures")
+    return { spread: 0.25, slippage: 0.25, unit: "points" };
+  if (group === "Stocks" || group === "ETFs")
+    return { spread: 0.01, slippage: 0.005, unit: "price / share" };
+  if (group === "Crypto")
+    return {
+      spread: s === "BTCUSD" ? 5 : 0.01,
+      slippage: s === "BTCUSD" ? 2.5 : 0.005,
+      unit: "quote units",
+    };
+  if (group === "Commodities" || group === "Rates & currencies")
+    return { spread: 0.1, slippage: 0.05, unit: "price units" };
+  return { spread: 1, slippage: 0.5, unit: "points" };
+}

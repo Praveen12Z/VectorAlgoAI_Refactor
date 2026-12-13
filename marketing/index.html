@@ -1,0 +1,117 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VectorAlgoAI | Backtest trading rules after costs</title><meta name="description" content="Test a trading strategy with costs and inspect how it performed on later data. Explore two examples without signing up."><style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:18px}body{margin:0;font:15px/1.6 Inter,system-ui,sans-serif;color:#102448;background:#f6f9fe}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:4px}h1,h2,h3,p{margin:0}h1,h2,h3{letter-spacing:-.043em;line-height:1.12}h1{font-size:clamp(38px,4.35vw,64px);margin:18px 0 28px}h1 em{color:#295ae8;font-style:normal}h2{font-size:clamp(26px,3vw,38px)}h3{font-size:20px}p,small{color:#526685}small{font-size:13px;display:block}.shell{width:min(1190px,90%);margin:auto}header{background:#0d2042;color:#fff}header .shell,.brand,nav,.line,.tabs,.cta,.ticker-head{display:flex;align-items:center;justify-content:space-between;gap:14px}header .shell{height:74px}.brand{justify-content:flex-start;font-size:21px;font-weight:850;letter-spacing:-1px;line-height:1.18;gap:9px}.brand svg{width:39px;color:#91aaff}.brand b{color:#95aaff}.brand i{display:block;font-size:10px;color:#afc1e0;letter-spacing:.03em;margin-top:3px}nav{gap:34px;font-weight:550;font-size:14px}.login{font-weight:650;font-size:14px;border:1px solid #ffffff50;border-radius:10px;padding:8px 17px}.hero{padding:clamp(32px,5vw,68px) 0 42px;display:grid;grid-template-columns: .93fr 1.07fr;gap:6%;align-items:center}.eyebrow{font-size:11px;color:#176e74;letter-spacing:.15em;font-weight:800;text-transform:uppercase}.cta{background:#2459e6;border-radius:12px;padding:14px 21px;color:white;font-weight:700;display:inline-flex;box-shadow:0 6px 20px #224fd824}.cta:hover{background:#1445c2;text-decoration:none}.cta+small{margin-top:11px}.card,.plan{padding:24px;border:1px solid #d6e0ef;border-radius:20px;background:#fff;box-shadow:0 14px 42px #112c5810;min-width:0}.tabs{gap:1px;background:#edf2fa;padding:4px;border-radius:9px}.tabs button{border:0;border-radius:7px;padding:7px 12px;color:#4b617e;background:none;cursor:pointer;font:600 13px system-ui}.tabs [aria-pressed=true]{background:white;color:#1c4ece;box-shadow:0 1px 5px #00286a16}.value{font-size:37px;line-height:1.2;color:#008475;font-weight:750;letter-spacing:-.04em}.numbers,.steps,.plans,.footgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.numbers b{display:block;font-size:20px}.numbers{border-top:1px solid #edf1f8;padding-top:12px;gap:6px}.card svg{width:100%;display:block}.card .line{margin-bottom:14px}.card i{font-style:normal;font-size:12px;color:#4f6589}.card h3{margin-top:4px}.card a,.more a{color:#2455cc;font-weight:600}.track{padding:12px 0;min-height:38px}.track input{width:100%;accent-color:#2459e6;display:block;height:10px;cursor:ew-resize}.track small{text-align:center;font-size:12px}.steps{border-block:1px solid #d8e2ef;padding:26px 0;gap:30px}.steps article{display:flex;gap:12px}.steps strong{border-radius:50%;background:#dfebff;color:#2555c9;height:37px;flex:0 0 37px;display:grid;place-items:center}.steps p{margin-top:6px;font-size:14px}.more{margin-top:15px}summary{cursor:pointer;font-weight:650;padding:13px 0}details{border-bottom:1px solid #dde5f1}details p{padding:0 0 15px}.scroll{overflow:auto}table{width:100%;white-space:nowrap;text-align:left;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:10px;border-bottom:1px solid #dbe5f1}.plans{grid-template-columns:1fr 1fr;margin-top:20px}.plan b{display:block;font-size:27px;margin:10px 0}.plan:last-child{background:#12294e;color:white}.plan:last-child p{color:#d8e7ff}.bottom{max-width:950px;padding:46px 0}.bottom h2{margin:12px 0 8px}.bottom .line{margin:28px 0;flex-wrap:wrap}footer{background:#0b1c39;color:#eff6ff;padding:32px 0;font-size:14px}footer p,footer small{color:#b4c7e6}.footgrid{margin:24px auto;grid-template-columns:2fr 1fr 1fr}footer a{display:block;margin-bottom:8px}.market-tape{overflow:hidden}.ticker-note,.ticker-head{font-size:12px;margin:6px 0}footer details{border-color:#304467}footer summary{color:white}footer .brand{display:flex}#risk-disclosure{font-size:13px}.line{flex-wrap:wrap}.report{margin-top:14px;font-size:14px}
+@media(max-width:850px){nav{display:none}.hero{grid-template-columns:1fr;gap:24px;padding:28px 0}.hero h1{max-width:630px;margin:10px 0 16px}.steps,.plans{grid-template-columns:1fr;gap:16px}.footgrid{grid-template-columns:1fr 1fr}.footgrid div:first-child{grid-column:1/-1}.card,.plan{padding:16px}.numbers b{font-size:18px}.card small{font-size:12px}.brand{font-size:18px}.login{padding:7px 11px}header .shell{height:63px}.bottom{padding:25px 0}.tabs button{padding:6px 9px}.card .line{gap:8px}.value{font-size:30px}.track small{font-size:11px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style><body id="top"><header><div class="shell"><a class="brand" href="/"><svg fill="none" viewbox="0 0 72 72">
+<circle cx="14" cy="15" fill="currentColor" r="7"></circle>
+<circle cx="28" cy="59" fill="currentColor" r="5"></circle>
+<circle cx="46" cy="14" fill="currentColor" r="4"></circle>
+<circle cx="9" cy="39" fill="currentColor" r="4"></circle>
+<path d="M22 33 38 11" stroke="currentColor" stroke-linecap="round" stroke-width="9"></path>
+<path d="M35 42 48 24" stroke="currentColor" stroke-linecap="round" stroke-width="9"></path>
+<path d="M40 58 56 36" stroke="currentColor" stroke-linecap="round" stroke-width="9"></path>
+<path d="M55 29 66 14" stroke="currentColor" stroke-linecap="round" stroke-width="9"></path>
+</svg><span>Vector Algo<b>AI</b><i>“Edge Over Ego.”</i></span></a><nav><a href="/#workflow">How it works</a><a href="/evidence.html">Evidence</a><a href="/#pricing">Pricing</a><a href="/#faq">FAQ</a></nav><a class="login" href="https://app.vectoralgoai.com/">Sign in ↗</a></div></header><main class="shell"><div class="hero"><div><div class="eyebrow">Strategy Lab &nbsp; / &nbsp; Edge Over Ego.</div><h1>Test your trading rules <em>after costs</em> and on unseen data.</h1><a class="cta" href="https://app.vectoralgoai.com/?start=sandbox">Run a free backtest <span>↗</span></a><small>2 guest examples · No sign-up or card required</small></div>
+<section class="card" id="evidence"><div class="line"><div><div class="eyebrow">Recorded backtest · VA-003</div><h3>RSI(2) pullback</h3></div><div class="tabs"><button aria-pressed="true" id="full">Full test</button><button id="hold" aria-pressed="false">Holdout</button></div></div>
+<div aria-live="polite"><small id="range">Cumulative net return · Nov 2011 – Nov 2026</small><div class="value" id="ret">+12.54%</div></div><small>Yahoo Finance ^NDX · Non-tradable Nasdaq-100 cash index. Broker and ETF prices differ.</small>
+<svg viewBox="0 0 520 132" role="img" aria-label="Cumulative return from the recorded simulated trades"><defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#4879ff" stop-opacity=".24"/><stop offset="1" stop-color="#4879ff" stop-opacity=".01"/></linearGradient></defs><path d="M6 22H514M6 65H514M6 108H514" stroke="#e1e9f4"/><path id="area" fill="url(#wash)"/><path id="curve" fill="none" stroke="#285be1" stroke-width="2.6" stroke-linejoin="round"/><path id="divider" stroke="#14897b" stroke-dasharray="4 4"/><circle id="dot" r="5" stroke="white" stroke-width="2" fill="#2045bd"/></svg>
+<div class="track"><input id="scrub" aria-label="Inspect closed trades" type="range" min="1" max="144" value="144"><small id="tip"></small></div>
+<div class="numbers"><div><small>Drawdown</small><b id="dd">−4.31%</b></div><div><small>Trades</small><b id="count">144</b></div><div><small>Profit factor</small><b id="pf">1.61</b></div></div>
+<details class="report"><summary>Rules, holdout and buy-and-hold comparison</summary>
+<p>On daily closes above SMA200 with Wilder RSI(2) below 10, enter long at the next open. Stop two ATR(14) below the signal close. Exit at the next open after a close above SMA5 or ten holding bars, unless stopped first.</p>
+<div class="scroll"><table class="data-table tnum">
+<thead>
+<tr>
+<th scope="col">Sample Window</th>
+<th scope="col">Trades</th>
+<th scope="col">Net Return</th>
+<th scope="col">Profit Factor</th>
+<th scope="col">Max Drawdown</th>
+<th scope="col">Net Return at 2× Costs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">Full Run</th>
+<td>144</td>
+<td class="cell-pos">+12.54%</td>
+<td>1.61</td>
+<td class="cell-warn">−4.31%</td>
+<td class="cell-pos">+11.20%</td>
+</tr>
+<tr>
+<th scope="row">Development (70%)</th>
+<td>100</td>
+<td class="cell-pos">+9.22%</td>
+<td>1.57</td>
+<td class="cell-warn">−4.31%</td>
+<td class="cell-pos">+8.01%</td>
+</tr>
+<tr class="table-highlight-row">
+<th scope="row">Holdout (30%)</th>
+<td>44</td>
+<td class="cell-pos">+3.04%</td>
+<td>1.74</td>
+<td class="cell-warn">−1.66%</td>
+<td class="cell-pos">+2.95%</td>
+</tr>
+</tbody>
+</table></div>
+<p>21 Nov 2011 – 18 Nov 2026 · 3,770 bars. Starting balance 25,000, risk 0.5%, spread 1 point, slippage 0.5 points per side. The line tracks closed trades. The reported drawdown can include open losses.</p>
+<p><strong>Strategy +12.54% vs index +1,126.35%.</strong> The <a href="https://fred.stlouisfed.org/series/NASDAQ100">Nasdaq-100 price index</a> rose from 2,211.14 to 27,116.26 between those closes. This buy-and-hold reference assumes continuous exposure without dividends or costs. The strategy sizes risk, spends time in cash and includes costs.</p>
+<p>The last 30% of bars produced 44 holdout trades. This model was selected after screening six. Further tuning on this period would compromise its independence.</p><a href="/evidence.html#trade-inspector">Inspect the trade ledger ↗</a></details></section></div>
+<div class="steps" id="workflow"><article><strong>1</strong><div><h3>Describe the strategy</h3><p>Choose an example or write your own rules. Check the interpretation before running.</p></div></article><article><strong>2</strong><div><h3>Test with costs</h3><p>Include spread, slippage and commission. Inspect fills and drawdown.</p></div></article><article><strong>3</strong><div><h3>Check unseen data</h3><p>Keep the rules fixed for a later period. If you change them, use fresh data.</p></div></article></div>
+<div class="bottom shell" id="pricing"><div class="eyebrow">Pricing</div><h2>Start free. Keep your results.</h2><div class="plans"><article class="plan"><h3>Free</h3><b>€0</b><p>Try two preset scenarios per browser. Sign up for two saved backtests with your own rules, trade replay, comparison and CSV export. Practice with two indicators at a time for free.</p></article><article class="plan"><h3>Pro</h3><b>€18.99 / month</b><p>Continue saving backtests beyond your two free tests. Billed monthly through Stripe. Cancel in Plan &amp; billing → Manage billing.</p></article></div>
+<div class="line"><small>Each new saved test counts, even with zero trades.<br>Reviewing rules and opening results are free.</small><a class="cta" href="https://app.vectoralgoai.com/?start=sandbox">Run a free backtest <span>↗</span></a></div>
+<h2 id="faq">Questions</h2><details id="guide-first-backtest"><summary>How do I test my own strategy?</summary><p>Sign in, open Strategy builder, enter your rules and check the market and costs. Read the interpreted rules carefully. Approve only when they match your intent, then run and save.</p></details>
+<details><summary>What data do you use?</summary><p>Historical Yahoo Finance bars, subject to availability. Cash indices and futures proxies can differ from tradable instruments. Short intraday windows, missing sessions and missing volume can affect results.</p></details>
+<details><summary>Does a positive holdout prove the strategy works?</summary><p>No. Results can reflect luck, limited data or repeated adjustments. Check the trade count, test with higher costs and use genuinely new data.</p></details>
+<details id="expert-advisor"><summary>Roadmap · Expert Advisors and execution</summary><p>Generating a broker-ready Expert Advisor from approved rules is planned. Strategy Lab currently supports research and simulated results. It does not place orders.</p></details></div></main>
+<footer><div class="shell"><div class="ticker-shell">
+<div class="ticker-head">
+<span>Reference market quotes</span>
+<span>biquote feed</span>
+</div>
+<div class="market-tape">
+<div aria-label="Scrolling market prices and daily percentage changes" data-biquote-widget="ticker" data-speed-sec="40" data-symbols="USTEC,US30,US500,EURUSD,GBPUSD,USDJPY,USDCHF,AUDUSD,XAUUSD,BTCUSD,ETHUSD,SOLUSD,BNBUSD,XRPUSD" data-theme="dark"></div>
+<p class="market-loading" id="market-loading-status" role="status">Connecting to market data…</p>
+</div>
+<p class="ticker-note">
+            Market data provided by biquote. USTEC (Nasdaq-100), US30, and US500 (S&amp;P 500) are index CFD quotes and may differ from backtest proxy datasets or broker feeds.
+          </p>
+</div><div class="footgrid"><div id="about"><a class="brand" href="/"><svg fill="none" viewbox="0 0 72 72">
+<circle cx="14" cy="15" fill="currentColor" r="7"></circle>
+<circle cx="28" cy="59" fill="currentColor" r="5"></circle>
+<circle cx="46" cy="14" fill="currentColor" r="4"></circle>
+<circle cx="9" cy="39" fill="currentColor" r="4"></circle>
+<path d="M22 33 38 11" stroke="currentColor" stroke-linecap="round" stroke-width="9"></path>
+<path d="M35 42 48 24" stroke="currentColor" stroke-linecap="round" stroke-width="9"></path>
+<path d="M40 58 56 36" stroke="currentColor" stroke-linecap="round" stroke-width="9"></path>
+<path d="M55 29 66 14" stroke="currentColor" stroke-linecap="round" stroke-width="9"></path>
+</svg><span>Vector Algo<b>AI</b><i>“Edge Over Ego.”</i></span></a><p>Founders · Praveen Kumar and Sandhya Moni</p><a href="mailto:info@vectoralgoai.com">info@vectoralgoai.com</a></div><div><a href="/evidence.html">Research evidence</a><a href="demo.html">Indicator preview</a><a href="#pricing">Pricing</a><a href="#expert-advisor">Roadmap</a></div><div><a href="https://www.linkedin.com/company/vectoralgoai" rel="noopener noreferrer" target="_blank">LinkedIn ↗</a><a href="https://x.com/vectoralgoai" rel="noopener noreferrer" target="_blank">X / Twitter ↗</a><a href="https://www.instagram.com/vectoralgoai/" rel="noopener noreferrer" target="_blank">Instagram ↗</a><a href="https://discord.gg/92t5F3qU" rel="noopener noreferrer" target="_blank">Discord ↗</a></div></div><details id="risk-disclosure"><summary>Risk disclosure</summary> Simulated backtest results do not guarantee future performance. Trading involves substantial risk of loss. VectorAlgoAI provides software tools for strategy backtesting and quantitative research. Its outputs do not constitute investment advice, financial advice, or a recommendation to buy, sell, or hold any financial instrument. Simulated Results and Execution Backtests apply strategy rules to historical data using simulated fills and do not represent actual trades or live account performance. Past performance, whether actual or simulated, does not guarantee future results. Live prices, liquidity, execution latency, spreads, slippage, commissions, and financing costs can differ materially from simulation. Stop orders may execute at worse prices than modeled. Data and Validation Limitations Historical datasets can contain missing or inaccurate prices, and certain instruments use cash-index or futures proxies that behave differently from tradable CFDs or ETFs. Strategies can appear stronger due to hindsight, parameter selection, or small sample sizes. AI-Generated Rules and Analysis Natural-language AI parsing can misinterpret intent or produce incomplete analysis. Always review the Rule Blueprint and verify execution assumptions before relying on any test output. Risk of Trading Losses Trading financial instruments can result in the loss of some or all committed capital, and leverage can amplify losses. You are solely responsible for your trading decisions. Questions? Contact VectorAlgoAI .</details><small>© 2026 VectorAlgoAI · Simulated results do not guarantee future returns.</small></div></footer>
+<script>
+const data=[["2012-09-26",-125],["2012-10-03",30.84],["2012-10-16",1.02],["2012-11-02",36.68],["2013-02-28",24.25],["2013-06-10",87.52],["2013-06-27",121.28],["2013-07-26",-26.67],["2013-08-23",93.34],["2013-10-11",63.68],["2013-11-13",15.62],["2013-12-17",-6.73],["2014-01-08",29.32],["2014-01-29",-126.73],["2014-01-31",-28.34],["2014-03-19",56.62],["2014-04-01",41.14],["2014-04-10",96.42],["2014-06-18",1.9],["2014-08-11",20.64],["2014-09-18",163.81],["2014-10-20",-22.03],["2014-12-15",-127.74],["2014-12-19",275.52],["2015-01-06",-128.48],["2015-01-09",98.46],["2015-01-21",68],["2015-02-03",63.21],["2015-03-11",-128.99],["2015-03-17",72.12],["2015-03-31",155.67],["2015-05-05",24.26],["2015-06-11",114.49],["2015-06-29",-130.18],["2015-07-06",-21.5],["2015-07-13",35.46],["2015-07-30",58.3],["2015-08-21",-129.89],["2015-11-13",-129.24],["2015-11-19",183.47],["2016-01-07",-142.35],["2016-04-28",-128.8],["2016-06-16",-128.15],["2016-09-15",200.41],["2016-10-19",3.08],["2016-11-03",-128.53],["2016-11-08",228.71],["2016-12-07",48.58],["2017-01-05",32.64],["2017-03-28",62.42],["2017-04-18",-21.02],["2017-06-20",232.34],["2017-07-10",-28.1],["2017-08-03",12.24],["2017-08-15",126.59],["2017-09-28",9.52],["2017-11-17",45.76],["2018-01-03",93.03],["2018-02-05",-132.1],["2018-02-08",-131.44],["2018-03-23",-130.78],["2018-03-27",49.8],["2018-04-27",106.66],["2018-07-02",-53.96],["2018-08-03",98.65],["2018-09-12",-29.49],["2018-10-08",-130.99],["2018-10-10",-130.33],["2018-10-17",191.78],["2019-05-06",-75.41],["2019-05-13",-130.26],["2019-05-16",65.03],["2019-06-03",-129.94],["2019-07-01",86.53],["2019-08-02",-129.72],["2019-08-05",-129.07],["2019-08-09",76.69],["2019-08-29",48.8],["2019-10-01",46.56],["2019-10-07",89.65],["2019-12-09",63.5],["2020-01-30",12.32],["2020-02-27",-185.74],["2020-03-03",1455.32],["2020-08-13",54.17],["2020-09-15",20.72],["2020-10-26",-23.23],["2020-10-30",-136.72],["2021-02-23",-272.08],["2021-03-02",76.57],["2021-05-10",-0.88],["2021-05-17",43.51],["2021-07-22",303.66],["2021-08-23",216.79],["2021-09-16",-32.87],["2021-09-24",37.14],["2021-10-07",17.92],["2021-11-15",29.53],["2022-01-10",-138.13],["2022-01-24",-182.98],["2023-03-03",5.73],["2023-04-14",32.17],["2023-04-28",59.01],["2023-08-15",-44.36],["2023-08-22",192.33],["2023-09-12",37.85],["2023-09-26",-137.94],["2023-10-25",-34.46],["2023-11-01",43.62],["2024-01-09",67.56],["2024-02-23",32.6],["2024-04-09",64.41],["2024-04-24",24.51],["2024-06-27",48.2],["2024-07-24",-95.74],["2024-08-01",73.82],["2024-08-09",59.59],["2024-09-11",43.03],["2024-11-06",139.02],["2024-11-21",72.15],["2024-12-24",202.33],["2025-01-06",79.26],["2025-01-16",73.88],["2025-01-31",84.5],["2025-02-25",-142.14],["2025-02-28",-141.43],["2025-05-28",56.7],["2025-08-05",48.5],["2025-08-25",33.88],["2025-10-16",36.27],["2025-11-21",-141.6],["2025-12-19",-30.93],["2026-01-06",-10.21],["2026-01-23",88.19],["2026-02-10",194.34],["2026-03-18",9.32],["2026-06-12",-9.83],["2026-07-22",7.13],["2026-07-31",3.21],["2026-08-27",-13.22],["2026-09-18",28.85],["2026-10-16",-142.23],["2026-10-22",-27.48],["2026-11-05",-141.38]], el=id=>document.getElementById(id);
+let points=[],start=0;
+function inspect(){let n=+el('scrub').value,p=points[n],t=data[start+n-1];el('dot').setAttribute('cx',p[0]);el('dot').setAttribute('cy',p[1]);el('tip').textContent='Trade '+(start+n)+' · '+t[0]+' · Net '+(t[1]>0?'+':'')+t[1].toFixed(2)+' units'}
+function plot(h){
+start=h?100:0;const rows=data.slice(start),values=[0];for(const row of rows)values.push(values.at(-1)+row[1]);let lo=Math.min(...values),hi=Math.max(...values);points=values.map((v,i)=>[6+i*508/rows.length,120-105*(v-lo)/(hi-lo)]);
+let d='M'+points.join(' L');el('curve').setAttribute('d',d);el('area').setAttribute('d',d+' L514 125H6Z');el('divider').setAttribute('d',h?'':'M358.78 10V126');
+el('range').textContent=h?'Holdout net return · Last 30% of bars':'Cumulative net return · Nov 2011 – Nov 2026';
+for(const [id,v] of Object.entries({ret:h?'+3.04%':'+12.54%',dd:h?'−1.66%':'−4.31%',count:rows.length,pf:h?'1.74':'1.61'}))el(id).textContent=v;
+el('full').setAttribute('aria-pressed',!h);el('hold').setAttribute('aria-pressed',h);el('scrub').max=rows.length;el('scrub').value=rows.length;inspect()}
+el('full').onclick=()=>plot(false);el('hold').onclick=()=>plot(true);el('scrub').oninput=inspect;plot(false);
+function anchor(){let map={'#platform':'workflow','#guide-mnq':'faq','#guide-first-backtest':'guide-first-backtest'};if(location.hash==='#trade-inspector'){location.replace('/evidence.html#trade-inspector');return}const target=el(map[location.hash]||location.hash.slice(1));if(target?.tagName==='DETAILS')target.open=true;if(target&&map[location.hash])target.scrollIntoView()}
+window.onhashchange=anchor;anchor();
+const marketStatus = document.getElementById("market-loading-status");
+        const marketTape = document.querySelector(".market-tape");
+        const biquoteEl = document.querySelector('[data-biquote-widget="ticker"]');
+
+        if (marketTape && marketStatus && biquoteEl) {
+          const checkFeed = () => {
+            const loaded = biquoteEl.querySelector(".marquee-track, iframe, canvas") || biquoteEl.innerText.trim();
+            marketStatus.hidden = Boolean(loaded);
+            marketStatus.style.display = loaded ? "none" : "";
+          };
+          new MutationObserver(checkFeed).observe(biquoteEl, { childList: true, subtree: true });
+          checkFeed();
+          setTimeout(() => {
+            marketStatus.textContent = "Market quotes unavailable. Waiting for the feed…";
+            checkFeed();
+          }, 6000);}</script><script async src="https://cdn.biquote.com/widget/ticker.js"></script></body></html>

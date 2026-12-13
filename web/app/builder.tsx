@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { ArrowRight, Copy } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { defaultsFor } from "./audit";
 import catalog from "./starters.json";
 const { groups, starters } = catalog;
 
@@ -32,7 +33,9 @@ const defaults = {
   commission: 0,
   holdout: 30,
 };
+export type Idea = typeof defaults;
 export function Builder({
+  duplicate,
   initial,
   locked,
   updatePlan,
@@ -40,6 +43,7 @@ export function Builder({
   uid,
   home,
 }: {
+  duplicate?: import("./research").Run;
   initial: number;
   locked: boolean;
   updatePlan: () => void;
@@ -47,17 +51,36 @@ export function Builder({
   uid?: string;
   home: (result?: import("./research").Outcome) => void;
 }) {
-  const [idea, setIdea] = useState(() =>
-      initial
+  const [search, find] = useState("");
+  const source = duplicate?.execution_assumptions,
+    cost = source?.cost_model,
+    years = duplicate?.full_metrics?.data_coverage as
+      { requested_years?: number } | undefined;
+  const [idea, setIdea] = useState<Idea>(() =>
+      duplicate
         ? {
             ...defaults,
-            name: starters[initial].name,
-            text: starters[initial].prompt,
-            timeframe: starters[initial].timeframe,
-            market: starters[initial].market,
-            years: initial === 2 ? 10 : 2,
+            market: duplicate.market,
+            timeframe: duplicate.timeframe,
+            years: years?.requested_years || 2,
+            text: duplicate.source_text || "",
+            spread: cost?.spread_points ?? 1,
+            slippage: cost?.slippage_points_per_side ?? 0.5,
+            commission: cost?.commission_per_unit_round_turn ?? 0,
+            holdout: source?.holdout_pct ?? 30,
+            ...source?.input,
+            name: duplicate.strategy_name.slice(0, 82) + " · copy",
           }
-        : defaults,
+        : initial
+          ? {
+              ...defaults,
+              name: starters[initial].name,
+              text: starters[initial].prompt,
+              timeframe: starters[initial].timeframe,
+              market: starters[initial].market,
+              years: initial === 2 ? 10 : 2,
+            }
+          : defaults,
     ),
     [review, setReview] = useState<Review>(),
     [busy, setBusy] = useState(false),
@@ -70,6 +93,11 @@ export function Builder({
     setAccepted(false);
     setError("");
     setCopy(false);
+  }
+  function selectMarket(market: string) {
+    const { spread, slippage } = defaultsFor(market);
+    update({ market, spread, slippage, commission: 0 });
+    find("");
   }
   async function request() {
     if (locked || busy || !db || !uid || !enabled) return;
@@ -116,6 +144,11 @@ export function Builder({
       } else {
         if (!data.review) throw Error();
         setReview(data);
+        requestAnimationFrame(() =>
+          document
+            .getElementById("confirm")
+            ?.scrollIntoView({ block: "start" }),
+        );
       }
     } catch {
       setError(
@@ -145,7 +178,13 @@ export function Builder({
       >
         <fieldset disabled={busy}>
           <section>
-            <h2>Trading rules</h2>
+            <h2>1. Rules</h2>
+            {duplicate && (
+              <p>
+                Copied draft · Check the original rules and costs before
+                running. Historical coverage can change.
+              </p>
+            )}
             <div className="templates">
               {starters.map((s, i) => (
                 <button
@@ -160,6 +199,9 @@ export function Builder({
                         : s.prompt.replace("NAS100 ", "").replace("on 1h ", ""),
                       timeframe: s.timeframe,
                       market: s.market,
+                      spread: 1,
+                      slippage: 0.5,
+                      commission: 0,
                       years: i === 2 ? 10 : 2,
                     })
                   }
@@ -205,17 +247,57 @@ export function Builder({
                   </ul>
                 ),
             )}
+          </section>
+          <section>
+            <h2>2. Market &amp; costs</h2>
+            <label>
+              Find a market
+              <input
+                value={search}
+                type="search"
+                placeholder="Search tickers or asset classes"
+                onChange={(e) => find(e.target.value)}
+              />
+            </label>
+            {search.trim() && (
+              <div className="hits">
+                {Object.entries(groups).map(([g, items]) => {
+                  const hits = items.filter((s) =>
+                    (g + " " + s)
+                      .toLowerCase()
+                      .includes(search.trim().toLowerCase()),
+                  );
+                  return hits.length ? (
+                    <div key={g}>
+                      <b>{g}</b>
+                      {hits.map((s) => (
+                        <button
+                          type="button"
+                          className="btn"
+                          key={s}
+                          onClick={() => selectMarket(s)}
+                        >
+                          {s} · {defaultsFor(s).unit}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null;
+                })}
+              </div>
+            )}
             <div className="fields">
               <label>
                 Market
                 <select
                   value={idea.market}
-                  onChange={(e) => update({ market: e.target.value })}
+                  onChange={(e) => selectMarket(e.target.value)}
                 >
                   {Object.entries(groups).map(([g, items]) => (
                     <optgroup key={g} label={g}>
                       {items.map((s) => (
-                        <option key={s}>{s}</option>
+                        <option key={s} value={s}>
+                          {s} · {defaultsFor(s).unit}
+                        </option>
                       ))}
                     </optgroup>
                   ))}
@@ -229,9 +311,11 @@ export function Builder({
                     update({
                       timeframe: e.target.value,
                       years:
-                        e.target.value === "1d"
-                          ? idea.years
-                          : Math.min(2, idea.years),
+                        e.target.value === "15m"
+                          ? 1
+                          : e.target.value === "1d"
+                            ? idea.years
+                            : Math.min(2, idea.years),
                     })
                   }
                 >
@@ -264,10 +348,20 @@ export function Builder({
               Yahoo Finance historical data. Availability varies. Index and
               futures series can differ from broker prices.
             </p>
-          </section>
-          <section>
-            <h2>Costs and validation</h2>
-            <p>Replace the example costs with your own estimates.</p>
+            {idea.timeframe !== "1d" && (
+              <p className="caution">
+                Intraday Yahoo bars can have session gaps, missing volume and
+                different prices from your broker.{" "}
+                {idea.timeframe === "15m"
+                  ? "Only up to 60 days are available."
+                  : ""}
+              </p>
+            )}
+            <p>
+              Illustrative defaults only. Market changes reset costs. Enter
+              broker estimates in raw price units (
+              {defaultsFor(idea.market).unit}).
+            </p>
             <div className="fields">
               {(["spread", "slippage", "commission", "holdout"] as const).map(
                 (k, i) => (
@@ -293,9 +387,56 @@ export function Builder({
                 ),
               )}
             </div>
+            <p className="audit">
+              <b>
+                Round trip per unit ·{" "}
+                {Number.isFinite(
+                  idea.spread + idea.slippage * 2 + idea.commission,
+                )
+                  ? +(
+                      idea.spread +
+                      idea.slippage * 2 +
+                      idea.commission
+                    ).toFixed(9)
+                  : "—"}{" "}
+                account units
+              </b>
+              <br />
+              Spread + twice the slippage + commission. Assumes 1 account unit
+              per price point. No FX conversion or futures multiplier.
+            </p>
+          </section>
+          <section id="confirm">
+            <h2>3. Run &amp; audit</h2>
+            {!review && (
+              <p>
+                Review how the engine interpreted your rules before using a
+                test.
+              </p>
+            )}
+            {busy && (
+              <div role="status">
+                <progress />
+                {review
+                  ? " Loading history, testing costs and checking the holdout…"
+                  : " Checking your session and interpreting the rules…"}
+              </div>
+            )}
             {review && (
               <>
-                <h2>Confirm the interpreted rules</h2>
+                <h3>Confirm the interpreted rules</h3>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    update({});
+                    document
+                      .querySelector<HTMLTextAreaElement>(".build textarea")
+                      ?.focus();
+                  }}
+                >
+                  Edit rules
+                </button>
                 <p>
                   {review.source} · {review.period} · {review.direction}
                 </p>

@@ -35,7 +35,10 @@ import {
 } from "recharts";
 import { Plan, usePlan } from "./plan";
 import { Market } from "./market";
-import { starters } from "./starters.json";
+import catalog from "./starters.json";
+const {starters}=catalog;
+import { Guest } from "./audit";
+import type { Run } from "./research";
 import { Builder } from "./builder";
 import { Account, useAccount } from "./account";
 import { CircleUserRound } from "lucide-react";
@@ -96,6 +99,11 @@ export default function Page() {
     [offset, setOffset] = useState(0),
     [detail, setDetail] = useState<Trade | null>(null),
     [modal, setModal] = useState("");
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("start") === "sandbox")
+      setPage(5);
+  }, []);
+  const [duplicate, clone] = useState<Run>();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (modal) dialog.current?.showModal();
@@ -239,7 +247,7 @@ export default function Page() {
           </div>
         </div>
         <div className="navTitle">Workspace</div>
-        {[4, 5, 1, 2].map((i) => {
+        {[4, 5, 1].map((i) => {
           const n = pages[i];
           const Icon = icons[i];
           return (
@@ -253,7 +261,14 @@ export default function Page() {
             </button>
           );
         })}
-        <div className="navTitle">Learn</div>
+        <div className="navTitle">Practice &amp; help</div>
+        <button
+          className={"nav " + (page === 2 ? "current" : "")}
+          onClick={() => navigate(2)}
+        >
+          <SlidersHorizontal size={18} />
+          Indicator Lab
+        </button>
         <button
           className={"nav " + ([0, 3].includes(page) ? "current" : "")}
           onClick={() => navigate(0)}
@@ -325,6 +340,9 @@ export default function Page() {
             <Builder
               key={(account.user?.id || "guest") + starter.id}
               initial={starter.i}
+              duplicate={
+                duplicate?.user_id === account.user?.id ? duplicate : undefined
+              }
               locked={locked}
               updatePlan={plan.refresh}
               db={account.db}
@@ -336,7 +354,11 @@ export default function Page() {
               }}
             />
           </div>
-          {page === 5 && account.user ? null : page === 4 || page === 5 ? (
+          {page === 5 ? (
+            account.user || account.checking ? null : (
+              <Guest initial={starter.i} login={() => navigate(4)} />
+            )
+          ) : page === 4 ? (
             <Account
               account={account}
               locked={locked}
@@ -345,7 +367,12 @@ export default function Page() {
               refreshPlan={plan.refresh}
               outcome={outcome}
               build={() => navigate(5)}
-              examples={() => navigate(0)}
+              examples={() => navigate(5)}
+              duplicate={(r) => {
+                clone(r);
+                setStarter({ i: 0, id: starter.id + 1 });
+                navigate(5);
+              }}
             />
           ) : (
             <>
@@ -367,9 +394,14 @@ export default function Page() {
                 <div className="flex gap-2">
                   {(page === 0 || page === 3) && (
                     <>
-                      <button className="btn" onClick={() => download(rows)}>
+                      <button
+                        className="btn"
+                        onClick={() =>
+                          account.user ? download(rows) : navigate(4)
+                        }
+                      >
                         <Download size={16} />
-                        Export CSV
+                        {account.user ? "Export CSV" : "Sign in to export"}
                       </button>
                       <button
                         className="btn primary"
@@ -697,6 +729,7 @@ export default function Page() {
                         className="btn primary"
                         style={{ marginTop: 16 }}
                         onClick={() => {
+                          clone(undefined);
                           setStarter({ i, id: starter.id + 1 });
                           navigate(5);
                         }}
