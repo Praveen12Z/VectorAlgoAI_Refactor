@@ -1,0 +1,511 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Strategy demo · VectorAlgoAI</title>
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#102546;font:15px/1.5 system-ui,sans-serif}header,.plot{background:#0b1c38;color:white}header>div,main{width:min(1180px,93%);margin:auto}header>div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header>div{height:70px}a{color:#2155d4;text-decoration:none;font-weight:650}header a{color:white}.brand{font-size:19px;letter-spacing:-.7px}.brand b{color:#9eafff}main{padding:32px 0}h1,h2,p{margin:0}h1{font-size:clamp(28px,4vw,40px);letter-spacing:-1.6px}h2{font-size:18px;letter-spacing:-.4px}p,small,summary{color:#506383}small{font-size:13px}.tag{font:bold 11px monospace;letter-spacing:1.6px;color:#245ce0}.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;margin-top:24px;align-items:start}article,form,.plot{padding:21px;border-radius:18px;box-shadow:0 6px 22px #12295008}article,form{background:white;border:1px solid #dfe6f2}form,.right{min-width:0}section,#asset{min-width:0;overflow-wrap:anywhere}button,input,select,.cta{border:1px solid #d1dcec;background:white;color:#16325a;border-radius:9px;padding:10px;font:inherit;font-size:14px}button,.cta,summary,select{cursor:pointer;font-weight:600}button:hover,select:hover{border-color:#3268ed}button:disabled{opacity:.55}.cta{background:#285de9;color:white;border:0;padding:11px 16px}label{display:block;color:#465b7b;font-size:13px;font-weight:600;margin:12px 0 0}input,select{display:block;width:100%;margin-top:5px}input[type=file]{font-size:12px}hr{border:none;border-top:1px solid #e2e8f4;margin:18px 0}.two,.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stats{grid-template-columns:repeat(4,1fr);margin:18px 0 8px}.stats b{display:block;font-size:clamp(17px,2vw,24px);font-variant-numeric:tabular-nums}.plot small,.plot p{color:#bdcce6}.plot .tag,.up{color:#59e2d0}.down{color:#ffac98}.plot button{background:#1b3357;color:white;border-color:#43587a}.plot svg{display:block;width:100%;margin:12px auto}.plot p,article p,details{font-size:14px}article{margin-top:15px}details{margin-top:12px}summary{font-weight:650}details p{padding:7px 0}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px 8px;border-bottom:1px solid #e7eef8}th{position:sticky;top:0;background:#f5f8fe}th:first-child,td:first-child{text-align:left}.scroll{overflow:auto;max-height:300px;margin-top:12px}.note{margin-top:16px;background:#e6efff;padding:12px;border-radius:10px;font-size:13px;color:#23436d}#err{color:#982d18;background:#ffede7;padding:15px;border-radius:10px}.right>article p{margin-top:7px}footer{margin-top:22px;font-size:13px;color:#506383}#pininfo{overflow-wrap:anywhere}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #58b4ff}
+@media(max-width:850px){.layout{grid-template-columns:1fr}form{display:grid;grid-template-columns:1fr 1fr;gap:14px}hr{display:none}form .row,.note{grid-column:1/-1}.stats{grid-template-columns:1fr 1fr}header>div{height:66px}.plot,article,form{padding:16px}}
+@media(max-width:580px){form{display:block}.brand{font-size:16px}.cta{font-size:12px;padding:9px}main{padding-top:18px}input,select{font-size:16px}.layout{gap:12px}.plot svg{min-height:145px}}
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        color: #ffffff;
+        flex-shrink: 0;
+      }
+
+      .brand-mark {
+        width: 40px;
+        height: 40px;
+        padding: 6px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(147, 168, 255, 0.28);
+        color: #93a8ff;
+        display: grid;
+        place-items: center;
+      }
+
+      .brand-text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.1;
+      }
+      .brand-title {
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+      .brand-title span {
+        color: #93a8ff;
+      }
+      .brand-sub {
+        font-size: 10.5px;
+        font-weight: 500;
+        font-style: italic;
+        color: #94a3b8;
+        letter-spacing: 0.04em;
+        margin-top: 2px;
+      }
+
+.brand-mark svg{width:100%;height:100%}.brand{letter-spacing:normal;font-family:Inter,system-ui,sans-serif}
+@media(max-width:520px){.brand-sub{display:none}.brand-title{font-size:16.5px}.brand{gap:8px}.brand-mark{width:34px;height:34px;padding:5px}}
+@media(max-width:360px){header>div{gap:4px}.cta{font-size:11px;padding:7px}.brand-title{font-size:15px}}
+.quick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}.quick span{color:#2155d4;font-weight:650;font-size:13px}
+dialog{border:none;color:#102546;border-radius:20px;padding:22px;width:min(820px,96vw);max-height:92dvh}dialog::backdrop{background:#071731ab}
+#choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:8px;max-height:48dvh;overflow:auto;margin-top:10px}
+#choices button{text-align:left;background:#f4f7fc;line-height:1.35}#choices button:hover{background:#e5edff}#choices small{display:block;font-size:11px;margin-top:5px}
+#addB{width:100%;margin-top:14px;color:#245ce0;border:1px dashed #7b9ded}
+#boxB{background:#ecfaf7;border-radius:12px;padding:12px;margin-top:12px}#reading{white-space:pre-line}
+#pick,#boxB{scroll-margin:20px}#indicators{grid-column:1/-1}
+@media(min-width:851px){.layout{grid-template-columns:350px minmax(0,1fr)}}
+main{padding:8px 4px}body{background:#f4f7fb} .quick{margin:0 0 15px} </style><main><div class="quick"><button class="cta" id="browse">Browse all 140 studies</button><button id="plus">+ Add second indicator</button><span id="slots"></span></div>
+<dialog id="library" aria-labelledby="libtitle"><div class="row"><h2 id="libtitle">Indicator library</h2><button id="closeLib">Close ×</button></div>
+<div class="two"><label>Apply to<select id="slot"><option value="">Indicator 1</option><option value="B">Indicator 2</option></select></label><label>Category<select id="category"><option value="">All categories</option></select></label></div>
+<input type="search" aria-label="Search all studies" placeholder="Search RSI, MACD, volume…" id="query"><small id="found"></small><div id="choices"></div></dialog><p hidden></p>
+<div class="layout"><form id="settings">
+<div class="row"><h2>Strategy settings</h2><button type="reset">Reset</button></div>
+<section><label>Simulation data<select id="market"></select></label>
+<div id="upload" hidden><label>Price CSV<input id="file" type="file" accept=".csv,text/csv"></label><small>One instrument, oldest first. Date or Timestamp and Close columns. Optional Open, High, Low and Volume. ISO dates or UTC timestamps. Up to 50,000 rows. File stays on this device.</small></div>
+<label>Test window<select id="span"><option value="0">All observations</option><option value="750">Last 750 bars</option><option value="500">Last 500 bars</option><option value="250">Last 250 bars</option><option value="100">Last 100 bars</option></select></label>
+<label>Direction<select id="side"><option value="both">Long &amp; short</option><option value="long">Long only</option><option value="short">Short only</option></select></label></section><hr>
+<section id="indicators"><label>Entry trigger<select id="rule"><option value="study">Indicator library · 140</option><option value="ema">Price crosses EMA</option><option value="break">Range breakout</option><option value="rsi">RSI recovery</option><option value="cross">Moving average crossover</option></select></label>
+<div id="pick" style="background:#eff5ff;padding:1px 12px 12px;border-radius:12px;margin-top:12px">
+<label>Indicator 1 · Search<input id="search" type="search" placeholder="RSI, MACD, ATR, volume…" autocomplete="off"></label>
+<small id="count"></small><label>Choose indicator 1<select id="study"></select></label>
+<small id="requires"></small><button type="button" id="try" style="width:100%;margin-top:8px">Try synthetic OHLCV</button>
+<label>Signal rule<select id="compare"><option value="auto">Automatic crossover</option><option value="price">Price crosses indicator</option><option value="mean">Indicator crosses its mean</option><option value="level">Indicator crosses a value</option></select></label>
+<label>Signal mean length<input id="signal" type="number" min="2" max="200" value="9" required></label>
+<label>Crossing value<input id="level" type="number" step="any" value="50" required></label></div>
+<div class="two"><label>Lookback<input type="number" id="period" min="2" max="300" value="20" required></label><label id="extra" hidden><span id="extraName">Slow period</span><input id="second" type="number" min="2" max="400" value="50" required></label></div>
+<button type="button" id="addB">+ Add second indicator · Free</button>
+<div id="boxB" hidden><div class="row"><strong>Indicator 2</strong><button type="button" id="removeB">Remove</button></div>
+<label>Combine signals<select id="join"><option value="and">AND · Confirm the first</option><option value="or">OR · Either crossover</option></select></label><small id="explain"></small>
+<label>Indicator 2 · Search<input id="searchB" type="search" placeholder="RSI, MACD, ATR, volume…" autocomplete="off"></label>
+<small id="countB"></small><label>Choose indicator 2<select id="studyB"></select></label>
+<small id="requiresB"></small><button type="button" id="tryB" style="width:100%;margin-top:8px">Try synthetic OHLCV</button>
+<label>Second signal rule<select id="compareB"><option value="auto">Automatic crossover</option><option value="price">Price crosses indicator</option><option value="mean">Indicator crosses its mean</option><option value="level">Indicator crosses a value</option></select></label>
+<label>Signal mean length<input id="signalB" type="number" min="2" max="200" value="9" required></label>
+<label>Crossing value<input id="levelB" type="number" step="any" value="50" required></label><label>Second lookback<input id="periodB" type="number" min="5" max="150" value="14" required></label></div>
+<label>Trend filter<select id="filter"><option value="0">No filter</option><option value="50">50-bar SMA</option><option value="100">100-bar SMA</option><option value="200">200-bar SMA</option></select></label></section><hr>
+<section><div class="two"><label>Stop (%)<input type="number" min=".01" max="99" step="any" id="stop" value="1" required></label><label>Target (%)<input type="number" min=".01" max="500" step="any" id="target" value="2" required></label></div>
+<div class="two"><label>Max bars<input id="hold" type="number" value="10" min="1" max="1000" required></label><label>Cost (bps)<input id="cost" type="number" min="0" max="500" step="any" value="3" required></label></div>
+<small>Round trip per trade. 10 bps = 0.10%.</small></section>
+<div class="note">Try doubling the costs or switching to long only. <a href="#results">View results ↓</a></div>
+</form>
+<div class="right" id="results"><div id="err" role="alert" hidden></div><div id="valid">
+<div class="plot"><div class="row"><div><div class="tag">SIMULATED EQUITY</div><h2 id="asset"></h2></div><button id="pin">Pin result</button></div>
+<small id="range"></small><div class="stats" aria-live="polite" id="metrics"></div>
+<svg viewBox="0 0 670 190" role="img" aria-label="Compounded net returns over the test window" id="chart" preserveAspectRatio="none"></svg>
+<p id="pininfo"></p><small>After costs · Starting equity 100 · Marked at each observation</small></div>
+<article><h2>What did you test?</h2><p id="reading" style="font-weight:700;color:#2458c5"></p><p id="logic"></p><p id="diagnosis"></p>
+<details><summary>Data and execution assumptions</summary><p id="source"></p><p>Signals use the current observation and earlier values. Enter at the next observed price. Check exits at each subsequent observation, including the final one. Stops and targets can be exceeded. No intrabar fills. One position at a time, 100% of simulated equity, no leverage. Costs are deducted once per trade. Open positions are marked net of estimated costs. No financing, margin, contract rolls or gap checks.</p>
+<p>Indicator calculations include @ixjb94/indicators 1.2.6 and custom formulas. The lookback controls the primary period. MACD uses twice the selected period for its slow line and nine bars for the signal. Statistical studies measure market behaviour and do not imply trade direction. This simplified browser model is separate from the Strategy Lab engine. Reference rates are not tradable quotes. Historical simulations cannot predict future returns.</p></details></article>
+<article id="ea">
+<style>
+#ea{scroll-margin-top:96px;border:1px solid #b8cef5;background:linear-gradient(125deg,#fff,#edf4ff);padding:24px;overflow-wrap:anywhere}
+#ea h2{font-size:24px;letter-spacing:-.035em;margin:8px 0}
+#ea .eaCheck{display:flex;gap:10px;align-items:center;margin:15px 0;color:#122b52;font-size:14px;cursor:pointer}
+#ea input{width:18px;height:18px;flex-shrink:0;accent-color:#255afa;margin:0}
+#eaReview{background:#0d2140;color:#eff6ff;padding:16px;border-radius:12px;margin:15px 0;font-size:14px;line-height:1.6}
+#eaMarket{display:block;color:#75efdc;margin-bottom:6px}
+#eaStatus{display:block;margin-top:10px;color:#425576}
+#eaSave:disabled{opacity:.52;cursor:not-allowed}
+</style>
+<div class="tag">EXPERT ADVISOR · DEVELOPMENT BRIEF</div><h2>Keep these rules for your EA?</h2>
+<p>Review this simulation and choose the MetaTrader platform for your brief. EA generation is planned. This file cannot place trades.</p>
+<div id="eaReview"><strong id="eaMarket"></strong><div id="eaRules"></div><div id="eaNumbers"></div></div>
+<label>Target platform<select id="eaPlatform"><option value="MT5">MetaTrader 5 (MT5)</option><option value="MT4">MetaTrader 4 (MT4)</option></select></label>
+<label class="eaCheck"><input type="checkbox" id="eaOK">I accept these rules for the development brief.</label>
+<button id="eaSave" class="cta" disabled>Download EA brief ↓</button><small id="eaStatus" role="status">JSON only · No orders or broker connection</small>
+</article>
+<article><div class="row"><h2>Simulated trades</h2><button id="export">Export CSV ↓</button></div><small>Latest 250 shown · Export includes all trades</small><div class="scroll"><table><thead><tr><th>Entry</th><th>Side</th><th>Price</th><th>Exit</th><th>Price</th><th>Reason</th><th>Net %</th></tr></thead><tbody id="ledger"></tbody></table></div></article>
+</div></div></div>
+</main>
+<script>/* @ixjb94/indicators 1.2.6
+Copyright 2022 IX JB
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.*/
+!function(e,t){"object"==typeof exports&&"object"==typeof module?module.exports=t():"function"==typeof define&&define.amd?define([],t):"object"==typeof exports?exports.indicators=t():e.indicators=t()}(self,()=>(()=>{"use strict";var e={900(e,t){t.ti_buffer=void 0;class s{constructor(e){this.size=e,this.pushes=0,this.index=0,this.sum=0,this.vals=[]}static new(e){return new s(e)}push(e){this.pushes>=this.size&&(this.sum-=this.vals[this.index]),this.sum+=e,this.vals[this.index]=e,this.pushes+=1,this.index=(this.index+1)%this.size}qpush(e){this.vals[this.index]=e,this.index=(this.index+1)%this.size}get(e){return this.vals[(this.index+this.size-1+e)%this.size]}}t.ti_buffer=s}};const t={};function s(n){const l=t[n];if(void 0!==l)return l.exports;const r=t[n]={exports:{}};return e[n](r,r.exports,s),r.exports}let n={};return(()=>{let e=n;Object.defineProperty(e,"__esModule",{value:!0}),e.IndicatorsSync=void 0;const t=s(900);e.IndicatorsSync=class{constructor(){}normalize(e,t,s=NaN){const n=e-t.length,l=[];for(let e=0;e<n;++e)l.push(s);return[...l,...t]}normalize2(e,t){const s=[];return s[t-e.length-1]=NaN,[...s,...e]}ad(e,t,s,n,l=s.length){const r=[];let o=0;for(let h=0;h<l;++h){const l=e[h]-t[h];0!=l&&(o+=(s[h]-t[h]-e[h]+s[h])/l*n[h]),r[h]=o}return r}adosc(e,t,s,n,l,r,o=s.length){const h=r-1,u=2/(l+1),i=2/(r+1),p=[];let a=0,f=0,c=0;for(let l=0;l<o;++l){const r=e[l]-t[l];0!=r&&(a+=(s[l]-t[l]-e[l]+s[l])/r*n[l]),0==l?(f=a,c=a):(f=(a-f)*u+f,c=(a-c)*i+c),l>=h&&p.push(f-c)}return p}adx(e,t,s,n=e.length){const l=[],r=(s-1)/s,o=1/s;let h=0,u=0;for(let n=1;n<s;++n){let s=e[n]-e[n-1],l=t[n-1]-t[n];s<0?s=0:s>l&&(l=0),l<0?l=0:l>s&&(s=0),h+=s,u+=l}let i=0,p=h,a=u,f=Math.abs(p-a),c=p+a,d=f/c*100;i+=d;for(let x=s;x<n;++x){let n=e[x]-e[x-1],g=t[x-1]-t[x];n<0?n=0:n>g&&(g=0),g<0?g=0:g>n&&(n=0),h=h*r+n,u=u*r+g,p=h,a=u,f=Math.abs(p-a),c=p+a,d=f/c*100,x-s<s-2?i+=d:x-s==s-2?(i+=d,l.push(i*o)):(i=i*r+d,l.push(i*o))}return l}adxr(e,t,s,n=e.length){const l=[],r=(s-1)/s,o=1/s;let h=0,u=0;for(let n=1;n<s;++n){let s=e[n]-e[n-1],l=t[n-1]-t[n];s<0?s=0:s>l&&(l=0),l<0?l=0:l>s&&(s=0),h+=s,u+=l}let i=0,p=h,a=u,f=Math.abs(p-a),c=p+a,d=f/c*100;i+=d;const x={size:s-1,pushes:0,index:0,vals:[]},g=3*(s-1);for(let m=s;m<n;++m){let n=e[m]-e[m-1],v=t[m-1]-t[m];if(n<0?n=0:n>v&&(v=0),v<0?v=0:v>n&&(n=0),h=h*r+n,u=u*r+v,p=h,a=u,f=Math.abs(p-a),c=p+a,d=f/c*100,m-s<s-2)i+=d;else if(m-s==s-2)i+=d,x.vals[x.index]=i*o,x.index=x.index+1,x.index>=x.size&&(x.index=0);else{if(i=i*r+d,m>=g){const e=x.vals[x.index]+(x.size-1+1)%x.size;l.push(.5*(i*o+e))}x.vals[x.index]=i*o,x.index=x.index+1,x.index>=x.size&&(x.index=0)}}return l}ao(e,t,s=e.length){const n=[];let l=0,r=0;const o=1/34;for(let s=0;s<34;++s){const n=.5*(e[s]+t[s]);l+=n,s>=29&&(r+=n)}n.push(.2*r-o*l);for(let h=34;h<s;++h){const s=.5*(e[h]+t[h]);l+=s,r+=s,l-=.5*(e[h-34]+t[h-34]),r-=.5*(e[h-5]+t[h-5]),n.push(.2*r-o*l)}return n}apo(e,t,s,n=e.length){const l=[],r=2/(t+1),o=2/(s+1);let h=e[0],u=e[0];for(let t=1;t<n;++t){h=(e[t]-h)*r+h,u=(e[t]-u)*o+u;const s=h-u;l.push(s)}return l}aroon(e,t,s,n=e.length){const l=[],r=[],o=100/s;let h,u,i=0,p=-1,a=-1,f=e[0],c=t[0];for(let d=s;d<n;++d,++i){if(h=e[d],p<i)for(p=i,f=e[p],u=i;++u<=d;)h=e[u],h>=f&&(f=h,p=u);else h>=f&&(p=d,f=h);if(h=t[d],a<i)for(a=i,c=t[a],u=i;++u<=d;)h=t[u],h<=c&&(c=h,a=u);else h<=c&&(a=d,c=h);l[l.length]=(s-(d-a))*o,r[r.length]=(s-(d-p))*o}return[l,r]}aroonosc(e,t,s,n=e.length){const l=[],r=100/s;let o,h=0,u=-1,i=-1,p=e[0],a=t[0];for(let f=s;f<n;++f,++h){let s=e[f];if(u<h)for(u=h,p=e[u],o=h;++o<=f;)s=e[o],s>=p&&(p=s,u=o);else s>=p&&(u=f,p=s);if(s=t[f],i<h)for(i=h,a=t[i],o=h;++o<=f;)s=t[o],s<=a&&(a=s,i=o);else s<=a&&(i=f,a=s);l.push((u-i)*r)}return l}atr(e,t,s,n,l=e.length){const r=[],o=1/n;let h,u=0;u+=e[0]-t[0];for(let l=1;l<n;++l){const n=t[l],r=e[l],o=s[l-1],i=Math.abs(r-o),p=Math.abs(n-o);let a=r-n;i>a&&(a=i),p>a&&(a=p),h=a,u+=h}let i=u/n;r.push(i);for(let u=n;u<l;++u){const n=t[u],l=e[u],p=s[u-1],a=Math.abs(l-p),f=Math.abs(n-p);let c=l-n;a>c&&(c=a),f>c&&(c=f),h=c,i=(h-i)*o+i,r.push(i)}return r}avgprice(e,t,s,n,l=e.length){const r=[];for(let o=0;o<l;++o)r.push(.25*(e[o]+t[o]+s[o]+n[o]));return r}bbands(e,t,s,n=e.length){const l=[],r=[],o=[],h=1/t;let u=0,i=0;for(let s=0;s<t;++s)u+=e[s],i+=e[s]*e[s];let p=Math.sqrt(i*h-u*h*(u*h));const a=u*h;l.push(a-s*p),o.push(a+s*p),r.push(a);for(let a=t;a<n;++a){u+=e[a],i+=e[a]*e[a],u-=e[a-t],i-=e[a-t]*e[a-t],p=Math.sqrt(i*h-u*h*(u*h));const n=u*h;o.push(n+s*p),l.push(n-s*p),r.push(n)}return[l,r,o]}bop(e,t,s,n,l=e.length){const r=[];for(let o=0;o<l;++o){const l=t[o]-s[o];r[o]=l<=0?0:(n[o]-e[o])/l}return r}cci(e,s,n,l,r=e.length){const o=1/l,h=[],u=new t.ti_buffer(l);let i,p;for(i=0;i<r;++i){const t=(e[i]+s[i]+n[i])*(1/3);u.push(t);const r=u.sum*o;if(i>=2*l-2){let e=0;for(p=0;p<l;++p)e+=Math.abs(r-u.vals[p]);let s=e*o;s*=.015,s=(t-r)/s,h.push(s)}}return h}cmo(e,t,s=e.length){const n=[];let l=0,r=0;for(let s=1;s<=t;++s)l+=e[s]>e[s-1]?e[s]-e[s-1]:0,r+=e[s]<e[s-1]?e[s-1]-e[s]:0;n.push(100*(l-r)/(l+r));for(let o=t+1;o<s;++o)l-=e[o-t]>e[o-t-1]?e[o-t]-e[o-t-1]:0,r-=e[o-t]<e[o-t-1]?e[o-t-1]-e[o-t]:0,l+=e[o]>e[o-1]?e[o]-e[o-1]:0,r+=e[o]<e[o-1]?e[o-1]-e[o]:0,n.push(100*(l-r)/(l+r));return n}crossany(e,t,s=e.length){const n=[];for(let l=0;l<s;++l)n.push(e[l]>t[l]&&e[l-1]<=t[l-1]||e[l]<t[l]&&e[l-1]>=t[l-1]);return n}crossover(e,t,s=e.length){const n=[];for(let l=0;l<s;++l)n.push(e[l]>t[l]&&e[l-1]<=t[l-1]);return n}crossOverNumber(e,t){const s=[];for(let n=0;n<e.length;n++){const l=e[n],r=e[n-1];l>t&&r<=t?s.push(!0):s.push(!1)}return s}crossUnderNumber(e,t){const s=[];for(let n=0;n<e.length;n++){const l=e[n],r=e[n-1];l<t&&r>=t?s.push(!0):s.push(!1)}return s}cvi(e,s,n,l=e.length){const r=[],o=2/(n+1),h=new t.ti_buffer(n);let u,i=e[0]-s[0];for(u=1;u<2*n-1;++u)i=(e[u]-s[u]-i)*o+i,h.qpush(i);for(u=2*n-1;u<l;++u){i=(e[u]-s[u]-i)*o+i;const t=h.vals[h.index];r.push(100*(i-t)/t),h.qpush(i)}return r}_cvi(e,t,s,n=e.length){const l=[],r=2/(s+1),o={size:s,index:0,pushes:0,vals:[]};let h=e[0]-t[0];for(let n=1;n<2*s-1;++n)h=(e[n]-t[n]-h)*r+h,o.vals[o.index]=h,o.index=o.index+1,o.index>=o.size&&(o.index=0);for(let u=2*s-1;u<n;++u){h=(e[u]-t[u]-h)*r+h;const s=o.vals[o.index];l.push(100*(h-s)/s),o.vals[o.index]=h,o.index=o.index+1,o.index>=o.size&&(o.index=0)}return l}decay(e,t,s=e.length){const n=[],l=1/t;n.push(e[0]);for(let t=1;t<s;++t){const s=n[n.length-1]-l;n.push(e[t]>s?e[t]:s)}return n}dema(e,t,s=e.length){const n=[],l=2/(t+1),r=1-l;let o=e[0],h=o;for(let u=0;u<s;++u)o=o*r+e[u]*l,u==t-1&&(h=o),u>=t-1&&(h=h*r+o*l,u>=2*(t-1)&&n.push(2*o-h));return n}di(e,t,s,n,l=e.length){const r=[],o=[],h=(n-1)/n;let u=0,i=0,p=0;for(let l=1;l<n;++l){const n=t[l],r=e[l],o=s[l-1],h=Math.abs(r-o),a=Math.abs(n-o);let f=r-n;h>f&&(f=h),a>f&&(f=a),u+=f;let c=e[l]-e[l-1],d=t[l-1]-t[l];c<0?c=0:c>d&&(d=0),d<0?d=0:d>c&&(c=0),i+=c,p+=d}r.push(100*i/u),o.push(100*p/u);for(let a=n;a<l;++a){const n=t[a],l=e[a],f=s[a-1],c=Math.abs(l-f),d=Math.abs(n-f);let x=l-n;c>x&&(x=c),d>x&&(x=d),u=u*h+x;let g=e[a]-e[a-1],m=t[a-1]-t[a];g<0?g=0:g>m&&(m=0),m<0?m=0:m>g&&(g=0),i=i*h+g,p=p*h+m,r.push(100*i/u),o.push(100*p/u)}return[r,o]}dm(e,t,s,n=e.length){const l=[],r=[],o=(s-1)/s;let h=0,u=0;for(let n=1;n<s;++n){let s=e[n]-e[n-1],l=t[n-1]-t[n];s<0?s=0:s>l&&(l=0),l<0?l=0:l>s&&(s=0),h+=s,u+=l}l.push(h),r.push(u);for(let i=s;i<n;++i){let s=e[i]-e[i-1],n=t[i-1]-t[i];s<0?s=0:s>n&&(n=0),n<0?n=0:n>s&&(s=0),h=h*o+s,u=u*o+n,l.push(h),r.push(u)}return[l,r]}dpo(e,t,s=e.length){const n=1+(t>>1),l=[],r=1/t;let o=0;for(let s=0;s<t;++s)o+=e[s];l.push(e[t-1-n]-o*r);for(let h=t;h<s;++h)o+=e[h],o-=e[h-t],l.push(e[h-n]-o*r);return l}dx(e,t,s,n=e.length){const l=[],r=(s-1)/s;let o=0,h=0;for(let n=1;n<s;++n){let s=e[n]-e[n-1],l=t[n-1]-t[n];s<0?s=0:s>l&&(l=0),l<0?l=0:l>s&&(s=0),o+=s,h+=l}let u=o,i=h,p=Math.abs(u-i),a=u+i,f=p/a*100;l.push(f);for(let c=s;c<n;++c){let s=e[c]-e[c-1],n=t[c-1]-t[c];s<0?s=0:s>n&&(n=0),n<0?n=0:n>s&&(s=0),o=o*r+s,h=h*r+n,u=o,i=h,p=Math.abs(u-i),a=u+i,f=p/a*100,l.push(f)}return l}edecay(e,t,s=e.length){const n=[],l=1-1/t;n.push(e[0]);for(let t=1;t<s;++t){const s=n[n.length-1]*l;n.push(e[t]>s?e[t]:s)}return n}ema(e,t,s=e.length){const n=[],l=2/(t+1);let r=e[0];n.push(r);for(let t=1;t<s;++t)r=(e[t]-r)*l+r,n.push(r);return n}emv(e,t,s,n=e.length){const l=[];let r=.5*(e[0]+t[0]);for(let o=1;o<n;++o){const n=.5*(e[o]+t[o]),h=s[o]/1e4/(e[o]-t[o]);l.push((n-r)/h),r=n}return l}fisher(e,t,s,n=e.length){const l=[],r=[];let o,h,u=0,i=-1,p=-1,a=.5*(e[0]+t[0]),f=.5*(e[0]+t[0]),c=0,d=0;for(let x=s-1;x<n;++x,++u){if(o=.5*(e[x]+t[x]),i<u)for(i=u,a=.5*(e[i]+t[i]),h=u;++h<=x;)o=.5*(e[h]+t[h]),o>=a&&(a=o,i=h);else o>=a&&(i=x,a=o);if(o=.5*(e[x]+t[x]),p<u)for(p=u,f=.5*(e[p]+t[p]),h=u;++h<=x;)o=.5*(e[h]+t[h]),o<=f&&(f=o,p=h);else o<=f&&(p=x,f=o);let s=a-f;0==s&&(s=.001),c=.66*((.5*(e[x]+t[x])-f)/s-.5)+.67*c,c>.99&&(c=.999),c<-.99&&(c=-.999),r.push(d),d=.5*Math.log((1+c)/(1-c))+.5*d,l.push(d)}return[l,r]}fosc(e,t,s=e.length){const n=[];let l=0,r=0,o=0,h=0;const u=1/t;let i=0;for(let s=0;s<t-1;++s)l+=s+1,r+=(s+1)*(s+1),h+=e[s]*(s+1),o+=e[s];l+=t,r+=t*t;const p=1/(t*r-l*l);for(let r=t-1;r<s;++r){h+=e[r]*t,o+=e[r];const s=(t*h-l*o)*p,a=(o-s*l)*u;r>=t&&n.push(100*(e[r]-i)/e[r]),i=a+s*(t+1),h-=o,o-=e[r-t+1]}return n}hma(e,s,n=e.length){const l=[],r=Math.floor(s/2),o=Math.floor(Math.sqrt(s)),h=s*(s+1)/2,u=r*(r+1)/2,i=o*(o+1)/2;let p,a=0,f=0,c=0,d=0,x=0,g=0;for(p=0;p<s-1;++p)f+=e[p]*(p+1),a+=e[p],p>=s-r&&(d+=e[p]*(p+1-(s-r)),c+=e[p]);const m=new t.ti_buffer(o);for(p=s-1;p<n;++p){f+=e[p]*s,a+=e[p],d+=e[p]*r,c+=e[p];const t=d/u*2-f/h;g+=t*o,x+=t,m.qpush(t),p>=s-1+(o-1)?(l.push(g/i),g-=x,x-=m.get(1)):g-=x,f-=a,a-=e[p-s+1],d-=c,c-=e[p-r+1]}return l}kama(e,t,s=e.length){const n=[],l=2/31;let r=0;for(let s=1;s<t;++s)r+=Math.abs(e[s]-e[s-1]);let o,h,u=e[t-1];n.push(u);for(let i=t;i<s;++i)r+=Math.abs(e[i]-e[i-1]),i>t&&(r-=Math.abs(e[i-t]-e[i-t-1])),o=0!=r?Math.abs(e[i]-e[i-t])/r:1,h=Math.pow(.6021505376344085*o+l,2),u+=h*(e[i]-u),n.push(u);return n}kvo(e,t,s,n,l,r,o=e.length){const h=2/(l+1),u=2/(r+1),i=[];let p=0,a=e[0]+t[0]+s[0],f=-1,c=0,d=0;for(let l=1;l<o;++l){const r=e[l]+t[l]+s[l],o=e[l]-t[l];r>a&&1!=f?(f=1,p=e[l-1]-t[l-1]):r<a&&0!=f&&(f=0,p=e[l-1]-t[l-1]),p+=o;const x=n[l]*Math.abs(o/p*2-1)*100*(f?1:-1);1==l?(c=x,d=x):(c=(x-c)*h+c,d=(x-d)*u+d),i.push(c-d),a=r}return i}lag(e,t,s=e.length){const n=[];for(let l=t;l<s;++l)n.push(e[l-t]);return n}linreg(e,t,s=e.length){const n=[];let l=0,r=0,o=0,h=0;const u=1/t;for(let s=0;s<t-1;++s)l+=s+1,r+=(s+1)*(s+1),h+=e[s]*(s+1),o+=e[s];l+=t,r+=t*t;const i=1/(t*r-l*l);for(let r=t-1;r<s;++r){h+=e[r]*t,o+=e[r];const s=(t*h-l*o)*i,p=(o-s*l)*u;n.push(p+s*t),h-=o,o-=e[r-t+1]}return n}linregintercept(e,t,s=e.length){const n=[];let l=0,r=0,o=0,h=0;const u=1/t;for(let s=0;s<t-1;++s)l+=s+1,r+=(s+1)*(s+1),h+=e[s]*(s+1),o+=e[s];l+=t,r+=t*t;const i=1/(t*r-l*l);for(let r=t-1;r<s;++r){h+=e[r]*t,o+=e[r];const s=(t*h-l*o)*i,p=(o-s*l)*u;n.push(p+1*s),h-=o,o-=e[r-t+1]}return n}linregslope(e,t,s=e.length){const n=[];let l=0,r=0,o=0,h=0;for(let s=0;s<t-1;++s)l+=s+1,r+=(s+1)*(s+1),h+=e[s]*(s+1),o+=e[s];l+=t,r+=t*t;const u=1/(t*r-l*l);for(let r=t-1;r<s;++r){h+=e[r]*t,o+=e[r];const s=(t*h-l*o)*u;n.push(s),h-=o,o-=e[r-t+1]}return n}macd(e,t,s,n,l=e.length){const r=[],o=[],h=[],u=2/(t+1),i=2/(s+1),p=2/(n+1);let a=e[0],f=e[0],c=0;for(let t=1;t<l;++t){a=(e[t]-a)*u+a,f=(e[t]-f)*i+f;const n=a-f;t==s-1&&(c=n),t>=s-1&&(c=(n-c)*p+c,r.push(n),o.push(c),h.push(n-c))}return[r,o,h]}marketfi(e,t,s,n=e.length){const l=[];for(let r=0;r<n;++r)l.push((e[r]-t[r])/s[r]);return l}mass(e,t,s,n=e.length){const l=[];let r=e[0]-t[0],o=r;const h={index:0,pushes:0,size:s,sum:0,vals:[]};for(let u=0;u<n;++u)r=.8*r+.2*(e[u]-t[u]),8==u&&(o=r),u>=8&&(o=.8*o+.2*r,u>=16&&(h.pushes>=h.size&&(h.sum-=h.vals[h.index]),h.sum+=r/o,h.vals[h.index]=r/o,h.pushes+=1,h.index=h.index+1,h.index>=h.size&&(h.index=0),u>=16+s-1&&l.push(h.sum)));return l}max(e,t,s=e.length){const n=[];let l,r=0,o=-1,h=e[0];for(let u=t-1;u<s;++u,++r){let t=e[u];if(o<r)for(o=r,h=e[o],l=r;++l<=u;)t=e[l],t>=h&&(h=t,o=l);else t>=h&&(o=u,h=t);n.push(h)}return n}md(e,t,s=e.length){const n=[],l=1/t;let r,o=0;for(let h=0;h<s;++h){o+=e[h],h>=t&&(o-=e[h-t]);const s=o*l;if(h>=t-1){let o=0;for(r=0;r<t;++r)o+=Math.abs(s-e[h-r]);n.push(o*l)}}return n}medprice(e,t,s=e.length){const n=[];for(let l=0;l<s;++l)n.push(.5*(e[l]+t[l]));return n}mfi(e,t,s,n,l,r=e.length){const o=[];let h=(e[0]+t[0]+s[0])*(1/3);const u={size:l,index:0,pushes:0,sum:0,vals:[]},i={size:l,index:0,pushes:0,sum:0,vals:[]};for(let p=1;p<r;++p){const r=(e[p]+t[p]+s[p])*(1/3),a=r*n[p];r>h?(u.pushes>=u.size&&(u.sum-=u.vals[u.index]),u.sum+=a,u.vals[u.index]=a,u.pushes+=1,u.index=u.index+1,u.index>=u.size&&(u.index=0),i.pushes>=i.size&&(i.sum-=i.vals[i.index]),i.sum+=0,i.vals[i.index]=0,i.pushes+=1,i.index=i.index+1,i.index>=i.size&&(i.index=0)):r<h?(i.pushes>=i.size&&(i.sum-=i.vals[i.index]),i.sum+=a,i.vals[i.index]=a,i.pushes+=1,i.index=i.index+1,i.index>=i.size&&(i.index=0),u.pushes>=u.size&&(u.sum-=u.vals[u.index]),u.sum+=0,u.vals[u.index]=0,u.pushes+=1,u.index=u.index+1,u.index>=u.size&&(u.index=0)):(u.pushes>=u.size&&(u.sum-=u.vals[u.index]),u.sum+=0,u.vals[u.index]=0,u.pushes+=1,u.index=u.index+1,u.index>=u.size&&(u.index=0),i.pushes>=i.size&&(i.sum-=i.vals[i.index]),i.sum+=0,i.vals[i.index]=0,i.pushes+=1,i.index=i.index+1,i.index>=i.size&&(i.index=0)),h=r,p>=l&&o.push(u.sum/(u.sum+i.sum)*100)}return o}min(e,t,s=e.length){const n=[];let l,r=0,o=-1,h=e[0];for(let u=t-1;u<s;++u,++r){let t=e[u];if(o<r)for(o=r,h=e[o],l=r;++l<=u;)t=e[l],t<=h&&(h=t,o=l);else t<=h&&(o=u,h=t);n.push(h)}return n}mom(e,t,s=e.length){const n=[];for(let l=t;l<s;++l)n.push(e[l]-e[l-t]);return n}msw(e,t,s=e.length){const n=[],l=[],r=3.1415926,o=2*r;let h,u,i,p,a=0;for(let f=t;f<s;++f){for(u=0,i=0,p=0;p<t;++p)a=e[f-p],u+=Math.cos(o*p/t)*a,i+=Math.sin(o*p/t)*a;h=Math.abs(u)>.001?Math.atan(i/u):o/2*(i<0?-1:1),u<0&&(h+=r),h+=r/2,h<0&&(h+=o),h>o&&(h-=o),n.push(Math.sin(h)),l.push(Math.sin(h+r/4))}return[n,l]}natr(e,t,s,n,l=e.length){const r=[],o=1/n;let h,u=0;u+=e[0]-t[0];for(let l=1;l<n;++l){const n=t[l],r=e[l],o=s[l-1],i=Math.abs(r-o),p=Math.abs(n-o);let a=r-n;i>a&&(a=i),p>a&&(a=p),h=a,u+=h}let i=u/n;r.push(100*i/s[n-1]);for(let u=n;u<l;++u){const n=t[u],l=e[u],p=s[u-1],a=Math.abs(l-p),f=Math.abs(n-p);let c=l-n;a>c&&(c=a),f>c&&(c=f),h=c,i=(h-i)*o+i,r.push(100*i/s[u])}return r}nvi(e,t,s=e.length){const n=[];let l=1e3;n.push(l);for(let r=1;r<s;++r)t[r]<t[r-1]&&(l+=(e[r]-e[r-1])/e[r-1]*l),n.push(l);return n}obv(e,t,s=e.length){const n=[];let l=0;n.push(l);let r=e[0];for(let o=1;o<s;++o)e[o]>r?l+=t[o]:e[o]<r&&(l-=t[o]),r=e[o],n.push(l);return n}ppo(e,t,s,n=e.length){const l=[],r=2/(t+1),o=2/(s+1);let h=e[0],u=e[0];for(let t=1;t<n;++t){h=(e[t]-h)*r+h,u=(e[t]-u)*o+u;const s=100*(h-u)/u;l.push(s)}return l}psar(e,t,s,n,l=e.length){const r=[];let o,h,u;o=e[0]+t[0]<=e[1]+t[1]?1:0,o?(u=e[0],h=t[0]):(u=t[0],h=e[0]);let i=s;for(let p=1;p<l;++p)h=(u-h)*i+h,o?(p>=2&&h>t[p-2]&&(h=t[p-2]),h>t[p-1]&&(h=t[p-1]),i<n&&e[p]>u&&(i+=s,i>n&&(i=n)),e[p]>u&&(u=e[p])):(p>=2&&h<e[p-2]&&(h=e[p-2]),h<e[p-1]&&(h=e[p-1]),i<n&&t[p]<u&&(i+=s,i>n&&(i=n)),t[p]<u&&(u=t[p])),(o&&t[p]<h||!o&&e[p]>h)&&(i=s,h=u,o=!o,u=o?e[p]:t[p]),r.push(h);return r}pvi(e,t,s=e.length){const n=[];let l=1e3;n.push(l);for(let r=1;r<s;++r)t[r]>t[r-1]&&(l+=(e[r]-e[r-1])/e[r-1]*l),n.push(l);return n}qstick(e,t,s,n=t.length){const l=[],r=1/s;let o,h=0;for(o=0;o<s;++o)h+=t[o]-e[o];for(l.push(h*r),o=s;o<n;++o)h+=t[o]-e[o],h-=t[o-s]-e[o-s],l.push(h*r);return l}roc(e,t,s=e.length){const n=[];for(let l=t;l<s;++l)n.push((e[l]-e[l-t])/e[l-t]);return n}rocr(e,t,s=e.length){const n=[];for(let l=t;l<s;++l)n.push(e[l]/e[l-t]);return n}rsi(e,t,s=e.length){const n=[],l=1/t;let r=0,o=0;for(let s=1;s<=t;++s)r+=e[s]>e[s-1]?e[s]-e[s-1]:0,o+=e[s]<e[s-1]?e[s-1]-e[s]:0;r/=t,o/=t,n.push(r/(r+o)*100);for(let h=t+1;h<s;++h)r=((e[h]>e[h-1]?e[h]-e[h-1]:0)-r)*l+r,o=((e[h]<e[h-1]?e[h-1]-e[h]:0)-o)*l+o,n.push(r/(r+o)*100);return n}sma(e,t,s=e.length){const n=[],l=1/t;let r=0;for(let s=0;s<t;++s)r+=e[s];n.push(r*l);for(let o=t;o<s;++o)r+=e[o],r-=e[o-t],n.push(r*l);return n}stddev(e,t,s=e.length){const n=[],l=1/t;let r=0,o=0;for(let s=0;s<t;++s)r+=e[s],o+=e[s]*e[s];let h=o*l-r*l*(r*l);h>0&&(h=Math.sqrt(h)),n.push(h);for(let h=t;h<s;++h){r+=e[h],o+=e[h]*e[h],r-=e[h-t],o-=e[h-t]*e[h-t];let s=o*l-r*l*(r*l);s>0&&(s=Math.sqrt(s)),n.push(s)}return n}stderr(e,t,s=e.length){const n=[],l=1/t;let r=0,o=0;const h=1/Math.sqrt(t);for(let s=0;s<t;++s)r+=e[s],o+=e[s]*e[s];let u=o*l-r*l*(r*l);u>0&&(u=Math.sqrt(u)),n.push(h*u);for(let u=t;u<s;++u){r+=e[u],o+=e[u]*e[u],r-=e[u-t],o-=e[u-t]*e[u-t];let s=o*l-r*l*(r*l);s>0&&(s=Math.sqrt(s)),n.push(h*s)}return n}stoch(e,t,s,n,l,r,o=e.length){const h=1/l,u=1/r,i=[],p=[];let a,f=0,c=-1,d=-1,x=e[0],g=t[0];const m={size:l,index:0,pushes:0,sum:0,vals:[]},v={size:r,index:0,pushes:0,sum:0,vals:[]};let M;for(let z=0;z<o;++z){if(z>=n&&++f,a=e[z],c<f)for(c=f,x=e[c],M=f;++M<=z;)a=e[M],a>=x&&(x=a,c=M);else a>=x&&(c=z,x=a);if(a=t[z],d<f)for(d=f,g=t[d],M=f;++M<=z;)a=t[M],a<=g&&(g=a,d=M);else a<=g&&(d=z,g=a);const o=x-g,b=0==o?0:(s[z]-g)/o*100;if(m.pushes>=m.size&&(m.sum-=m.vals[m.index]),m.sum+=b,m.vals[m.index]=b,m.pushes+=1,m.index=m.index+1,m.index>=m.size&&(m.index=0),z>=n-1+l-1){const e=m.sum*h;v.pushes>=v.size&&(v.sum-=v.vals[v.index]),v.sum+=e,v.vals[v.index]=e,v.pushes+=1,v.index=v.index+1,v.index>=v.size&&(v.index=0),z>=n-1+l-1+r-1&&(i.push(e),p.push(v.sum*u))}}return[i,p]}stochrsi(e,t,s=e.length){const n=[],l=1/t,r={size:t,index:0,pushes:0,sum:0,vals:[]};let o=0,h=0;for(let s=1;s<=t;++s)o+=e[s]>e[s-1]?e[s]-e[s-1]:0,h+=e[s]<e[s-1]?e[s-1]-e[s]:0;o/=t,h/=t;let u=o/(o+h)*100;r.pushes>=r.size&&(r.sum-=r.vals[r.index]),r.sum+=u,r.vals[r.index]=u,r.pushes+=1,r.index=r.index+1,r.index>=r.size&&(r.index=0);let i=u,p=u,a=0,f=0;for(let c=t+1;c<s;++c){if(o=((e[c]>e[c-1]?e[c]-e[c-1]:0)-o)*l+o,h=((e[c]<e[c-1]?e[c-1]-e[c]:0)-h)*l+h,u=o/(o+h)*100,u>p)p=u,f=r.index;else if(f==r.index){p=u;for(let e=0;e<r.size;++e)e!=r.index&&r.vals[e]>p&&(p=r.vals[e],f=e)}if(u<i)i=u,a=r.index;else if(a==r.index){i=u;for(let e=0;e<r.size;++e)e!=r.index&&r.vals[e]<i&&(i=r.vals[e],a=e)}if(r.vals[r.index]=u,r.index=r.index+1,r.index>=r.size&&(r.index=0),c>2*t-2){const e=p-i;0==e?n.push(0):n.push((u-i)/e)}}return n}sum(e,t,s=e.length){const n=[];let l=0;for(let s=0;s<t;++s)l+=e[s];n.push(l);for(let r=t;r<s;++r)l+=e[r],l-=e[r-t],n.push(l);return n}tema(e,t,s=e.length){const n=[],l=2/(t+1),r=1-l;let o=e[0],h=0,u=0;for(let i=0;i<s;++i)o=o*r+e[i]*l,i==t-1&&(h=o),i>=t-1&&(h=h*r+o*l,i==2*(t-1)&&(u=h),i>=2*(t-1)&&(u=u*r+h*l,i>=3*(t-1)&&n.push(3*o-3*h+u)));return n}tr(e,t,s,n=e.length){const l=[];let r;l[0]=e[0]-t[0];for(let o=1;o<n;++o){const n=t[o],h=e[o],u=s[o-1],i=Math.abs(h-u),p=Math.abs(n-u);let a=h-n;i>a&&(a=i),p>a&&(a=p),r=a,l.push(r)}return l}trima(e,t,s=e.length){const n=[],l=1/(t%2?(t/2+1)*(t/2+1):t/2*(t/2+1));let r=0,o=0,h=0;const u=t%2?t/2:t/2-1,i=u+1;let p=1;for(let s=0;s<t-1;++s)r+=e[s]*p,s+1>t-u&&(o+=e[s]),s+1<=i&&(h+=e[s]),s+1<i&&++p,s+1>=t-u&&--p;let a=t-1-u+1,f=t-1-t+1+i,c=t-1-t+1;for(let u=t-1;u<s;++u)r+=e[u],n.push(r*l),o+=e[u],r+=o,r-=h,o-=e[a++],h+=e[f++],h-=e[c++];return n}trix(e,t,s=e.length){const n=[],l=3*t-2,r=2/(t+1);let o=e[0],h=0,u=0;for(let s=1;s<l;++s)o=(e[s]-o)*r+o,s==t-1?h=o:s>t-1&&(h=(o-h)*r+h,s==2*t-2?u=h:s>2*t-2&&(u=(h-u)*r+u));for(let t=l;t<s;++t){o=(e[t]-o)*r+o,h=(o-h)*r+h;const s=u;u=(h-u)*r+u,n.push((u-s)/u*100)}return n}tsf(e,t,s=e.length){const n=[];let l=0,r=0,o=0,h=0;const u=1/t;for(let s=0;s<t-1;++s)l+=s+1,r+=(s+1)*(s+1),h+=e[s]*(s+1),o+=e[s];l+=t,r+=t*t;const i=1/(t*r-l*l);for(let r=t-1;r<s;++r){h+=e[r]*t,o+=e[r];const s=(t*h-l*o)*i,p=(o-s*l)*u;n.push(p+s*(t+1)),h-=o,o-=e[r-t+1]}return n}typprice(e,t,s,n=e.length){const l=[];for(let r=0;r<n;++r)l.push((e[r]+t[r]+s[r])*(1/3));return l}ultosc(e,t,s,n,l,r,o=e.length){const h=[],u={size:r,index:0,pushes:0,sum:0,vals:[]},i={size:r,index:0,pushes:0,sum:0,vals:[]};let p=0,a=0,f=0,c=0;for(let d=1;d<o;++d){const o=t[d]<s[d-1]?t[d]:s[d-1],x=e[d]>s[d-1]?e[d]:s[d-1],g=s[d]-o,m=x-o;if(p+=g,a+=g,f+=m,c+=m,u.pushes>=u.size&&(u.sum-=u.vals[u.index]),u.sum+=g,u.vals[u.index]=g,u.pushes+=1,u.index=u.index+1,u.index>=u.size&&(u.index=0),i.pushes>=i.size&&(i.sum-=i.vals[i.index]),i.sum+=m,i.vals[i.index]=m,i.pushes+=1,i.index=i.index+1,i.index>=i.size&&(i.index=0),d>n){let e=u.index-n-1;if(e<0&&(e+=r),p-=u.vals[e],f-=i.vals[e],d>l){let e=u.index-l-1;e<0&&(e+=r),a-=u.vals[e],c-=i.vals[e]}}if(d>=r){const e=100*(4*p/f+2*a/c+1*u.sum/i.sum)/7;h.push(e)}}return h}var(e,t,s=e.length){const n=[],l=1/t;let r=0,o=0;for(let s=0;s<t;++s)r+=e[s],o+=e[s]*e[s];n.push(o*l-r*l*(r*l));for(let h=t;h<s;++h)r+=e[h],o+=e[h]*e[h],r-=e[h-t],o-=e[h-t]*e[h-t],n.push(o*l-r*l*(r*l));return n}vhf(e,t,s=e.length){const n=[];let l,r,o,h=1,u=-1,i=-1,p=e[0],a=e[0],f=0,c=e[0];for(let s=1;s<t;++s)r=e[s],f+=Math.abs(r-c),c=r;for(let d=t;d<s;++d,++h){if(r=e[d],f+=Math.abs(r-c),c=r,d>t&&(f-=Math.abs(e[d-t]-e[d-t-1])),l=r,u<h)for(u=h,p=e[u],o=h;++o<=d;)l=e[o],l>=p&&(p=l,u=o);else l>=p&&(u=d,p=l);if(l=r,i<h)for(i=h,a=e[i],o=h;++o<=d;)l=e[o],l<=a&&(a=l,i=o);else l<=a&&(i=d,a=l);n.push(Math.abs(p-a)/f)}return n}vidya(e,t,s,n,l=e.length){const r=[],o=1/t,h=1/s;let u=0,i=0,p=0,a=0;for(let n=0;n<s;++n)p+=e[n],a+=e[n]*e[n],n>=s-t&&(u+=e[n],i+=e[n]*e[n]);let f=e[s-2];if(r.push(f),s-1<l){let t=Math.sqrt(i*o-u*o*(u*o))/Math.sqrt(a*h-p*h*(p*h));t!=t&&(t=0),t*=n,f=(e[s-1]-f)*t+f,r.push(f)}for(let c=s;c<l;++c){p+=e[c],a+=e[c]*e[c],u+=e[c],i+=e[c]*e[c],p-=e[c-s],a-=e[c-s]*e[c-s],u-=e[c-t],i-=e[c-t]*e[c-t];let l=Math.sqrt(i*o-u*o*(u*o))/Math.sqrt(a*h-p*h*(p*h));l!=l&&(l=0),l*=n,f=(e[c]-f)*l+f,r.push(f)}return r}volatility(e,t,s=e.length){const n=[],l=1/t,r=Math.sqrt(252);let o=0,h=0;for(let s=1;s<=t;++s){const t=e[s]/e[s-1]-1;o+=t,h+=t*t}n.push(Math.sqrt(h*l-o*l*(o*l))*r);for(let u=t+1;u<s;++u){const s=e[u]/e[u-1]-1;o+=s,h+=s*s;const i=e[u-t]/e[u-t-1]-1;o-=i,h-=i*i,n.push(Math.sqrt(h*l-o*l*(o*l))*r)}return n}vosc(e,t,s,n=e.length){const l=[],r=1/t,o=1/s;let h=0,u=0;for(let n=0;n<s;++n)n>=s-t&&(h+=e[n]),u+=e[n];const i=h*r,p=u*o;l.push(100*(i-p)/p);for(let i=s;i<n;++i){h+=e[i],h-=e[i-t],u+=e[i],u-=e[i-s];const n=h*r,p=u*o;l.push(100*(n-p)/p)}return l}vwma(e,t,s,n=e.length){const l=[];let r=0,o=0;for(let n=0;n<s;++n)r+=e[n]*t[n],o+=t[n];l.push(r/o);for(let h=s;h<n;++h)r+=e[h]*t[h],r-=e[h-s]*t[h-s],o+=t[h],o-=t[h-s],l.push(r/o);return l}wad(e,t,s,n=e.length){const l=[];let r=0,o=s[0];for(let h=1;h<n;++h){const n=s[h];n>o?r+=n-(o<t[h]?o:t[h]):n<o&&(r+=n-(o>e[h]?o:e[h])),l.push(r),o=s[h]}return l}wcprice(e,t,s,n=e.length){const l=[];for(let r=0;r<n;++r)l.push(.25*(e[r]+t[r]+s[r]+s[r]));return l}wilders(e,t,s=e.length){const n=[],l=1/t;let r=0;for(let s=0;s<t;++s)r+=e[s];let o=r/t;n.push(o);for(let r=t;r<s;++r)o=(e[r]-o)*l+o,n.push(o);return n}willr(e,t,s,n,l=e.length){const r=[];let o,h,u=0,i=-1,p=-1,a=e[0],f=t[0];for(let c=n-1;c<l;++c,++u){if(o=e[c],i<u)for(i=u,a=e[i],h=u;++h<=c;)o=e[h],o>=a&&(a=o,i=h);else o>=a&&(i=c,a=o);if(o=t[c],p<u)for(p=u,f=t[p],h=u;++h<=c;)o=t[h],o<=f&&(f=o,p=h);else o<=f&&(p=c,f=o);const n=a-f,l=0==n?0:(a-s[c])/n*-100;r.push(l)}return r}wma(e,t,s=e.length){const n=[],l=t*(t+1)/2;let r=0,o=0;for(let s=0;s<t-1;++s)o+=e[s]*(s+1),r+=e[s];for(let h=t-1;h<s;++h)o+=e[h]*t,r+=e[h],n.push(o/l),o-=r,r-=e[h-t+1];return n}zlema(e,t,s=e.length){const n=Math.floor((t-1)/2),l=[],r=2/(t+1);let o,h=e[n-1];for(l.push(h),o=n;o<s;++o){const t=e[o];h=(t+(t-e[o-n])-h)*r+h,l.push(h)}return l}abands(e,t,s,n,l=e.length){const r=[],o=[],h=[],u=1/n,i={size:n,index:0,pushes:0,sum:0,vals:[]},p={size:n,index:0,pushes:0,sum:0,vals:[]};let a=0;for(let l=0;l<n;++l){const n=4*(e[l]-t[l])/(e[l]+t[l]),r=(1+n)*e[l];i.pushes>=i.size&&(i.sum-=i.vals[i.index]),i.sum+=r,i.vals[i.index]=r,i.pushes+=1,i.index=i.index+1,i.index>=i.size&&(i.index=0);const o=(1-n)*t[l];p.pushes>=p.size&&(p.sum-=p.vals[p.index]),p.sum+=o,p.vals[p.index]=o,p.pushes+=1,p.index=p.index+1,p.index>=p.size&&(p.index=0),a+=s[l]}r.push(i.sum*u),o.push(p.sum*u),h.push(a*u);for(let f=n;f<l;++f){const l=4*(e[f]-t[f])/(e[f]+t[f]),c=(1+l)*e[f];i.pushes>=i.size&&(i.sum-=i.vals[i.index]),i.sum+=c,i.vals[i.index]=c,i.pushes+=1,i.index=i.index+1,i.index>=i.size&&(i.index=0);const d=(1-l)*t[f];p.pushes>=p.size&&(p.sum-=p.vals[p.index]),p.sum+=d,p.vals[p.index]=d,p.pushes+=1,p.index=p.index+1,p.index>=p.size&&(p.index=0),a+=s[f]-s[f-n],r.push(i.sum*u),o.push(p.sum*u),h.push(a*u)}return[r,o,h]}alma(e,t,s,n,l=e.length){const r=[],o=[],h=Math.floor(s*(t-1)),u=t/n;let i=0;for(let e=0;e<t;e++)o[e]=Math.exp(-1*Math.pow(e-h,2)/(2*Math.pow(u,2))),i+=o[e];for(let e=0;e<t;e++)o[e]/=i;for(let s=t-1;s<l;s++){let n=0;for(let l=0;l<t;l++)n+=e[s-t+l+1]*o[l];r.push(n)}return r}ce(e,t,s,n,l,r=e.length){const o=[],h=[];let u,i,p=e[0]-t[0],a=e[0],f=0,c=t[0],d=0;for(let l=1;l<n;++l){const n=t[l],r=e[l],o=s[l-1],h=Math.abs(r-o),x=Math.abs(n-o);let g=r-n;h>g&&(g=h),x>g&&(g=x),u=g,p+=u,a<=(i=e[l])&&(a=i,f=l),c>=(i=t[l])&&(c=i,d=l)}p/=n;const x=(n-1)/n,g=1/n;o.push(a-l*p),h.push(c+l*p);for(let m=n;m<r;++m){const r=t[m],v=e[m],M=s[m-1],z=Math.abs(v-M),b=Math.abs(r-M);let q=v-r;if(z>q&&(q=z),b>q&&(q=b),u=q,p=p*x+u*g,a<=(i=e[m]))a=i,f=m;else if(f==m-n){a=e[m-n+1],f=m-n+1;for(let t=m-n+2;t<=m;++t)a<=(i=e[t])&&(a=i,f=t)}if(c>=(i=t[m]))c=i,d=m;else if(d==m-n){c=t[m-n+1],d=m-n+1;for(let e=m-n+2;e<=m;++e)c>=(i=t[e])&&(c=i,d=e)}o.push(a-l*p),h.push(c+l*p)}return[o,h]}cmf(e,t,s,n,l,r=e.length){const o=[];let h=0,u=0;for(let r=0;r<l-1;++r)u+=e[r]-t[r]?n[r]*(s[r]-t[r]-(e[r]-s[r]))/(e[r]-t[r]):0,h+=n[r];for(let i=l-1;i<r;++i)u+=e[i]-t[i]?n[i]*(s[i]-t[i]-(e[i]-s[i]))/(e[i]-t[i]):0,h+=n[i],o.push(u/h),u-=e[i-l+1]-t[i-l+1]?n[i-l+1]*(s[i-l+1]-t[i-l+1]-(e[i-l+1]-s[i-l+1]))/(e[i-l+1]-t[i-l+1]):0,h-=n[i-l+1];return o}copp(e,t,s){const n=new Array(e.length),l=new Array(e.length),r=new Array(e.length);for(let o=0;o<e.length;o++)n[o]=o<t-1?null:(e[o]-e[o-t])/e[o-t]*100,l[o]=o<s-1?null:(e[o]-e[o-s])/e[o-s]*100,r[o]=10*(n[o]+l[o]);return r}dc(e,t,s){const n=[],l=[],r=[];for(let o=s-1;o<e.length;o++)n.push(Math.max(...e.slice(o-s+1,o+1))),l.push(Math.min(...t.slice(o-s+1,o+1))),r.push((n[n.length-1]+l[l.length-1])/2);return[n,r,l]}fi(e,t,s,n=e.length){const l=[],r=2/(s+1);let o=t[1]*(e[1]-e[0]);for(let s=1;s<n;++s)o=(t[s]*(e[s]-e[s-1])-o)*r+o,l.push(o);return l}ikhts(){}kc(e,t,s,n,l,r=e.length){const o=[],h=[],u=[],i=2/(n+1);let p=s[0],a=e[0]-t[0];o.push(p-l*a),h.push(p),u.push(p+l*a);let f=0;for(let n=1;n<r;++n){p=(s[n]-p)*i+p;const r=t[n],c=e[n],d=s[n-1],x=Math.abs(c-d),g=Math.abs(r-d);let m=c-r;x>m&&(m=x),g>m&&(m=g),f=m,a=(f-a)*i+a,o.push(p-l*a),h.push(p),u.push(p+l*a)}return[o,h,u]}kst(e,t,s,n,l,r,o,h,u,i=e.length){const p=[],a=[];let f=r;f<o&&(f=o),f<h&&(f=h),f<u&&(f=u);const c=2/(r+1),d=2/(o+1),x=2/(h+1),g=2/(u+1);function m(t,s){return(e[t]-e[t-s])/e[t-s]}let v=m(t,t),M=m(s,s),z=m(n,n),b=m(l,l);for(let e=t+1;e<l+1&&e<i;++e)v=(m(e,t)-v)*c+v;for(let e=s+1;e<l+1&&e<i;++e)M=(m(e,s)-M)*d+M;for(let e=n+1;e<l+1&&e<i;++e)z=(m(e,n)-z)*x+z;for(let e=l+1;e<l+1&&e<i;++e)b=(m(e,l)-b)*g+b;let q=(1*v+2*M+3*z+4*b)/10;a.push(q);let w=q;p.push(w);for(let e=l+1;e<i;++e)v=(m(e,t)-v)*c+v,M=(m(e,s)-M)*d+M,z=(m(e,n)-z)*x+z,b=(m(e,l)-b)*g+b,q=(1*v+2*M+3*z+4*b)/10,p.push(q),w=.2*(q-w)+w,a.push(w);return[p,a]}mama(){}pbands(e,t,s,n,l=e.length){const r=[],o=[];let h=0,u=0;const i=n*(n+1)/2,p=n*(n+1)*(2*n+1)/6;let a;for(a=0;a<n;++a)u+=s[a]*(a+1),h+=s[a];--a;const f=(u/n-i/n*h/n)/(p/n-i/n*(i/n));let c=e[a];for(let t=1;t<n;++t)c<e[a-t]+t*f&&(c=e[a-t]+t*f);let d=t[a];for(let e=1;e<n;++e)d>t[a-e]+e*f&&(d=t[a-e]+e*f);for(o.push(c),r.push(d),++a;a<l;++a){u+=-h+s[a]*n,h+=-s[a-n]+s[a];const l=(u/n-i/n*h/n)/(p/n-i/n*(i/n));let f=e[a];for(let t=1;t<n;++t)f<e[a-t]+t*l&&(f=e[a-t]+t*l);let c=t[a];for(let e=1;e<n;++e)c>t[a-e]+e*l&&(c=t[a-e]+e*l);r.push(c),o.push(f)}return[r,o]}pc(){}pfe(e,t,s,n=e.length){const l=[],r=2/(s+1),o={size:t,index:0,pushes:0,sum:0,vals:[]};let h;for(h=1;h<t;++h)o.pushes>=o.size&&(o.sum-=o.vals[o.index]),o.sum+=Math.sqrt(Math.pow(e[h]-e[h-1],2)+1),o.vals[o.index]=Math.sqrt(Math.pow(e[h]-e[h-1],2)+1),o.pushes+=1,o.index=o.index+1,o.index>=o.size&&(o.index=0);o.pushes>=o.size&&(o.sum-=o.vals[o.index]),o.sum+=Math.sqrt(Math.pow(e[h]-e[h-1],2)+1),o.vals[o.index]=Math.sqrt(Math.pow(e[h]-e[h-1],2)+1),o.pushes+=1,o.index=o.index+1,o.index>=o.size&&(o.index=0);let u=100*(e[h]-e[h-t]>0?1:-1)*Math.sqrt(Math.pow(e[h]-e[h-t],2)+100)/o.sum;for(l.push(u),h=t+1;h<n;++h)o.pushes>=o.size&&(o.sum-=o.vals[o.index]),o.sum+=Math.sqrt(Math.pow(e[h]-e[h-1],2)+1),o.vals[o.index]=Math.sqrt(Math.pow(e[h]-e[h-1],2)+1),o.pushes+=1,o.index=o.index+1,o.index>=o.size&&(o.index=0),u=(100*(e[h]-e[h-t]>0?1:-1)*Math.sqrt(Math.pow(e[h]-e[h-t],2)+100)/o.sum-u)*r+u,l.push(u);return l}posc(e,t,s,n,l,r=e.length){const o=[];let h,u=0,i=0;const p=n*(n+1)/2,a=n*(n+1)*(2*n+1)/6;let f;for(f=0;f<n;++f)i+=s[f]*(f+1),u+=s[f];--f;const c=(i/n-p/n*u/n)/(a/n-p/n*(p/n));let d=e[f];for(let t=1;t<n;++t)d<e[f-t]+t*c&&(d=e[f-t]+t*c);let x=t[f];for(let e=1;e<n;++e)x>t[f-e]+e*c&&(x=t[f-e]+e*c);for(h=(s[f]-x)/(d-x)*100,o.push(h),++f;f<r;++f){i+=-u+s[f]*n,u+=-s[f-n]+s[f];const r=(i/n-p/n*u/n)/(a/n-p/n*(p/n));let c=e[f];for(let t=1;t<n;++t)c<e[f-t]+t*r&&(c=e[f-t]+t*r);let d=t[f];for(let e=1;e<n;++e)d>t[f-e]+e*r&&(d=t[f-e]+e*r);h=2*((s[f]-d)/(c-d)*100-h)/(1+l)+h,o.push(h)}return o}rmi(e,t,s,n=e.length){const l=[];let r,o,h=s;for(r=0>e[h]-e[h-s]?0:e[h]-e[h-s],o=0>e[h-s]-e[h]?0:e[h-s]-e[h],++h,l.push(r/(r+o)*100);h<n;++h)r=2*(0>e[h]-e[h-s]?0:e[h]-e[h-s]-r)/(1+t)+r,o=2*(0>e[h-s]-e[h]?0:e[h-s]-e[h]-o)/(1+t)+o,l.push(r/(r+o)*100);return l}rmta(e,t,s,n=e.length){const l=[],r=1-s;let o=(1-r)*e[0]+e[0],h=(1-r)*e[0]+r*(e[0]+o);for(let s=1;s<t-1;++s){const t=(1-r)*o+e[s];h=(1-r)*h+r*(e[s]+t-o),o=t}for(let s=t-1;s<n;++s){const t=(1-r)*o+e[s];h=(1-r)*h+r*(e[s]+t-o),o=t,l.push(h)}return l}rvi(e,t,s,n=e.length){const l=[];let r=0,o=0;const h=s*(s+1)/2,u=s*(s+1)*(2*s+1)/6;let i=0,p=0,a=0;for(;a<s;++a)o+=e[a]*(a+1),r+=e[a];--a;const f=(o/s-h/s*r/s)/(u/s-h/s*(h/s)),c=r/s-f*h/s,d=e[a]-(c+f*s);for(d>0?i=d*d/s:p=d*d/s,i+p==0?l.push(50):l.push(i/(i+p)*100),++a;a<n;++a){o+=-r+e[a]*s,r+=-e[a-s]+e[a];const n=(o/s-h/s*r/s)/(u/s-h/s*(h/s)),f=r/s-n*h/s,c=e[a]-(f+n*s);c>0?i=2*(c*c/s-i)/(t+1)+i:p=2*(c*c/s-p)/(t+1)+p,i+p==0?l.push(50):l.push(i/(i+p)*100)}return l}smi(e,t,s,n,l,r,o=e.length){const h=[];let u=1-n,i=NaN,p=NaN,a=NaN,f=NaN,c=0,d=0,x=0,g=0,m=0,v=0;for(;v<o&&u==1-n;++v,++u)d=e[v],x=u,c=t[v],g=u;for(;v<o&&u<0;++v,++u)d<=e[v]&&(d=e[v],x=u),c>=t[v]&&(c=t[v],g=u);for(;v<o&&0==u;++v,++u)d<=e[v]&&(d=e[v],x=u),c>=t[v]&&(c=t[v],g=u),i=p=s[v]-.5*(d+c),a=f=d-c,h.push(100*p/(.5*f));for(;v<o;++v,++u){if(x==u-n){d=e[v],x=u;for(let t=1;t<n;++t)m=e[v-t],m>d&&(d=m,x=u-t)}else d<=e[v]&&(d=e[v],x=u);if(g==u-n){c=t[v],g=u;for(let e=1;e<n;++e)m=t[v-e],m<c&&(c=m,g=u-e)}else c>=t[v]&&(c=t[v],g=u);i=(s[v]-.5*(d+c)-i)*(2/(1+l))+i,p=2/(1+r)*(i-p)+p,a=2/(1+l)*(d-c-a)+a,f=2/(1+r)*(a-f)+f,h.push(100*p/(.5*f))}return h}tsi(e,t,s,n=e.length){const l=[];let r=-1,o=0,h=0,u=0,i=0,p=0,a=0;for(;a<n&&-1==r;++a,++r)o=e[a];for(;a<n&&0==r;++a,++r)u=h=e[a]-o,p=i=Math.abs(e[a]-o),l.push(100*(p?u/p:0)),o=e[a];for(;a<n;++a,++r)h=2*(e[a]-o-h)/(1+t)+h,i=2*(Math.abs(e[a]-o)-i)/(1+t)+i,u=2*(h-u)/(1+s)+u,p=2*(i-p)/(1+s)+p,l.push(100*(p?u/p:0)),o=e[a];return l}vwap(e,t,s,n,l,r=e.length){const o=[];let h=1-l,u=0,i=0,p=0;for(;p<r&&h<1;++p,++h)u+=(e[p]+t[p]+s[p])/3*n[p],i+=n[p];for(p>0&&1==h&&o.push(u/i);p<r;++p,++h)u+=(e[p]+t[p]+s[p])/3*n[p]-(e[p-l]+t[p-l]+s[p-l])/3*n[p-l],i+=n[p]-n[p-l],o.push(u/i);return o}}})(),n})());
+</script><script>
+const TI=new indicators.IndicatorsSync();
+const catalog=[];
+function add(group,name,fn,mode='osc',inputs='',period=true,notes=''){
+ catalog.push({group,name,fn,mode,inputs,period,notes});
+}
+function calc(spec,rows,m){
+ const col=i=>rows.map(r=>r[i]),c=col(1),o=col(2),h=col(3),l=col(4),v=col(5);
+ const a=spec.fn(c,m,h,l,v,o);
+ if(!Array.isArray(a)||a.length>c.length)throw Error('Insufficient history for this indicator.');
+ const y=Array(c.length-a.length).fill(NaN).concat(a);
+ return y.map((x,i)=>i<(spec.period?m-1:0)||!Number.isFinite(x)?NaN:x);
+}
+const roll=(a,m,fn)=>a.slice(m-1).map((_,i)=>fn(a.slice(i,i+m)));
+const total=a=>a.reduce((s,x)=>s+x,0),avg=a=>total(a)/a.length,sd=a=>{const u=avg(a);return Math.sqrt(avg(a.map(x=>(x-u)**2)))};
+const diff=(a,m=1)=>a.slice(m).map((x,i)=>x-a[i]),ret=(a,m=1)=>a.slice(m).map((x,i)=>100*(x/a[i]-1));
+const combine=(a,b,f)=>{const n=Math.min(a.length,b.length);return n?a.slice(-n).map((x,i)=>f(x,b[b.length-n+i])):[]};
+const sub=(a,b)=>combine(a,b,(x,y)=>x-y),ema=(a,m)=>TI.ema(a,m),sma=(a,m)=>TI.sma(a,m);
+const smooth=(a,m)=>a.length>=m?sma(a,m):[];
+const meanGroup='Moving averages',momGroup='Momentum',statGroup='Statistics',volGroup='Volatility',trendGroup='Trend',channel='Price levels';
+for(const [id,name] of Object.entries({sma:'SMA · Simple',ema:'EMA · Exponential',wma:'WMA · Weighted',dema:'DEMA · Double exponential',tema:'TEMA · Triple exponential',hma:'HMA · Hull',kama:'KAMA · Kaufman adaptive',wilders:'RMA · Wilder smoothing',zlema:'ZLEMA · Zero lag exponential',linreg:'Linear regression endpoint',tsf:'Time series forecast'}))add(meanGroup,name,(c,m)=>TI[id](c,m),'price');
+const ma=(name,fn)=>add(meanGroup,name,fn,'price');
+ma('ALMA · Arnaud Legoux',(c,m)=>TI.alma(c,m,.85,6));
+ma('McGinley dynamic',(c,m)=>{let y=c[0];return c.map(x=>y+=(x-y)/(m*(x/y)**4))});
+ma('Tillson T3',(c,m)=>{const gd=a=>{const b=ema(a,m);return combine(b,ema(b,m),(x,y)=>1.7*x-.7*y)};return gd(gd(gd(c)))});
+ma('Gaussian weighted mean',(c,m)=>{const w=Array.from({length:m},(_,i)=>Math.exp(-.5*((m-1-i)/(m/3))**2));return roll(c,m,a=>total(a.map((x,i)=>x*w[i]))/total(w))});
+ma('Sine weighted mean',(c,m)=>{const w=Array.from({length:m},(_,i)=>Math.sin(Math.PI*(i+1)/(m+1)));return roll(c,m,a=>total(a.map((x,i)=>x*w[i]))/total(w))});
+ma('Geometric moving average',(c,m)=>roll(c,m,a=>Math.exp(avg(a.map(Math.log)))));
+ma('Harmonic moving average',(c,m)=>roll(c,m,a=>1/avg(a.map(x=>1/x))));
+ma('Moving median',(c,m)=>roll(c,m,median));
+function median(a){const b=[...a].sort((x,y)=>x-y);return (b[Math.floor(b.length/2)]+b[Math.floor((b.length-1)/2)])/2}
+ma('Absolute change weighted average',(c,m)=>roll(c,m,a=>{const w=diff(a).map(Math.abs);return total(w)?total(w.map((x,i)=>x*a[i+1]))/total(w):avg(a)}));
+ma('Ehlers two-pole super smoother',(c,m)=>{const z=Math.exp(-Math.SQRT2*Math.PI/m),b=2*z*Math.cos(Math.SQRT2*Math.PI/m),y=c.slice(0,2);for(let i=2;i<c.length;i++)y.push((1-b+z*z)*(c[i]+c[i-1])/2+b*y[i-1]-z*z*y[i-2]);return y});
+ma('Variable index dynamic average (CMO)',(c,m)=>{let y=c[m-1];return TI.cmo(c,m).map((x,i)=>y+=2/(m+1)*Math.abs(x/100)*(c[i+m]-y))});
+for(const [id,name] of Object.entries({rsi:'RSI · Relative strength',cmo:'Chande momentum oscillator',dpo:'Detrended price oscillator (trailing)',fosc:'Forecast oscillator',mom:'Momentum',stochrsi:'Stochastic RSI',trix:'TRIX',vhf:'Vertical horizontal filter',linregslope:'Linear regression slope'}))add(momGroup,name,(c,m)=>TI[id](c,m));
+const osc=(name,fn)=>add(momGroup,name,fn);
+osc('Rate of change (%)',ret);
+osc('Log return',(c,m)=>diff(c.map(Math.log),m));
+osc('MACD line',(c,m)=>sub(ema(c,m),ema(c,2*m)));
+osc('MACD histogram',(c,m)=>{let a=sub(ema(c,m),ema(c,2*m));return sub(a,ema(a,9))});
+osc('PPO · Percentage price oscillator',(c,m)=>combine(ema(c,m),ema(c,2*m),(x,y)=>100*(x/y-1)));
+osc('Awesome oscillator (close)',(c,m)=>sub(sma(c,Math.max(2,Math.floor(m/4))),sma(c,m)));
+osc('True strength index',(c,m)=>{const f=a=>ema(ema(a,m),Math.ceil(m/2));return combine(f(diff(c)),f(diff(c).map(Math.abs)),(x,y)=>100*x/y)});
+osc('Relative momentum index',(c,m)=>TI.rmi(c,m,3));
+osc('Know sure thing',(c,m)=>TI.kst(c,m,2*m,3*m,4*m,m,m,m,m)[0]);
+osc('Coppock curve',(c,m)=>TI.wma(combine(ret(c,m),ret(c,Math.ceil(1.3*m)),(x,y)=>x+y),10));
+osc('Price relative to SMA (%)',(c,m)=>combine(c,sma(c,m),(x,y)=>100*(x/y-1)));
+osc('Elder impulse (EMA and MACD)',(c,m)=>{let a=sub(ema(c,m),ema(c,2*m));return combine(diff(ema(c,m)),diff(sub(a,ema(a,9))),(x,y)=>x*y>0?Math.sign(x):0)});
+osc('Kaufman efficiency ratio',(c,m)=>roll(c,m,a=>Math.abs(a.at(-1)-a[0])/total(diff(a).map(Math.abs))));
+osc('Psychological line',(c,m)=>roll(diff(c),m,a=>100*a.filter(x=>x>0).length/m));
+osc('Close range position',(c,m)=>roll(c,m,a=>100*(a.at(-1)-Math.min(...a))/(Math.max(...a)-Math.min(...a))));
+osc('Direction count from first close',(c,m)=>roll(c,m,a=>total(a.map((x,i)=>Math.sign(x-a[0])))));
+osc('Momentum acceleration',(c,m)=>diff(diff(c,m),m));
+osc('Balance of rising and falling runs',(c,m)=>{let streak=0;return smooth(diff(c).map(x=>streak=x===0?0:Math.sign(x)*(x*streak>0?Math.abs(streak)+1:1)),m)});
+osc('Connors RSI (3, 2, rank n)',(c,m)=>{let s=0;const a=TI.rsi(c,3),b=TI.rsi(diff(c).map(x=>s=x===0?0:Math.sign(x)*(x*s>0?Math.abs(s)+1:1)),2);return combine(combine(a,b,(x,y)=>x+y),roll(ret(c),m+1,z=>100*z.filter(x=>x<z.at(-1)).length/m),(x,y)=>(x+y)/3)});
+osc('Distance from EMA',(c,m)=>sub(c,ema(c,m)));
+osc('Double-smoothed percent momentum',(c,m)=>ema(ema(ret(c),m),2*m).map(x=>10*x));
+osc('Weighted dual momentum',(c,m)=>combine(ret(c,m),ret(c,3*m),(x,y)=>x+2*y));
+osc('Double stochastic of MACD',(c,m)=>{const f=a=>ema(roll(a,m,z=>100*(z.at(-1)-Math.min(...z))/(Math.max(...z)-Math.min(...z)||1)),3);return f(f(sub(ema(c,m),ema(c,2*m))))});
+osc('Fisher transform (close)',(c,m)=>{let v=0,f=0;return roll(c,m,a=>{v=Math.max(-.999,Math.min(.999,.67*v+.66*((a.at(-1)-Math.min(...a))/(Math.max(...a)-Math.min(...a)||1)-.5)));return f=Math.atanh(v)+.5*f})});
+osc('Inverse Fisher RSI',(c,m)=>TI.wma(TI.rsi(c,m).map(x=>.1*(x-50)),9).map(Math.tanh));
+const stat=(name,f,input=c=>c,group=statGroup)=>add(group,name,(c,m)=>roll(input(c),m,f));
+const zscore=a=>(a.at(-1)-avg(a))/sd(a);
+stat('Price Z-score',zscore);
+stat('Percentile rank',a=>100*a.filter(x=>x<=a.at(-1)).length/a.length);
+stat('Mean absolute deviation',a=>{const u=avg(a);return avg(a.map(x=>Math.abs(x-u)))});
+stat('Median absolute deviation',a=>{const u=median(a);return median(a.map(x=>Math.abs(x-u)))});
+stat('Return skewness',a=>{const u=avg(a),s=sd(a);return avg(a.map(x=>((x-u)/s)**3))},ret);
+stat('Excess kurtosis',a=>{const u=avg(a),s=sd(a);return avg(a.map(x=>((x-u)/s)**4))-3},ret);
+stat('Return autocorrelation',a=>corr(a.slice(1),a.slice(0,-1)),ret);
+function corr(a,b){const x=avg(a),y=avg(b);return avg(a.map((v,i)=>(v-x)*(b[i]-y)))/(sd(a)*sd(b))}
+stat('Trend correlation',a=>corr(a,a.map((_,i)=>i)));
+stat('Linear regression R²',a=>corr(a,a.map((_,i)=>i))**2);
+stat('Rank correlation index',a=>{const b=[...a].sort((x,y)=>x-y),rank=new Map(b.map((x,i)=>[x,i]));return corr(a.map(x=>rank.get(x)),a.map((_,i)=>i))*100});
+stat('Standard error of mean',a=>sd(a)/Math.sqrt(a.length));
+stat('Interquartile range',a=>{const b=a.sort((x,y)=>x-y);return b[Math.floor(.75*a.length)]-b[Math.floor(.25*a.length)]});
+stat('Sign entropy',a=>{const p=a.filter(x=>x>0).length/a.length;return p&&p<1?-p*Math.log2(p)-(1-p)*Math.log2(1-p):0},ret);
+const risk=(name,f,input=ret)=>stat(name,f,input,volGroup);
+risk('Historical volatility (per bar)',sd);
+risk('Standard deviation of price',sd,c=>c);
+risk('Downside deviation',a=>Math.sqrt(avg(a.map(x=>Math.min(x,0)**2))));
+risk('Realized variance',a=>total(a.map(x=>x*x)));
+risk('Coefficient of variation',a=>sd(a)/avg(a),c=>c);
+risk('Sharpe ratio (per bar, zero rate)',a=>avg(a)/sd(a));
+risk('Sortino ratio (zero target)',a=>avg(a)/Math.sqrt(avg(a.map(x=>Math.min(0,x)**2))));
+risk('Omega ratio (zero target)',a=>total(a.filter(x=>x>0))/-total(a.filter(x=>x<0)));
+risk('Historical value at risk (95%)',a=>-a.sort((x,y)=>x-y)[Math.floor(.05*a.length)]);
+risk('Expected shortfall (95%)',a=>-avg(a.sort((x,y)=>x-y).slice(0,Math.ceil(.05*a.length))));
+const draw=a=>{let peak=0;return a.map(x=>100*(x/(peak=Math.max(peak,x))-1))};
+risk('Ulcer index',a=>Math.sqrt(avg(draw(a).map(x=>x*x))),c=>c);
+risk('Rolling maximum drawdown',a=>Math.min(...draw(a)),c=>c);
+risk('Drawdown from window high',a=>100*(a.at(-1)/Math.max(...a)-1),c=>c);
+risk('Close range',a=>Math.max(...a)-Math.min(...a),c=>c);
+risk('Volatility of volatility',sd,c=>roll(ret(c),10,sd));
+risk('Mean absolute return',a=>avg(a.map(Math.abs)));
+risk('Largest absolute move',a=>Math.max(...a.map(Math.abs)));
+add(volGroup,'Bollinger bandwidth',(c,m)=>roll(c,m,a=>4*sd(a)/avg(a)));
+add(channel,'Bollinger upper band (+2σ)',(c,m)=>roll(c,m,a=>avg(a)+2*sd(a)),'price');
+add(channel,'Bollinger lower band (−2σ)',(c,m)=>roll(c,m,a=>avg(a)-2*sd(a)),'price');
+add(channel,'Bollinger %B',(c,m)=>roll(c,m,a=>.5+zscore(a)/4));
+add(channel,'Donchian midpoint (close)',(c,m)=>roll(c,m,a=>(Math.max(...a)+Math.min(...a))/2),'price');
+add(channel,'Prior resistance (close)',(c,m)=>roll(c.slice(0,-1),m,a=>Math.max(...a)),'price');
+add(channel,'Prior support (close)',(c,m)=>roll(c.slice(0,-1),m,a=>Math.min(...a)),'price');
+const rangeGroup='High and low',volumeGroup='Volume';
+for(const [id,name] of Object.entries({adx:'ADX · Average directional index',adxr:'ADXR · Directional rating',dx:'Directional movement index',aroonosc:'Aroon oscillator',cvi:'Chaikin volatility',mass:'Mass index'}))add(rangeGroup,name,(c,m,h,l)=>TI[id](h,l,m),'osc','HL');
+for(const [id,name] of Object.entries({atr:'ATR · Average true range',natr:'Normalized ATR',cci:'Commodity channel index',willr:'Williams %R'}))add(rangeGroup,name,(c,m,h,l)=>TI[id](h,l,c,m),'osc','HL');
+add(rangeGroup,'Stochastic %K',(c,m,h,l)=>TI.stoch(h,l,c,m,3,3)[0],'osc','HL');
+add(rangeGroup,'Ultimate oscillator',(c,m,h,l)=>TI.ultosc(h,l,c,m,2*m,4*m),'osc','HL');
+add(rangeGroup,'Awesome oscillator',(c,m,h,l)=>TI.ao(h,l),'osc','HL',false);
+add(rangeGroup,'Parabolic SAR',(c,m,h,l)=>TI.psar(h,l,.02,.2),'price','HL',false);
+add(rangeGroup,'True range',(c,m,h,l)=>TI.tr(h,l,c),'osc','HL',false);
+add(rangeGroup,'Williams accumulation/distribution',(c,m,h,l)=>TI.wad(h,l,c),'osc','HL',false);
+add(rangeGroup,'Balance of power',(c,m,h,l,v,o)=>TI.bop(o,h,l,c),'osc','OHL',false);
+add(rangeGroup,'Qstick',(c,m,h,l,v,o)=>TI.qstick(o,c,m),'osc','O');
+add(rangeGroup,'Bull power',(c,m,h)=>sub(h,ema(c,m)),'osc','HL');
+add(rangeGroup,'Bear power',(c,m,h,l)=>sub(l,ema(c,m)),'osc','HL');
+add(rangeGroup,'Choppiness index',(c,m,h,l)=>{const a=TI.tr(h,l,c);return roll(a,m,z=>total(z)).map((x,i)=>100*Math.log10(x/(Math.max(...h.slice(i,i+m))-Math.min(...l.slice(i,i+m))))/Math.log10(m))},'osc','HL');
+add(rangeGroup,'Keltner upper channel',(c,m,h,l)=>combine(ema(c,m),TI.atr(h,l,c,m),(x,y)=>x+2*y),'price','HL');
+add(rangeGroup,'Ichimoku conversion line',(c,m,h,l)=>combine(roll(h,m,a=>Math.max(...a)),roll(l,m,a=>Math.min(...a)),(x,y)=>(x+y)/2),'price','HL');
+for(const [id,name] of Object.entries({obv:'On-balance volume',nvi:'Negative volume index',pvi:'Positive volume index'}))add(volumeGroup,name,(c,m,h,l,v)=>TI[id](c,v),'osc','V',false);
+add(volumeGroup,'Chaikin money flow',(c,m,h,l,v)=>TI.cmf(h,l,c,v,m),'osc','HLV');
+add(volumeGroup,'Money flow index',(c,m,h,l,v)=>TI.mfi(h,l,c,v,m),'osc','HLV');
+add(volumeGroup,'Accumulation/distribution line',(c,m,h,l,v)=>TI.ad(h,l,c,v),'osc','HLV',false);
+add(volumeGroup,'Chaikin oscillator',(c,m,h,l,v)=>TI.adosc(h,l,c,v,m,2*m),'osc','HLV');
+add(volumeGroup,'Klinger volume oscillator',(c,m,h,l,v)=>TI.kvo(h,l,c,v,m,2*m),'osc','HLV');
+add(volumeGroup,'VWAP · Rolling typical price',(c,m,h,l,v)=>combine(sma(c.map((x,i)=>v[i]*(x+h[i]+l[i])/3),m),sma(v,m),(x,y)=>x/y),'price','HLV');
+add(volumeGroup,'VWMA · Volume weighted average',(c,m,h,l,v)=>TI.vwma(c,v,m),'price','V');
+add(volumeGroup,'Force index',(c,m,h,l,v)=>ema(diff(c).map((x,i)=>x*v[i+1]),m),'osc','V');
+add(volumeGroup,'Ease of movement',(c,m,h,l,v)=>TI.emv(h,l,v),'osc','HLV',false);
+add(volumeGroup,'Volume oscillator',(c,m,h,l,v)=>TI.vosc(v,m,2*m),'osc','V');
+add(volumeGroup,'Price volume trend',(c,m,h,l,v)=>{let y=0;return ret(c).map((x,i)=>y+=x*v[i+1]/100)},'osc','V',false);
+add(volumeGroup,'Relative volume',(c,m,h,l,v)=>combine(v,sma(v,m),(x,y)=>x/y),'osc','V');
+function practiceBars(){
+ let seed=81297,x=100;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ return Array.from({length:1200},(_,i)=>{const o=x;x*=1+(rand()-.5)*.045+.002*Math.sin(i/17);return [new Date(Date.UTC(2020,0,i+1)).toISOString().slice(0,10),x,o,Math.max(o,x)*(1+rand()*.015),Math.min(x,o)*(1-rand()*.015),Math.ceil(rand()*1e6)]})
+}
+ma('TRIMA · Triangular',(c,m)=>smooth(smooth(c,Math.ceil(m/2)),Math.floor(m/2)+1));
+stat('Trend persistence (same direction)',a=>avg(a.slice(1).map((x,i)=>+(x*a[i]>0))),ret);
+stat('Downside frequency',a=>avg(a.map(x=>+(x<0))),ret);
+stat('Gain to pain ratio',a=>total(a)/-total(a.filter(x=>x<0)),ret);
+stat('Return Z-score',zscore,ret);
+stat('Crossing frequency around mean',a=>{const u=avg(a);return total(a.slice(1).map((x,i)=>+((x-u)*(a[i]-u)<0)))});
+stat('Maximum consecutive losses',a=>{let k=0;return Math.max(...a.map(x=>k=x<0?k+1:0))},ret);
+stat('Recovery from rolling low (%)',a=>100*(a.at(-1)/Math.min(...a)-1));
+stat('Aroon oscillator (close)',a=>100*(a.lastIndexOf(Math.max(...a))-a.lastIndexOf(Math.min(...a)))/(a.length-1));
+
+
+const loaded=null;
+const $=id=>document.getElementById(id),v=id=>$(id).value,n=id=>+v(id),txt=(id,s)=>$(id).textContent=s,pct=x=>(x>0?'+':'')+(100*x).toFixed(2)+'%';
+let custom,base,last,version=0;
+$('market').add(new Option('Other instrument · Load CSV','csv'));
+const practice=practiceBars();
+$('market').add(new Option('Practice · Synthetic OHLCV','practice'),0);
+if(loaded)$('market').add(new Option(loaded.label,'loaded'),0);
+$('market').selectedIndex=0;
+$('market').options[0].defaultSelected=true;
+const need={O:'Open',H:'High',L:'Low',V:'Volume'};
+const requirements=s=>[...s.inputs].map(x=>need[x]).join(', ');
+let dual=false;
+function list(b=''){const $=id=>document.getElementById(id+b),v=id=>$(id).value;
+ const q=v('search').trim().toLowerCase(),selected=v('study');
+ $('study').replaceChildren();let g,group='';
+ const all=catalog.map((s,i)=>({...s,i})).filter(s=>(s.group+' '+s.name).toLowerCase().includes(q)).sort((a,b)=>a.group.localeCompare(b.group)||a.name.localeCompare(b.name));
+ for(const s of all){
+ if(group!==s.group){group=s.group;g=document.createElement('optgroup');g.label=group;$('study').append(g)}
+ g.append(new Option(s.name+(s.inputs?' · '+s.inputs:''),s.i))}
+ if(selected!==''&&all.some(s=>String(s.i)===selected))$('study').value=selected;
+ txt('count',all.length+' of '+catalog.length+' studies · '+catalog.filter(s=>!s.inputs).length+' use close only')
+}
+function defaults(){
+ dual=false;
+ for(const b of ['','B']){$('search'+b).value='';list(b)}
+ $('study').value='1';$('studyB').value=String(catalog.findIndex(x=>x.name.startsWith('RSI ·')));
+}
+defaults();
+function prepare(spec,data,k,b=''){
+ const v=id=>$(id+b).value,n=id=>+v(id);
+ if(spec?.inputs.includes('V')&&!data.some(row=>row[5]>0))throw Error('Volume unavailable. Choose a feed or CSV with volume.');
+ if(!spec)throw Error('No matching study. Try a different search.');
+ for(const ch of spec.inputs)if(data.some(row=>!Number.isFinite(row['  OHLV'.indexOf(ch)])))throw Error(spec.name+' needs '+requirements(spec)+'. Select Practice or load an appropriate CSV.');
+ const values=calc(spec,data,k.period);
+ const mode=v('compare')==='auto'?(spec.mode==='price'?'price':'mean'):v('compare');
+ const level=n('level'),m=n('signal');
+ const scores=values.map((x,i)=>{
+ if(!Number.isFinite(x))return NaN;
+ if(mode==='price')return data[i][1]-x;
+ if(mode==='level')return x-level;
+ return i>=m?x-avg(values.slice(i-m,i)):NaN});
+ if(!scores.some((x,i)=>Number.isFinite(x)&&Number.isFinite(scores[i-1])))throw Error('No valid signal window. Try a longer history or a different lookback.');
+ k.scores=scores; k.dirs=scores.map((x,i)=>scores[i-1]<=0&&x>0?1:scores[i-1]>=0&&x<0?-1:0);
+ const name=spec.name+(spec.period?' ('+k.period+')':'');
+ k.description=(mode==='price'?'Price crosses '+name:name+' crosses '+(mode==='level'?level:'its previous '+m+'-bar mean'))+'. Upward crosses signal longs and downward crosses signal shorts';
+ txt('reading', (b?$('reading').textContent+'\n':'')+name+' · Latest '+(Number.isFinite(values.at(-1))?Number(values.at(-1).toPrecision(6)):'unavailable'));
+}
+function updateControls(b=''){
+ const $=id=>document.getElementById(id==='rule'?id:id+b),v=id=>$(id).value,n=id=>+v(id);
+ const on=v('rule')==='study',spec=v('study')===''?null:catalog[n('study')];
+ if(!b)$('pick').hidden=!on;$('period').disabled=on&&!!spec&&!spec.period;
+ $('period').parentNode.hidden=$('period').disabled;
+ const comparison=v('compare')==='auto'?(spec?.mode==='price'?'price':'mean'):v('compare');
+ for(const [id,mode] of [['signal','mean'],['level','level']]){
+ $(id).disabled=!on||mode!==comparison;$(id).parentNode.hidden=$(id).disabled}
+ txt('requires',spec?(spec.inputs?'Requires Close, '+requirements(spec)+'.':'Uses closing prices.'):'No matching indicator');
+ return spec
+}
+
+function csvData(str){
+ const lines=str.trim().split(/\r?\n/),split=l=>l.split(',').map(x=>x.trim().replace(/^"|"$/g,''));
+ const head=split(lines.shift()).map(x=>x.toLowerCase()),d=head.findIndex(x=>['timestamp','date','datetime'].includes(x)),c=head.indexOf('close');
+ if(d<0||c<0||lines.length>50000)throw Error('Use Date or Timestamp and Close columns, with at most 50,000 rows.');
+ let prev=-Infinity;
+ return lines.map((l,i)=>{
+ const a=split(l),t=a[d]||'',price=+a[c];
+ const time=Date.parse(t.length===10?t:t.replace(' ','T').replace(/Z?$/,'Z'));
+ if(!/^\d{4}-\d\d-\d\d([T ]\d\d:\d\d(:\d\d)?Z?)?$/.test(t)||!(time>prev)||new Date(time).toISOString().slice(0,10)!==t.slice(0,10)||!Number.isFinite(price)||price<=0||a.length!==head.length)throw Error('Check row '+(i+2)+'. Use positive closes and increasing ISO dates or UTC timestamps without duplicates.');
+ const fields=['open','high','low','volume'].map(field=>{
+ const j=head.indexOf(field);if(j<0)return null;
+ const x=Number(a[j]);if(!a[j]||!Number.isFinite(x)||(field==='volume'?x<0:x<=0))throw Error('Invalid '+field+' at row '+(i+2));
+ return x});
+ const [open,high,low]=fields;if((high!=null&&high<Math.max(open??price,price))||(low!=null&&low>Math.min(open??price,price)))throw Error('Invalid high or low at row '+(i+2));
+ prev=time;return fields.every(x=>x===null)?[t,price]:[t,price,...fields]});
+}
+function simulate(p,k){
+ const {period:m,rule:r,second:q,filter:f,side,stop,target,hold,cost}=k;
+ let equity=100,peak=100,dd=0,position=0,entry=0,ema=p[0],gain=0,loss=0,old,signals=0;
+ const curve=[100],trades=[],sum=[0];
+ for(let i=0;i<p.length;i++){
+ const x=p[i];sum.push(sum[i]+x);
+ const sma=w=>(sum[i+1]-sum[i+1-w])/w;
+ if(i>0){
+ if(position&&i>entry){
+ const gross=position*(x/p[entry]-1),net=gross-cost/10000,mark=equity*Math.max(0,1+net);
+ const reason=net<=-1?'Depleted':gross<=-stop/100?'Stop':gross>=target/100?'Target':i-entry>=hold?'Time':i===p.length-1?'End':'';
+ curve.push(mark);
+ if(reason){trades.push({entry,exit:i,position,reason,net:Math.max(-1,net)});position=0;equity=mark}
+ }else curve.push(equity);
+ peak=Math.max(peak,curve[i]);dd=Math.min(dd,curve[i]/peak-1);
+ }
+ let dir=0;
+ if(r==='study'){dir=k.dirs[i]}else if(r==='ema'){
+ const prev=ema;ema+=(x-ema)*2/(m+1);
+ if(i>=m)dir=p[i-1]<=prev&&x>ema?1:p[i-1]>=prev&&x<ema?-1:0;
+ }else if(r==='break'&&i>=m){
+ const a=p.slice(i-m,i);dir=x>Math.max(...a)?1:x<Math.min(...a)?-1:0;
+ }else if(r==='cross'&&i>=q-1){
+ const diff=sma(m)-sma(q);dir=old<=0&&diff>0?1:old>=0&&diff<0?-1:0;old=diff;
+ }else if(r==='rsi'&&i){
+ const diff=x-p[i-1];gain=gain*(i>m?1-1/m:1)+Math.max(diff,0);loss=loss*(i>m?1-1/m:1)+Math.max(-diff,0);
+ if(i>=m){const z=gain+loss?100*gain/(gain+loss):50;dir=old<=q&&z>q?1:old>=100-q&&z<100-q?-1:0;old=z}
+ }
+ if(!dir||i+2>=p.length||!equity||side==='long'&&dir<0||side==='short'&&dir>0||f&&(i+1<f||dir*(x-sma(f))<=0))continue;
+ signals++;
+ if(!position){position=dir;entry=i+1}
+ }
+ return {trades,curve,dd,signals,ret:equity/100-1}
+}
+function plot(a,b){
+ let lo=100,hi=100;for(const x of [...a,...(b||[])]){lo=Math.min(lo,x);hi=Math.max(hi,x)}
+ if(hi===lo){lo--;hi++}
+ const y=x=>172-(x-lo)/(hi-lo)*154;
+ function path(arr){const step=Math.max(1,Math.floor(arr.length/1500)),pts=[];for(let i=0;i<arr.length;i+=step)pts.push((i*591/(arr.length-1)).toFixed(2)+','+y(arr[i]).toFixed(2));pts.push('591,'+y(arr.at(-1)));return 'M'+pts.join(' L')}
+ const line=path(a);
+ $('chart').innerHTML='<defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#36c8cd" stop-opacity=".32"/><stop offset="1" stop-color="#36c8cd" stop-opacity="0"/></linearGradient></defs>'+[hi,(hi+lo)/2,lo].map(x=>'<path stroke="#284361" d="M0 '+y(x)+'h595"/><text x="605" y="'+(y(x)+5)+'" fill="#b4cbe9" font-size="14">'+x.toFixed(2)+'</text>').join('')+'<path d="'+line+' L591,190 H0Z" fill="url(#fill)"/>'+(b?'<path stroke="#f8c46b" stroke-width="2" stroke-dasharray="5 4" fill="none" d="'+path(b)+'"/>':'')+'<path stroke="#59e2d0" stroke-width="2.6" fill="none" d="'+line+'"/>';
+}
+function fail(msg){eaKey="";$("eaOK").checked=false;$("eaSave").disabled=true;$('err').hidden=false;txt('err',msg);$('valid').hidden=true;last=null}
+let eaKey='',eaData;
+function eaRefresh(){
+ $('eaSave').disabled=!$('eaOK').checked||!eaData?.closedTrades;
+ txt('eaStatus',!eaData?.closedTrades?'No closed trades. Adjust the test before accepting rules.':$('eaOK').checked?'Ready for '+v('eaPlatform')+' · JSON only · No executable EA':'Review the rules and tick the box to enable the JSON download.');
+}
+function eaSync(data){
+ const id=JSON.stringify(data)+version;
+ if(id!==eaKey)$('eaOK').checked=false;
+ eaKey=id;eaData=data;
+ txt('eaMarket',data.market+' · '+data.range);
+ txt('eaRules',data.rules);
+ txt('eaNumbers',data.closedTrades+' simulated trades · Net '+data.netReturn+' · Max drawdown '+data.maxDrawdown);
+ $('eaOK').disabled=!data.closedTrades;
+ eaRefresh();
+}
+$('eaOK').onchange=eaRefresh;
+$('eaPlatform').onchange=()=>{$('eaOK').checked=false;eaRefresh()};
+$('eaSave').onclick=()=>{
+ if(!last||!eaData?.closedTrades||!$('eaOK').checked)return;
+ const brief={format:'VectorAlgoAI EA brief 1.0',purpose:'Development and demo testing only. No live authorization.',acceptedAt:new Date().toISOString(),platform:v('eaPlatform'),...eaData,execution:'One position. Enter at next observed close. Evaluate stop, target and time on subsequent closes. Close at end of data. Cost in basis points per round trip.',requiresReview:['Broker symbol and timeframe','Position sizing and exposure limits','Session, spread, slippage and order handling','Verify signals and fills on a demo account']};
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(brief,null,2)],{type:'application/json'}));link.download='VectorAlgoAI-'+brief.platform+'-brief.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+function run(){
+ const r=v('rule'),a=v('market'),csv=a==='csv';
+ const spec=updateControls(),practiceMode=a==='practice';
+ const active=r==='study'&&dual;
+ $('boxB').hidden=!active;$('addB').hidden=r!=='study'||active;
+ $('plus').hidden=active;txt('slots',active?'2 of 2 selected':r==='study'?'1 of 2 selected':'Quick preset');
+ const specB=active?updateControls('B'):null;
+ if(!active)$('boxB').querySelectorAll('input,select').forEach(el=>el.disabled=true);
+ else for(const id of ['join','searchB','studyB','compareB'])$(id).disabled=false;
+ $('filter').disabled=active||r==='cross';$('filter').parentNode.hidden=$('filter').disabled;
+ $('tryB').hidden=practiceMode;
+ txt('explain',v('join')==='and'?'Enter on the first crossover only when the second indicator is already on the same side of its reference.':'Enter on either crossover. Skip opposite signals on the same bar.');
+
+ $('try').hidden=practiceMode;
+ $('period').min=r==='study'?'5':'2';
+ $('period').max=r==='study'?'150':'300';
+
+ $('upload').hidden=!csv;$('extra').hidden=!['rsi','cross'].includes(r);txt('extraName',r==='rsi'?'RSI threshold':'Slow period');$('second').disabled=$('extra').hidden;
+ if(csv&&!custom)return fail('Choose a price CSV to run your simulation.');
+ if(!$('settings').checkValidity())return fail('Check your inputs. Indicator lookback is 5–150, signal mean 2–200, and holding time 1–1,000 bars.');
+ const k={rule:r,side:v('side')};for(const id of ['period','cost','hold','stop','target','filter','second'])k[id]=n(id);
+ if($('filter').disabled)k.filter=0;
+ if($('period').disabled)k.period=5;
+ const m=k.period,q=k.second;
+ if(r==='cross'&&q<=m)return fail('Slow period must exceed the lookback.');
+ if(r==='rsi'&&q>=50)return fail('Use an RSI threshold between 2 and 49.');
+ const data=(practiceMode?practice:csv?custom:loaded.rows).slice(-n('span'));
+ if(data.length<Math.max(m+1,k.filter,r==='cross'?q:0)+3)return fail('Too few prices. Shorten the periods or select more history.');
+ const key=a+':'+data.length+':'+version;
+ if(base&&base.key!==key)base=null;
+ $('reading').hidden=r!=='study';
+ if(r==='study'){
+ try{
+ prepare(spec,data,k);
+ if(active){
+ const other={period:$('periodB').disabled?5:n('periodB')};
+ prepare(specB,data,other,'B');
+ const both=v('join')==='and';
+ k.dirs=k.dirs.map((d,i)=>{
+ if(!Number.isFinite(k.scores[i])||!Number.isFinite(other.scores[i]))return 0;
+ return both?(d*other.scores[i]>0?d:0):Math.sign(d+other.dirs[i])});
+ k.description='1. '+k.description+'. 2. '+other.description+'. '+$('explain').textContent;
+ }
+ }catch(e){return fail(e.message)}
+ }
+ const p=data.map(x=>x[1]),res=simulate(p,k),t=res.trades,L=t.length;
+ if(!res.curve.every(Number.isFinite))return fail('Price range exceeds the demo limits.');
+ $('valid').hidden=false;$('err').hidden=true;
+ txt('asset',practiceMode?'Synthetic OHLCV · Practice only':csv?$('file').files[0].name:loaded.label);
+ txt('range',data[0][0]+' — '+data.at(-1)[0]+' · '+data.length+(practiceMode?' generated bars · No market data':csv?' CSV prices':' historical bars'));
+ $('metrics').innerHTML=[['Net return',pct(res.ret),res.ret<0?'down':'up'],['Max drawdown',pct(res.dd)],['Trades',L],['Win rate',L?(100*t.filter(x=>x.net>0).length/L).toFixed(1)+'%':'—']].map(([l,x,c])=>'<div><small>'+l+'</small><b class="'+(c||'')+'">'+x+'</b></div>').join('');
+ const rule={study:k.description,ema:'Price crosses its '+m+'-bar EMA',break:'Price closes beyond the previous '+m+'-bar high or low of closes',cross:m+'-bar SMA crosses the '+q+'-bar SMA',rsi:'Wilder RSI('+m+') rises above '+q+' for longs or falls below '+(100-q)+' for shorts'}[r];
+ const desc=rule+'. '+$('side').selectedOptions[0].text+(k.filter?' with '+k.filter+'-bar SMA filter (above for longs, below for shorts)':'')+'. Stop '+k.stop+'%, target '+k.target+'%, up to '+k.hold+' bars. Cost '+k.cost+' bps.';
+ txt('logic',desc);txt('diagnosis',res.signals+' eligible signals · '+(res.signals-L)+' skipped while in a position. '+(!L?'No trades. Try a longer window or a shorter lookback.':L<30?'Small sample. A few trades can dominate this result.':'Changing rules on this same history can overfit the result. Test on fresh data before drawing conclusions.'));
+ txt('source',practiceMode?'Generated example bars with simulated volume. These are not historical market prices.':csv?'Indicators use available CSV columns. Trades use closes only. Check price adjustments and spacing yourself.':loaded.source+' · Close-based simulation. No intrabar execution.');
+ plot(res.curve,base?.curve);
+ txt('pin',base?'Clear pin':'Pin result');txt('pininfo',base?'Gold dashed line · Pinned '+pct(base.ret)+' · Change '+((res.ret-base.ret)*100).toFixed(2)+' percentage points. '+base.desc:'');
+ const rows=t.map(x=>[data[x.entry][0],x.position>0?'Long':'Short',+p[x.entry].toPrecision(8),data[x.exit][0],+p[x.exit].toPrecision(8),x.reason,(x.net*100).toFixed(3)]);
+ $('ledger').innerHTML=rows.slice(-250).reverse().map(row=>'<tr><td>'+row.join('</td><td>')+'</td></tr>').join('')||'<tr><td colspan="7">No closed trades</td></tr>';
+ txt('export',L>250?'Export all '+L+' trades':'Export CSV ↓');$('export').disabled=!L;last={...res,desc,key,rows};
+ eaSync({market:$('asset').textContent,range:$('range').textContent,rules:desc,closedTrades:L,netReturn:pct(res.ret),maxDrawdown:pct(res.dd),settings:Object.fromEntries([...$('settings').querySelectorAll('select,input[type=number]')].filter(el=>el.id&&!el.disabled&&!el.closest('[hidden]')).map(el=>[el.id,el.value]))})
+}
+$('pin').onclick=()=>{base=base?null:last;run()};
+$('settings').onsubmit=e=>e.preventDefault();
+$('settings').onreset=()=>{custom=base=null;version++;setTimeout(()=>{defaults();run()})};
+$('settings').oninput=e=>{if(e.target.id==='file')return;if(e.target.id==='search')list();if(e.target.id==='searchB')list('B');if(e.target.id==='rule')$('second').value=v('rule')==='rsi'?30:50;run()};
+$('file').onchange=async e=>{const file=e.target.files[0],id=++version;custom=null;run();if(!file)return;if(file.size>8000000)return fail('Choose a CSV smaller than 8 MB.');
+ try{const raw=await file.text();if(id!==version)return;custom=csvData(raw);run()}catch(err){if(id===version&&v('market')==='csv')fail(err.message)}};
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['Entry,Side,EntryPrice,Exit,ExitPrice,Reason,NetPercent\n'+last.rows.map(x=>x.join(',')).join('\n')],{type:'text/csv'}));a.download='vectoralgoai-'+v('market')+'-simulation.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+function activate(second){
+ $('rule').value='study';if(second)dual=true;
+ run();$(second?'boxB':'pick').scrollIntoView({block:'center'});
+}
+$('plus').onclick=$('addB').onclick=()=>activate(true);
+$('removeB').onclick=()=>{dual=false;run()};
+for(const group of [...new Set(catalog.map(x=>x.group))].sort())$('category').add(new Option(group,group));
+function showItems(){
+ const el=$('choices');el.replaceChildren();
+ catalog.forEach((s,i)=>{
+ if(v('category')&&s.group!==v('category')||!(s.name+' '+s.group).toLowerCase().includes(v('query').trim().toLowerCase()))return;
+ const btn=document.createElement('button'),note=document.createElement('small');
+ btn.textContent=s.name;note.textContent=s.group+' · '+(requirements(s)||'Close only');btn.append(note);
+ btn.onclick=()=>{const b=v('slot');$('search'+b).value='';list(b);$('study'+b).value=String(i);$('library').close();activate(!!b)};
+ el.append(btn);
+ });
+ txt('found',el.childElementCount+' of 140 · Select a study to apply it')
+}
+$('category').onchange=$('query').oninput=showItems;
+$('browse').onclick=()=>{$('query').value=$('category').value='';$('slot').value='';showItems();$('library').showModal()};
+$('closeLib').onclick=()=>$('library').close();
+$('tryB').onclick=$('try').onclick=()=>{$('market').value='practice';run()};
+run();
+</script></html>
