@@ -7,16 +7,16 @@ from core.data_loader import history_year_limit
 
 
 STAGES = (
-    ("thesis", "01", "Strategy Brief", "✦"),
-    ("blueprint", "02", "Rule Blueprint", "◇"),
-    ("evidence", "03", "Backtest Results", "◫"),
-    ("diagnosis", "04", "Strategy Diagnosis", "⌁"),
-    ("readiness", "05", "Deployment Readiness", "↗"),
+    ("thesis", "01", "Idea", "✦"),
+    ("blueprint", "02", "Rules", "◇"),
+    ("evidence", "03", "Backtest", "◫"),
+    ("diagnosis", "04", "Diagnosis", "⌁"),
+    ("readiness", "05", "Readiness", "↗"),
 )
 
 WORKSPACE_ITEMS = (
     ("home", ":material/dashboard:", "Dashboard"),
-    ("thesis", ":material/add_circle:", "New strategy"),
+    ("thesis", ":material/add_circle:", "Strategy builder"),
     ("library", ":material/auto_stories:", "Strategy Library"),
     ("journal", ":material/receipt_long:", "Trade Journal"),
 )
@@ -144,8 +144,8 @@ def inject_workspace_styles() -> None:
       .va-panel-accent-blue { height:4px; margin:-1.05rem -1.08rem 1rem; border-radius:13px 13px 0 0; background:linear-gradient(90deg,var(--blue),#5b8def); }
       .va-panel-accent-teal { height:4px; margin:-1.05rem -1.08rem 1rem; border-radius:13px 13px 0 0; background:linear-gradient(90deg,var(--teal),#55c6be); }
       /* Authenticated product shell */
-      [data-testid="stSidebar"] [data-testid="stSidebarContent"] { position:relative; padding-bottom:8rem !important; }
-      .st-key-account_panel { position:absolute; left:.65rem; right:.65rem; bottom:.8rem; z-index:8; }
+      [data-testid="stSidebar"] [data-testid="stSidebarContent"] { position:relative; padding-bottom:1.5rem !important; }
+      .st-key-account_panel { position:static; }
       .st-key-account_panel [data-testid="stExpander"] { border:1px solid var(--line) !important; border-radius:9px !important; background:#fff !important; box-shadow:none !important; }
       .st-key-account_panel details summary { min-height:2.25rem; font-size:.72rem; color:#475467; }
       .st-key-account_panel [data-testid="stAlert"] { padding:.45rem !important; font-size:.66rem !important; }
@@ -182,6 +182,25 @@ def inject_workspace_styles() -> None:
       .va-section-title { margin:1.85rem 0 .55rem;font-size:1.22rem; }
       @media(max-width:700px){.va-dashboard-head{align-items:flex-start;flex-direction:column}.va-stage-track{grid-template-columns:1fr}.va-track-item{border-right:0;border-bottom:1px solid var(--line-soft)}.va-summary-grid{grid-template-columns:1fr}.va-empty-record{align-items:flex-start;flex-direction:column}.st-key-account_panel{position:static}[data-testid="stSidebar"] [data-testid="stSidebarContent"]{padding-bottom:1rem!important}}
       @media(max-width:700px){[data-testid="stMainBlockContainer"]{padding:0 14px 3rem!important}.va-topbar{min-height:58px}.va-main-brand-copy,.va-top-divider{display:none}.va-dashboard-head{padding:1.6rem 1.35rem;align-items:flex-start;flex-direction:column}.va-dashboard-head h1{font-size:2rem}.va-draft{display:none}[class*="st-key-workflow_"] button{font-size:0!important}[class*="st-key-workflow_"] button::first-letter{font-size:.7rem}}
+          [data-testid="stMainBlockContainer"]{max-width:1390px!important;margin-inline:auto!important}
+      .st-key-account_panel{position:static!important;padding:.65rem;background:#f2f6ff;border-radius:14px}
+      .st-key-account_panel [data-testid="stCaptionContainer"] p{font-size:.77rem!important;white-space:normal!important;overflow-wrap:anywhere}
+      [data-testid="stSidebar"] [data-testid="stSidebarContent"]{padding-bottom:1.5rem!important}
+      [class*="st-key-route_"]{background:#fff;border-radius:16px!important;box-shadow:0 6px 18px #13336108}
+      .va-choice span{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#e6eeff;color:#2154cd;font-weight:750;font-size:.87rem}
+      .st-key-route_custom .va-choice span{background:#d9f7f1;color:#006f66}
+      .st-key-route_practice .va-choice span{background:#f0eaff;color:#7042c4}
+      .va-choice b{display:block;color:#112950;font-size:1.18rem;letter-spacing:-.025em;margin:.7rem 0 .25rem}
+      .va-choice p{font-size:.94rem;color:#475f7e;line-height:1.5;min-height:3.3em;margin:0}
+      .va-lab-banner{display:flex;align-items:center;gap:20px;justify-content:space-between;background:radial-gradient(circle at 90% 130%,#165581,transparent 55%),#0d2248;border-radius:20px;padding:clamp(20px,3vw,40px);margin-top:8px}
+      .va-lab-banner > div > span{font-size:.7rem;font-weight:750;letter-spacing:.15em;color:#66ede0}
+      .va-lab-banner [role="heading"]{font-weight:750;color:white!important;letter-spacing:-.045em;font-size:clamp(1.7rem,2.7vw,2.5rem);line-height:1.13;padding:0;margin:10px 0}
+      .va-lab-banner p{color:#d5e5fc;line-height:1.55;margin:0;max-width:590px}
+      .va-lab-banner svg{width:26%;max-width:275px;flex-shrink:0}
+      @media(prefers-reduced-motion:no-preference){.va-lab-banner path{stroke-dasharray:400;animation:drawpath 1.4s ease-out}@keyframes drawpath{from{stroke-dashoffset:400}to{stroke-dashoffset:0}}
+      [class*="st-key-route_"]{transition:transform .18s ease,box-shadow .18s ease}
+      [class*="st-key-route_"]:hover{transform:translateY(-2px);box-shadow:0 10px 24px #1a477510}}
+      @media(max-width:850px){.va-lab-banner svg{display:none}.va-choice p{min-height:0}.va-top-actions{display:none!important}}
     </style>
     """, unsafe_allow_html=True)
 
@@ -192,11 +211,17 @@ def _set_stage(stage: str) -> None:
 
 
 def render_workspace_header(active_stage: str = "thesis") -> None:
-    name = escape(st.session_state.get("current_strategy_name") or "Untitled research")
-    state = "Evidence available" if st.session_state.get("bt_result") else ("Blueprint ready" if st.session_state.get("blueprint_schema") else "Draft")
+    name = escape(st.session_state.get("current_strategy_name") or "Custom strategy")
+    result = st.session_state.get("bt_result") or {}
+    tested = bool(result.get("metrics")) and not result.get("error")
+    reviewed = bool(st.session_state.get("blueprint_approved"))
+    built = bool(st.session_state.get("blueprint_schema"))
+    state = "Results ready" if tested else "Approved" if reviewed else "Review needed" if built else "Draft"
+    unlocked = {"thesis": True, "blueprint": built, "evidence": reviewed or tested,
+                "diagnosis": tested, "readiness": tested}
     compact_brand = '<div class="va-main-brand"><div class="va-main-brand-mark"><svg viewBox="0 0 72 72" fill="none" aria-hidden="true"><circle cx="14" cy="15" r="7" fill="currentColor"/><circle cx="28" cy="59" r="5" fill="currentColor"/><circle cx="46" cy="14" r="4" fill="currentColor"/><circle cx="9" cy="39" r="4" fill="currentColor"/><path d="M22 33 38 11" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><path d="M35 42 48 24" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><path d="M40 58 56 36" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><path d="M55 29 66 14" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg></div><div class="va-main-brand-copy">Vector Algo<b>AI</b></div></div>'
     if active_stage not in {key for key, _, _, _ in STAGES}:
-        section = {"home": "Research dashboard", "library": "Strategy library", "settings": "Settings",
+        section = {"home": "Dashboard", "library": "Strategy library", "settings": "Settings",
                    "journal": "Trade Journal", "regimes": "Market Regimes", "experiments": "Experiments"}.get(active_stage, "Workspace")
         st.markdown(
             f'<div class="va-topbar"><div class="va-topbar-left">{compact_brand}<div class="va-top-divider"></div><div class="va-crumb"><b>{section}</b></div></div>'
@@ -205,20 +230,21 @@ def render_workspace_header(active_stage: str = "thesis") -> None:
         )
         return
     st.markdown(
-        f'<div class="va-topbar"><div class="va-topbar-left">{compact_brand}<div class="va-top-divider"></div><div class="va-crumb"><span>Strategy Lab</span> &nbsp;›&nbsp; <b>{name}</b><span class="va-draft">Draft 04</span></div></div>'
-        f'<div class="va-top-actions"><div class="va-top-status"><i></i>{state}</div><div class="va-top-status">↶ Versions</div></div></div>',
+        f'<div class="va-topbar"><div class="va-topbar-left">{compact_brand}<div class="va-top-divider"></div><div class="va-crumb"><span>Strategy Lab</span> &nbsp;›&nbsp; <b>{name}</b></div></div>'
+        f'<div class="va-top-actions"><div class="va-top-status"><i></i>{state}</div></div></div>',
         unsafe_allow_html=True,
     )
     # This is deliberately a compact progress control, not a second navigation bar.
-    st.markdown('<div class="va-workflow-row">', unsafe_allow_html=True)
+
     workflow = st.columns(len(STAGES), gap="small")
     for column, (key, number, label, _) in zip(workflow, STAGES):
         with column:
             if st.button(f"{number}  {label}", key=f"workflow_{key}", use_container_width=True,
+                         disabled=not unlocked[key],
                          type="primary" if key == active_stage else "secondary"):
                 _set_stage(key)
                 st.rerun()
-    st.markdown('</div>', unsafe_allow_html=True)
+
 
 
 def render_workspace_sidebar(timeframe: str = "1h") -> tuple[int, bool, bool, dict]:
@@ -236,6 +262,8 @@ def render_workspace_sidebar(timeframe: str = "1h") -> tuple[int, bool, bool, di
         for destination, icon, label in WORKSPACE_ITEMS:
             target = destination
             if st.button(label, icon=icon, key=f"nav_workspace_{destination}", use_container_width=True, type="primary" if active == target else "secondary"):
+                if target == "home":
+                    st.session_state["return_overview"] = True
                 _set_stage(target)
                 st.rerun()
         st.markdown('<div class="va-side-label">Intelligence</div>', unsafe_allow_html=True)
@@ -249,7 +277,7 @@ def render_workspace_sidebar(timeframe: str = "1h") -> tuple[int, bool, bool, di
             _set_stage("settings")
             st.rerun()
         if active == "evidence":
-            st.markdown('<div class="va-side-label">Evidence settings</div>', unsafe_allow_html=True)
+            st.markdown('<div class="va-side-label">Test settings</div>', unsafe_allow_html=True)
             try:
                 limit = history_year_limit(timeframe)
             except ValueError:
@@ -266,7 +294,7 @@ def render_workspace_sidebar(timeframe: str = "1h") -> tuple[int, bool, bool, di
             with st.expander("Validation model", expanded=True):
                 st.caption("Explicit research assumptions—replace them with broker-specific values when available.")
                 validation_settings["holdout_pct"] = st.slider(
-                    "Untouched hold-out", 20, 40, 30, 5, format="%d%%"
+                    "Later data for validation", 20, 40, 30, 5, format="%d%%"
                 )
                 validation_settings["spread_points"] = st.number_input(
                     "Spread (points)", min_value=0.0, value=1.0, step=0.1

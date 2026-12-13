@@ -71,6 +71,7 @@ from core.strategy_mutation_engine import generate_mutations
 from core.mutation_evaluator import evaluate_mutations
 from components.mutation_panel import render_mutation_panel
 from components.ai_strategy_builder_panel import render_ai_strategy_builder_panel
+from components.trader_home import render_home
 from components.workspace_ui import (
     inject_workspace_styles,
     render_workspace_header,
@@ -226,7 +227,7 @@ def _load_research_records() -> list[dict]:
 def _render_evidence_intro(bt: Dict[str, Any] | None) -> None:
     """Keep the evidence screen calm: state first, detailed proof second."""
     if bt is None:
-        title = "No evidence generated yet"
+        title = "Ready to check your setup"
         copy = "Your approved research contract is ready. Select the historical window in the sidebar, then run the test."
     elif bt.get("error"):
         title = "Evidence test needs attention"
@@ -255,13 +256,19 @@ def _render_evidence_intro(bt: Dict[str, Any] | None) -> None:
 def _render_workspace_landing(view: str) -> None:
     """Focused product pages for the permanent workspace navigation."""
     if view == "home":
-        st.markdown(
-            '<div class="va-dashboard-head"><div>'
-            '<h1>Research workspace</h1>'
-            '<p>Build, test and challenge strategy ideas before they reach capital.</p>'
-            '</div><div class="va-dashboard-status">System ready</div></div>',
-            unsafe_allow_html=True,
-        )
+        st.markdown("""
+        <div class="va-lab-banner"><div><span>STRATEGY LAB &nbsp; / &nbsp; EDGE OVER EGO.</span>
+        <div role="heading" aria-level="1">How well do your rules hold up?</div>
+        <p>Test an idea on historical prices. See what it earned after costs, how far it fell and whether it held up on later data.</p></div>
+        <svg viewBox="0 0 256 96" fill="none" aria-hidden="true">
+        <g stroke="#c5e1ff" opacity=".14"><path d="M0 16H256M0 48H256M0 80H256"/></g>
+        <path d="M4 71L30 58L54 68L83 38L108 51L130 27L155 58L175 46L196 64L221 30L248 16" stroke="#61e2d5" stroke-width="3.5" stroke-linejoin="round"/>
+        <circle cx="248" cy="16" r="8" fill="#61e2d5" opacity=".22"/><circle cx="248" cy="16" r="4" fill="#96fcf4"/></svg></div>
+        """, unsafe_allow_html=True)
+        if st.session_state.pop("return_overview", False):
+            st.session_state["dashboard_view"] = "Overview"
+        if st.session_state.pop("open_practice", False):
+            st.session_state["dashboard_view"] = "Indicator Lab"
         if st.session_state.pop("open_dashboard_ema_reclaim", False):
             st.session_state["dashboard_view"] = "MNQ EMA Reclaim"
         dashboard_view = st.radio("Dashboard view", ("Overview", "Indicator Lab", "MNQ EMA Reclaim"),
@@ -269,7 +276,7 @@ def _render_workspace_landing(view: str) -> None:
         if dashboard_view == "Indicator Lab":
             st.subheader("Indicator Lab")
             st.caption(
-                "Explore 140 indicators and statistical studies. This browser simulation "
+                "Free practice · Uses no strategy tests. Explore 140 indicators and statistical studies. This browser simulation "
                 "runs separately from saved backtests and never changes readiness scores. "
                 "Use your own OHLCV file for volume and range studies or try synthetic practice bars."
             )
@@ -286,86 +293,11 @@ def _render_workspace_landing(view: str) -> None:
             render_dashboard_ema_reclaim()
             return
 
-        has_blueprint = bool(st.session_state.get("blueprint_schema"))
-        has_evidence = bool(st.session_state.get("bt_result"))
-        has_research = has_blueprint or has_evidence or bool(st.session_state.get("strategy_description"))
-        stage = "Evidence review" if has_evidence else ("Rule blueprint" if has_blueprint else ("Strategy brief" if has_research else "No active research"))
         try:
             saved = _load_research_records()
-            evidence_count = str(len(saved))
         except AccessServiceError:
             saved = None
-            evidence_count = "Unavailable"
-        capital_state = "Review required" if has_evidence else "Not assessed"
-
-        action, continuation, spacer = st.columns([1.15, 1.45, 2.4])
-        with action:
-            if st.button("＋  New research", type="primary", use_container_width=True):
-                st.session_state["active_workspace_stage"] = "thesis"
-                st.rerun()
-        with continuation:
-            if has_evidence:
-                if st.button("Continue evidence review", use_container_width=True):
-                    st.session_state["active_workspace_stage"] = "evidence"
-                    st.rerun()
-            elif has_blueprint:
-                if st.button("Continue blueprint", use_container_width=True):
-                    st.session_state["active_workspace_stage"] = "blueprint"
-                    st.rerun()
-            elif has_research:
-                if st.button("Continue strategy brief", use_container_width=True):
-                    st.session_state["active_workspace_stage"] = "thesis"
-                    st.rerun()
-
-        st.markdown(
-            f'<div class="va-summary-grid">'
-            f'<div class="va-summary-card"><div class="va-summary-label">Active research</div><div class="va-summary-value">{stage}</div><div class="va-summary-meta">Current position in the research workflow</div></div>'
-            f'<div class="va-summary-card"><div class="va-summary-label">Evidence records</div><div class="va-summary-value">{evidence_count}</div><div class="va-summary-meta">Recent records, including reviews</div></div>'
-            f'<div class="va-summary-card"><div class="va-summary-label">Capital status</div><div class="va-summary-value">{capital_state}</div><div class="va-summary-meta">A verdict requires validated evidence</div></div>'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
-
-        active_index = 2 if has_evidence else (1 if has_blueprint else 0)
-        track = [
-            ("01", "Strategy brief"),
-            ("02", "Rule blueprint"),
-            ("03", "Backtest"),
-            ("04", "Diagnosis"),
-            ("05", "Readiness"),
-        ]
-        track_html = "".join(
-            f'<div class="va-track-item{" active" if index == active_index and has_research else ""}">'
-            f'<div class="va-track-number">{number}</div><div class="va-track-name">{label}</div></div>'
-            for index, (number, label) in enumerate(track)
-        )
-        command_title = "Continue current research" if has_research else "Start your first research record"
-        command_copy = (
-            "Resume from the latest saved stage. Every result stays connected to the exact rules that produced it."
-            if has_research else
-            "Describe the trading thesis in plain English. Vector AlgoAI will convert it into an explicit rule contract for review."
-        )
-        st.markdown(
-            f'<div class="va-section-title">Research pipeline</div>'
-            f'<div class="va-command-card"><div class="va-command-main">'
-            f'<div class="va-command-label">Controlled workflow</div>'
-            f'<div class="va-command-title">{command_title}</div>'
-            f'<div class="va-command-copy">{command_copy}</div></div>'
-            f'<div class="va-stage-track">{track_html}</div></div>',
-            unsafe_allow_html=True,
-        )
-
-        st.subheader("Recent research")
-        if saved:
-            for record in saved[:5]:
-                if st.button(experiment_label(record), key=f"home_{record['record_hash']}"):
-                    st.session_state["open_experiment_record"] = record["record_hash"]
-                    st.session_state["active_workspace_stage"] = "experiments"
-                    st.rerun()
-        elif saved is None:
-            st.info("Saved research could not be loaded.")
-        else:
-            st.info("Completed backtests will appear here.")
+        render_home(saved)
         render_market_brief("dashboard_brief")
     elif view == "library":
         st.markdown(
@@ -378,8 +310,13 @@ def _render_workspace_landing(view: str) -> None:
             st.rerun()
         render_strategy_catalog()
     else:
-        st.markdown('<div class="va-page-kicker">Settings</div><div class="va-title">Workspace settings</div><div class="va-subtitle">Account and research defaults will be configured here as the MVP grows.</div>', unsafe_allow_html=True)
-        st.markdown('<div class="va-card"><div class="va-card-title">Current default</div><div class="va-card-value">NAS100 · 1h research timeframe</div></div>', unsafe_allow_html=True)
+        st.subheader("Workspace settings")
+        st.caption("Choose defaults for new ideas in this session. Existing drafts keep their settings.")
+        st.selectbox("Default market", ["NAS100", "XAUUSD", "US30", "BTCUSD", "ETHUSD"],
+                     key="preferred_market")
+        st.selectbox("Default timeframe", ["15m", "1h", "4h", "1d"], index=1,
+                     key="preferred_timeframe")
+        st.info("Change history, spread, slippage and commission in the sidebar at the Backtest step.")
 
 
 def _render_research_tools(stage: str) -> None:
@@ -393,9 +330,20 @@ def _render_research_tools(stage: str) -> None:
         if st.button("Browse strategy starters", key="open_library_from_experiments"):
             st.session_state["active_workspace_stage"] = "library"
             st.rerun()
-        render_intraday_tester()
-        st.markdown("#### Earlier research experiments")
-        render_butler_research()
+        if st.session_state.get("open_intraday_starter"):
+            st.session_state["experiment_view"] = "Intraday tester"
+        elif st.session_state.get("open_butler_model"):
+            st.session_state["experiment_view"] = "MNQ reversal"
+        elif st.session_state.get("open_experiment_record"):
+            st.session_state["experiment_view"] = "Saved tests"
+        mode = st.radio("View", ["Saved tests", "Intraday tester", "MNQ reversal"],
+                        key="experiment_view", horizontal=True)
+        if mode == "Intraday tester":
+            render_intraday_tester()
+            return
+        if mode == "MNQ reversal":
+            render_butler_research()
+            return
     else:
         st.title(titles[stage])
     if stage == "regimes":
@@ -541,6 +489,11 @@ Capital readiness is based on the evidence available today. {verdict}
 
 
 def run_mvp_dashboard():
+    # Preserve draft fields when Streamlit removes widgets on a different step.
+    for field in ("preferred_market", "preferred_timeframe", "ai_text", "ai_market", "ai_timeframe", "current_strategy_name",
+                  "experiment_hypothesis", "experiment_version"):
+        if field in st.session_state:
+            st.session_state[field] = st.session_state[field]
     invalidate_stale_research_state(st.session_state)
     if "active_workspace_stage" not in st.session_state:
         st.session_state["active_workspace_stage"] = "home"
@@ -571,6 +524,10 @@ def run_mvp_dashboard():
         return
 
     if active_stage in {"thesis", "blueprint"}:
+        if active_stage == "thesis" and not st.session_state.get("catalog_specification"):
+            for key, pref in (("ai_market", "preferred_market"), ("ai_timeframe", "preferred_timeframe")):
+                if key not in st.session_state and pref in st.session_state:
+                    st.session_state[key] = st.session_state[pref]
         render_ai_strategy_builder_panel(active_stage)
         return
 
@@ -580,11 +537,11 @@ def run_mvp_dashboard():
 
     run_clicked = False
     if active_stage == "evidence":
-        st.markdown('<div class="va-page-kicker">Backtest Results</div><div class="va-title">Test the approved rules against history</div><div class="va-subtitle">Cost-aware execution with a chronological development and hold-out split.</div>', unsafe_allow_html=True)
+        st.markdown('<div class="va-page-kicker">Backtest Results</div><div class="va-title">Check settings and run your test</div><div class="va-subtitle">Use earlier data to develop your strategy and later data to check it.</div>', unsafe_allow_html=True)
         _render_evidence_intro(st.session_state.get("bt_result"))
         if not st.session_state.get("blueprint_approved"):
             st.info("Approve the Rule Blueprint before running the backtest.")
-        with st.expander("Experiment details", expanded=True):
+        with st.expander("Name this test and add notes (optional)", expanded=False):
             st.text_input("Research name", key="current_strategy_name", placeholder="NAS100 EMA Reclaim")
             st.text_input("Version label", key="experiment_version", placeholder="C")
             st.text_area("Hypothesis / what changed and why", key="experiment_hypothesis")
@@ -595,6 +552,10 @@ def run_mvp_dashboard():
                 st.caption("Saved parents are temporarily unavailable. You can still run independent research.")
             st.selectbox("Parent saved record", [None, *parents], key="experiment_parent",
                          format_func=lambda h: experiment_label(parents[h]) if h in parents else "None — independent research")
+        if can_test():
+            st.caption(f"Check the sidebar before running · {timeframe} bars · "
+                       f"{validation_settings['holdout_pct']}% reserved for validation · "
+                       f"Spread {validation_settings['spread_points']:g} points")
         run_clicked = st.button(
             "Run Backtest", use_container_width=False, type="primary",
             disabled=not can_test() or not st.session_state.get("blueprint_approved", False),
@@ -698,9 +659,10 @@ def run_mvp_dashboard():
 
     if "error" in bt:
         st.error("Error running backtest:")
-        st.code(bt["error"])
+        st.error(bt["error"])
         if "traceback" in bt:
-            st.code(bt["traceback"])
+            with st.expander("Technical details"):
+                st.code(bt["traceback"])
         return
 
     cfg: StrategyConfig = bt["cfg"]
@@ -733,7 +695,7 @@ def run_mvp_dashboard():
     can_compare_markets = evidence_is_sufficient(metrics)
 
     if active_stage == "diagnosis":
-        st.markdown('<div class="va-page-kicker">Strategy Diagnosis</div><div class="va-title">Why this version is not capital-ready</div><div class="va-subtitle">VectorAlgoAI separates observed weaknesses from suggested experiments.</div>', unsafe_allow_html=True)
+        st.markdown('<div class="va-page-kicker">Strategy Diagnosis</div><div class="va-title">What affected this result?</div><div class="va-subtitle">VectorAlgoAI separates observed weaknesses from suggested experiments.</div>', unsafe_allow_html=True)
         market_fit = analyze_market_fit(cfg, years, metrics) if can_compare_markets else []
         render_doctor_panel(doctor)
         render_root_cause_panel(root_cause)
@@ -741,6 +703,9 @@ def run_mvp_dashboard():
             render_regime_panel(regime_analysis)
         render_market_fit_panel(market_fit, baseline_trades)
         render_optimizer_panel(optimizer)
+        if st.button("Review readiness →", type="primary"):
+            st.session_state["active_workspace_stage"] = "readiness"
+            st.rerun()
         return
 
     if active_stage == "readiness":
@@ -751,7 +716,7 @@ def run_mvp_dashboard():
         render_gradecard_panel(gradecard)
         return
 
-    st.markdown('<div class="va-section-title">Cost-aware full-sample evidence</div>', unsafe_allow_html=True)
+    st.markdown('<div class="va-section-title">Results after modeled costs</div>', unsafe_allow_html=True)
     st.caption(f"Price source: Yahoo Finance / local cache · {get_symbol(cfg.market)} · {cfg.timeframe}. Cache freshness and missing sessions are not independently verified.")
     if cfg.market == "NAS100":
         st.info("NAS100 currently uses the Nasdaq-100 cash index (^NDX) as a research proxy. It is not a broker CFD or NQ/MNQ futures execution feed.")
@@ -763,6 +728,9 @@ def run_mvp_dashboard():
     m4.metric("Max drawdown", f"{metrics.get('max_drawdown_pct', 0.0):.2f} %")
     m5.metric("Trades", int(metrics.get("num_trades", 0)))
 
+    if st.button("Understand these results →", key="open_diagnosis"):
+        st.session_state["active_workspace_stage"] = "diagnosis"
+        st.rerun()
     if validation:
         render_validation_panel(validation)
         render_monthly_activity(validation)

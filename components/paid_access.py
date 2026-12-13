@@ -103,9 +103,9 @@ def _style(authenticated: bool = False) -> None:
       </div>
     </div>
     <section class="vai-gate">
-      <div class="vai-kicker">SECURE MEMBER ACCESS</div>
-      <h1>Welcome to Strategy Lab</h1>
-      <p>Create an account to run two free strategy tests. No card required.</p>
+      <div class="vai-kicker">STRATEGY LAB &nbsp; / &nbsp; BACKTESTING</div>
+      <h1>Test your trading idea</h1>
+      <p>Describe your rules. See how they performed after costs and where the strategy struggled.</p>
       <span class="vai-price">2 free tests · Then €18.99/month</span>
     </section>
     """, unsafe_allow_html=True)
@@ -262,12 +262,15 @@ def _render_logged_out(client: SupabaseAccessClient) -> None:
     if st.session_state.pop("password_updated", False):
         st.success("Your password has been updated. You can now sign in.")
 
-    st.markdown("#### Continue with your email")
-    st.caption("New and existing members use the same secure sign-in flow.")
+    st.markdown("#### Sign in or create an account")
+    st.caption("Enter your email to receive a secure code. No card required.")
     with st.form("email_first_form"):
         email = st.text_input("Email address", key="email_first_address")
         submitted = st.form_submit_button("Email me a secure code", use_container_width=True)
     st.caption("By continuing, you agree to the Terms and Privacy Policy.")
+    with st.expander("What happens after my two free tests?"):
+        st.write("Each completed backtest counts once, including reruns. Failed attempts and opening saved results are free. Subscribe for €18.99/month to run more tests. There is no automatic charge.")
+        st.link_button("Practice in the free Indicator Lab ↗", "https://www.vectoralgoai.com/demo.html")
     if submitted:
         if not _valid_email(email):
             st.error("Enter a valid email address.")
@@ -379,32 +382,33 @@ def _render_subscription(client: SupabaseAccessClient, session: AuthSession) -> 
     st.session_state["_test_access"] = (session.user_id, slots)
     with st.sidebar:
         with st.container(key="account_panel"):
-            st.caption(session.email)
-            if slots is None:
-                st.warning("Free test balance unavailable. New tests are paused.")
-                if st.button("Retry balance"):
-                    st.rerun()
-            else:
-                st.markdown(f"**{len(slots)} of 2 free tests left**")
-                st.progress(len(slots) / 2)
-                st.caption("Completed runs count, including reruns. Reviewing results is free.")
-            if st.button("Subscribe · €18.99/month", use_container_width=True, type="primary"):
-                try:
-                    st.session_state["checkout_url"] = client.invoke("create-checkout", session)
-                except AccessServiceError:
-                    st.error("Checkout unavailable. Please try again.")
-            if st.session_state.get("checkout_url"):
-                st.link_button("Continue to Stripe", st.session_state["checkout_url"],
-                               use_container_width=True)
-                if st.button("Refresh subscription"):
-                    st.rerun()
-            if st.button("Sign out", key="free_sign_out", use_container_width=True):
-                _logout()
+            title = f"Account · {len(slots)} of 2 tests left" if slots is not None else "Account"
+            with st.expander(title, expanded=not slots or bool(st.session_state.get("checkout_url"))):
+                st.caption(session.email)
+                if slots is None:
+                    st.warning("Free test balance unavailable. New tests are paused.")
+                    if st.button("Retry balance"):
+                        st.rerun()
+                else:
+                    st.progress(len(slots) / 2)
+                    st.caption("Completed runs count, including reruns. Reviewing results is free.")
+                if st.button("Subscribe · €18.99/month", use_container_width=True, type="primary"):
+                    try:
+                        st.session_state["checkout_url"] = client.invoke("create-checkout", session)
+                    except AccessServiceError:
+                        st.error("Checkout unavailable. Please try again.")
+                if st.session_state.get("checkout_url"):
+                    st.link_button("Continue to Stripe", st.session_state["checkout_url"],
+                                   use_container_width=True)
+                    if st.button("Refresh subscription"):
+                        st.rerun()
+                if st.button("Sign out", key="free_sign_out", use_container_width=True):
+                    _logout()
     if slots == ():
         st.info("Both free tests are complete. Subscribe in the sidebar for more runs. "
-                "Your saved results and strategy drafts are still available.")
+                "You can still read saved results and edit your draft.")
     elif slots:
-        st.caption(f"Free Strategy Lab · {len(slots)} of 2 tests left · "
+        st.caption(f"Strategy Lab · {len(slots)} of 2 tests left · "
                    "Each completed backtest counts, including reruns.")
     return True
 

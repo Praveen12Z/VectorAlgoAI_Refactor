@@ -26,29 +26,29 @@ def _render_thesis_editor():
     if specification:
         _render_catalog_specification(specification)
         return
-    st.markdown('<div class="va-page-kicker">Strategy Brief</div><div class="va-title">Turn your trading idea into testable rules</div><div class="va-subtitle">Describe the edge as you trade it. VectorAlgoAI will expose every assumption before testing.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="va-page-kicker">Strategy Brief</div><div class="va-title">Describe your trading setup</div><div class="va-subtitle">Choose a market and timeframe, then write the conditions for entering and exiting. Reviewing rules is free.</div>', unsafe_allow_html=True)
     reset_notice = st.session_state.pop("research_reset_notice", None)
     if reset_notice:
         st.info(reset_notice)
     editor, context = st.columns([1.55, .7], gap="medium")
     with editor:
         with st.container(border=True):
-            st.markdown('<div class="va-panel-accent-blue"></div><div class="va-composer"><div class="va-composer-head"><span class="va-ai-orb">✦</span><div><div class="va-panel-badge">AI STRATEGY INTERPRETER</div><div class="va-panel-title">Describe your strategy</div><div class="va-panel-copy">Use plain English. Include setup, confirmation, risk and exit when possible.</div></div></div></div>', unsafe_allow_html=True)
+            st.markdown('<div class="va-panel-accent-blue"></div><div class="va-composer"><div class="va-composer-head"><span class="va-ai-orb">✦</span><div><div class="va-panel-badge">YOUR IDEA</div><div class="va-panel-title">When should the strategy trade?</div><div class="va-panel-copy">Include the signal, stop, target and position risk.</div></div></div></div>', unsafe_allow_html=True)
             strategy_text = st.text_area(
                 "Strategy idea",
                 height=230,
                 key="ai_text",
-                placeholder="Example: Trade NAS100 long when price retests a confirmed 1H support zone after a breakout. Require a bullish rejection candle on 5m. Avoid high-impact news. Risk 0.5% and target 2R."
+                placeholder="Example: Buy when price crosses above EMA20 and RSI14 is above 50. Use a 1.5 ATR stop and target 2R."
             )
     with context:
         with st.container(border=True):
-            st.markdown('<div class="va-panel-accent-teal"></div><div class="va-panel-title">Research setup</div><div class="va-panel-copy">Applied to the first evidence run</div><div style="height:.8rem"></div>', unsafe_allow_html=True)
+            st.markdown('<div class="va-panel-accent-teal"></div><div class="va-panel-title">Market & timeframe</div><div class="va-panel-copy">Used for this draft</div><div style="height:.8rem"></div>', unsafe_allow_html=True)
             market = st.selectbox("Market", ["NAS100", "XAUUSD", "US30", "BTCUSD", "ETHUSD"], key="ai_market")
             timeframe = st.selectbox("Primary timeframe", ["15m", "1h", "4h", "1d"], index=1, key="ai_timeframe")
-            st.markdown('<div class="va-chip">Cost model · explicit</div><div class="va-chip">Hold-out · chronological</div><div class="va-panel-copy" style="margin-top:.9rem">Execution assumptions are configured before evidence generation.</div>', unsafe_allow_html=True)
+            st.markdown('<div class="va-chip">Cost model · explicit</div><div class="va-chip">Hold-out · chronological</div><div class="va-panel-copy" style="margin-top:.9rem">Set costs and history in the Backtest step.</div>', unsafe_allow_html=True)
 
     if st.button(
-        "Build Rule Blueprint  →", use_container_width=True, type="primary"
+        "Review my rules  →", use_container_width=True, type="primary"
     ):
 
         if not strategy_text.strip():
@@ -64,6 +64,7 @@ def _render_thesis_editor():
         # Keep the generated contract separate from the editable Evidence widget.
         # This prevents a stale/blank Streamlit widget value from replacing a new
         # Blueprint between the Thesis and Evidence stages.
+        st.session_state.pop("bt_result", None)
         st.session_state["blueprint_yaml"] = generated_yaml
         st.session_state["strategy_yaml"] = generated_yaml
         st.session_state.pop("evidence_yaml_editor", None)
@@ -98,7 +99,7 @@ def _render_catalog_specification(specification):
 
 
 def _render_blueprint():
-    st.markdown('<div class="va-page-kicker">Rule Blueprint</div><div class="va-title">Confirm exactly what the AI will test</div><div class="va-subtitle">Human-readable logic and machine rules stay synchronized.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="va-page-kicker">Rule Blueprint</div><div class="va-title">Confirm exactly what the AI will test</div><div class="va-subtitle">Check each condition against your idea. Use the Idea step to make changes.</div>', unsafe_allow_html=True)
     schema = st.session_state.get("blueprint_schema")
     if not schema:
         st.info("There is no Rule Blueprint yet. Start by describing the strategy in Strategy Brief.")
@@ -151,7 +152,10 @@ def _render_blueprint():
             issues = [f"Generated Blueprint YAML is invalid: {exc}"]
 
         if issues:
-            st.warning("This research contract is not ready to run yet.")
+            st.warning("Edit your idea to resolve these rules before testing.")
+            if st.button("Edit my idea", key="fix_rules"):
+                st.session_state["active_workspace_stage"] = "thesis"
+                st.rerun()
             for issue in issues:
                 st.caption(f"• {issue}")
 
@@ -193,11 +197,11 @@ def _render_blueprint():
                 key="blueprint_assumptions_accepted",
             )
 
-        st.markdown('<span class="va-status">Review required</span> &nbsp; <span style="color:#94a3b8;font-size:.86rem">Confirm that the interpretation matches how you actually trade.</span>', unsafe_allow_html=True)
+        st.markdown('<span class="va-status">Review required</span> &nbsp; <span style="color:#94a3b8;font-size:.86rem">Approval opens test settings. Only a completed backtest uses a free test.</span>', unsafe_allow_html=True)
         action, detail = st.columns([1, 2])
         with action:
             if st.button(
-                "Approve & Run Backtest  →",
+                "Approve & set up test →",
                 type="primary",
                 use_container_width=True,
                 disabled=bool(issues) or not assumptions_accepted,
