@@ -82,6 +82,7 @@ function download(rows: Trade[]) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 export default function Page() {
+  const [outcome, setOutcome] = useState<import("./research").Outcome>();
   const [page, setPage] = useState(4),
     [drawer, setDrawer] = useState(false),
     [ema, setEma] = useState(false),
@@ -110,6 +111,7 @@ export default function Page() {
     setModal("");
     setQuery("");
     setOffset(0);
+    setOutcome(undefined);
     setPage(n);
     window.scrollTo(0, 0);
   };
@@ -316,12 +318,16 @@ export default function Page() {
             <Builder
               db={account.db}
               uid={account.user?.id}
-              home={() => navigate(4)}
+              home={(result) => {
+                navigate(4);
+                setOutcome(result);
+              }}
             />
           </div>
           {page === 5 ? null : page === 4 ? (
             <Account
               account={account}
+              outcome={outcome}
               build={() => navigate(5)}
               examples={() => navigate(0)}
             />

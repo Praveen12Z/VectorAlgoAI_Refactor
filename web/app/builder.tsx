@@ -39,7 +39,7 @@ export function Builder({
 }: {
   db?: SupabaseClient;
   uid?: string;
-  home: () => void;
+  home: (result?: import("./research").Outcome) => void;
 }) {
   const [idea, setIdea] = useState(defaults),
     [review, setReview] = useState<Review>(),
@@ -92,7 +92,9 @@ export function Builder({
       }
       if (review) {
         if (!data.record_hash) throw Error();
-        home();
+        setReview(undefined);
+        setAccepted(false);
+        home({ hash: data.record_hash, reused: data.reused === true });
       } else {
         if (!data.review) throw Error();
         setReview(data);
@@ -321,7 +323,11 @@ export function Builder({
                   <ArrowRight size={16} />
                 </button>
               ) : (
-                <button type="button" className="btn primary" onClick={home}>
+                <button
+                  type="button"
+                  className="btn primary"
+                  onClick={() => home()}
+                >
                   Sign in to review
                 </button>
               )

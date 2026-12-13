@@ -87,15 +87,25 @@ export function Account({
   account,
   examples,
   build,
+  outcome,
 }: {
   account: ReturnType<typeof useAccount>;
   examples: () => void;
   build: () => void;
+  outcome?: import("./research").Outcome;
 }) {
   const { db, user, checking, fault } = account;
   if (checking) return <p role="status">Checking your session…</p>;
   if (user && db)
-    return <Saved build={build} key={user.id} db={db} user={user} />;
+    return (
+      <Saved
+        outcome={outcome}
+        build={build}
+        key={user.id}
+        db={db}
+        user={user}
+      />
+    );
   return (
     <section className="signin">
       <div className="authIcon">
@@ -250,10 +260,12 @@ function Saved({
   db,
   user,
   build,
+  outcome,
 }: {
   db: SupabaseClient;
   user: User;
   build: () => void;
+  outcome?: import("./research").Outcome;
 }) {
   const [runs, setRuns] = useState<Run[] | null>(null),
     [failed, setFailed] = useState(false),
@@ -267,15 +279,23 @@ function Saved({
     setFailed(false);
     setRuns(null);
     setIdx(0);
-    research(db, user.id, controller.signal)
+    research(db, user.id, controller.signal, outcome?.hash)
       .then((data) => {
-        if (!controller.signal.aborted) setRuns(data);
+        if (!controller.signal.aborted) {
+          setIdx(
+            Math.max(
+              0,
+              data.findIndex((r) => r.record_hash === outcome?.hash),
+            ),
+          );
+          setRuns(data);
+        }
       })
       .catch(() => {
         if (!controller.signal.aborted) setFailed(true);
       });
     return () => controller.abort();
-  }, [db, user.id, retry]);
+  }, [db, user.id, retry, outcome?.hash]);
   const run = runs?.[idx],
     metrics = run?.[sample];
   return (
@@ -290,6 +310,13 @@ function Saved({
           Refresh
         </button>
       </div>
+      {outcome && run?.record_hash === outcome.hash && (
+        <div role="status" className="savedNotice">
+          {outcome.reused
+            ? "Opened your existing result. No additional free test was used."
+            : "Backtest saved. Your results are ready."}
+        </div>
+      )}
       {failed ? (
         <section role="alert">
           We couldn’t load your tests. Refresh to try again.
@@ -306,7 +333,7 @@ function Saved({
       ) : (
         <>
           <label>
-            Saved tests · Latest {runs.length}
+            Saved tests · Showing {runs.length}
             <select
               value={idx}
               onChange={(e) => {

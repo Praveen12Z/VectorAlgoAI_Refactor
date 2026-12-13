@@ -24,23 +24,36 @@ export function owned(rows: Run[], uid: string) {
     throw new Error("Unverified results");
   return rows.filter((row) => !reserved.includes(row.record_hash));
 }
+export type Outcome = { hash: string; reused: boolean };
 export async function research(
   db: SupabaseClient,
   uid: string,
   signal: AbortSignal,
+  hash?: string,
 ) {
-  const { data, error } = await db
-    .from("research_records")
-    .select(
-      "id,user_id,record_hash,strategy_name,market,timeframe,validation_status,data_start,data_end,created_at,data_bars,full_metrics,holdout_metrics,development_metrics",
-    )
-    .eq("user_id", uid)
+  const query = () =>
+    db
+      .from("research_records")
+      .select(
+        "id,user_id,record_hash,strategy_name,market,timeframe,validation_status,data_start,data_end,created_at,data_bars,full_metrics,holdout_metrics,development_metrics",
+      )
+      .eq("user_id", uid);
+  const { data, error } = await query()
     .not("record_hash", "in", "(" + reserved.join(",") + ")")
     .order("created_at", { ascending: false })
     .limit(25)
     .abortSignal(signal);
   if (error || !data) throw new Error("Unable to load research");
-  return owned(data, uid);
+  const rows = owned(data, uid);
+  if (!hash || rows.some((r) => r.record_hash === hash)) return rows;
+  if (!/^[a-f0-9]{64}$/.test(hash)) throw Error("Invalid record");
+  const extra = await query()
+    .eq("record_hash", hash)
+    .limit(1)
+    .abortSignal(signal);
+  if (extra.error || !extra.data || extra.data[0]?.record_hash !== hash)
+    throw Error("Saved test unavailable");
+  return [...owned(extra.data, uid), ...rows];
 }
 export function config(url?: string, key?: string) {
   if (

@@ -744,3 +744,11 @@ footer {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.savedNotice {
+  background: #e2f7f1;
+  border: 1px solid #abe4d5;
+  padding: 14px 18px;
+  border-radius: 12px;
+  color: #0c6354;
+  font-weight: 550;
+}

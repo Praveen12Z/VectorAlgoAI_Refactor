@@ -97,3 +97,31 @@ test("email OTP, verified user, scoped research and sign out using simulated res
   assert.equal((await db.auth.getSession()).data.session, null);
   assert.equal(calls.length, 5);
 });
+
+test("reopen the exact older result while preserving user isolation", async () => {
+  const hash = "a".repeat(64);
+  const fetch = async (input) => {
+    const params = new URL(input).searchParams;
+    assert.equal(params.get("user_id"), "eq.owner");
+    return Response.json([
+      {
+        user_id: "owner",
+        record_hash:
+          params.get("record_hash") === "eq." + hash ? hash : "recent",
+      },
+    ]);
+  };
+  const db = createClient(url, key, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+    global: { fetch },
+  });
+  const data = await research(db, "owner", new AbortController().signal, hash);
+  assert.deepEqual(
+    data.map((x) => x.record_hash),
+    [hash, "recent"],
+  );
+});
