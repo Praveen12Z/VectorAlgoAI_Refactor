@@ -203,3 +203,26 @@ def test_replay(env):
         row["user_id"] = "other"
         assert c.post("/replay", json=data).status_code == 404
         db.free_slots.assert_not_called()
+
+
+def test_indicator_history(env):
+    c, db = env
+    args = {"market": "NAS100", "timeframe": "1h", "years": 2}
+    with patch.object(m, "load_ohlcv", return_value=prices()) as load:
+        assert (
+            c.post("/indicator-history", json=dict(args, years=10)).status_code == 422
+        )
+        assert (
+            c.post("/indicator-history", json=dict(args, market="../")).status_code
+            == 422
+        )
+        load.assert_not_called()
+        r = c.post("/indicator-history", json=args)
+        assert r.status_code == 200 and len(r.json()["rows"]) == 800
+        assert (
+            r.json()["rows"][0][1:]
+            == prices().iloc[0][["close", "open", "high", "low", "volume"]].tolist()
+        )
+        db.free_slots.assert_not_called()
+        del m.app.dependency_overrides[m.account]
+        assert c.post("/indicator-history", json=args).status_code == 401

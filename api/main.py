@@ -18,9 +18,14 @@ from api.replay import snapshot
 from core.ai_strategy_builder import build_strategy_from_text
 from core.auth import AccessServiceError, AuthSession, SupabaseAccessClient
 from core.backtester_adapter import ExecutionCostModel
-from core.data_loader import _safe_period, describe_coverage, load_ohlcv
+from core.data_loader import (
+    _safe_period,
+    describe_coverage,
+    history_year_limit,
+    load_ohlcv,
+)
 from core.indicators import apply_all_indicators
-from core.market_catalog import GROUPS, SYMBOLS, source_note
+from core.market_catalog import GROUPS, SYMBOLS, normalize_market, source_note
 from core.regime_analyzer import analyze_regime_shift
 from core.research_record import build_research_record
 from core.schema_to_yaml_compiler import compile_schema_to_yaml
@@ -359,5 +364,42 @@ def replay(body: Replay, user=user_dependency, db=db_dependency):
         return {"snapshot": snapshot(df, cfg, row["trade_records"]), "original": False}
     except Exception as e:
         raise HTTPException(422, "Historical candles unavailable for this test.") from e
+    finally:
+        capacity.release()
+
+
+class History(BaseModel):
+    market: str = Field(max_length=30)
+    timeframe: Literal["15m", "1h", "4h", "1d"]
+    years: int = Field(ge=1, le=15)
+
+
+@app.post("/indicator-history")
+def history(body: History, user=user_dependency):
+    try:
+        symbol = normalize_market(body.market)
+        if body.years > history_year_limit(body.timeframe):
+            raise ValueError()
+    except ValueError:
+        raise HTTPException(422, "Check ticker and history window.")
+    if not capacity.acquire(blocking=False):
+        raise HTTPException(429, "Research service busy. Retry shortly.")
+    try:
+        frame = load_ohlcv(symbol, body.timeframe, body.years)
+        bars = frame[["close", "open", "high", "low", "volume"]].copy()
+        if len(bars) < 10 or bars.close.isna().any() or (bars.close <= 0).any():
+            raise ValueError()
+        if not (bars.volume > 0).any():
+            bars["volume"] = None
+        bars.insert(0, "time", [d.isoformat() for d in bars.index])
+        return {
+            "label": f"{symbol} · {body.timeframe}",
+            "rows": json.loads(bars.to_json(orient="values", double_precision=14)),
+            "source": str(frame.attrs.get("price_source", "Yahoo Finance"))
+            + " · "
+            + source_note(symbol),
+        }
+    except Exception as e:
+        raise HTTPException(422, "History unavailable. Try daily bars or a CSV.") from e
     finally:
         capacity.release()
