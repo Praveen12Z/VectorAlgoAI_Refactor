@@ -1,4 +1,5 @@
 "use client";
+import { Journal } from "./journal";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   createClient,
@@ -399,6 +400,14 @@ function Saved({
               );
             })}
           </div>
+          {sample === "full_metrics" ? (
+            <Journal key={run.id} db={db} uid={user.id} run={run} />
+          ) : (
+            <p>
+              The saved journal covers the full test. Select Full test to
+              inspect individual trades.
+            </p>
+          )}
         </>
       )}
       <button className="btn primary" onClick={build}>

@@ -752,3 +752,68 @@ footer {
   color: #0c6354;
   font-weight: 550;
 }
+.ledgerFacts,
+.tradeDetails {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 15px;
+  margin-top: 18px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ledgerFacts b {
+  display: block;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+.ledgerChart .curve {
+  height: 245px;
+}
+.tradeBox {
+  border-top: 1px solid var(--line);
+}
+.tradeBox > button {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  grid-template-columns: 1fr 2fr 1fr 1fr 20px;
+  gap: 12px;
+  padding: 14px 20px;
+  font-size: 13px;
+}
+.tradeBox > button:hover,
+.tradeBox > button[aria-expanded="true"] {
+  background: #edf4ff;
+}
+.tradeBox > button[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.tradeDetails {
+  padding: 18px;
+  margin: 0;
+  color: var(--ink);
+  font-weight: 550;
+  background: #f8fafc;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+@media (max-width: 720px) {
+  .tradeBox > button {
+    grid-template-columns: 1fr auto;
+    gap: 5px;
+    padding: 12px;
+    font-size: 12px;
+  }
+  .tradeBox svg {
+    display: none;
+  }
+  .tradeBox b {
+    text-align: right;
+  }
+  .ledgerFacts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ledgerFacts b {
+    font-size: 17px;
+  }
+}
