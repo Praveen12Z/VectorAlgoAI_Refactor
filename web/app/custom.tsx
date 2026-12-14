@@ -1,4 +1,5 @@
 "use client";
+import {events,eventGroups,levels} from "./price-action";
 import {useState} from "react";
 
 const inputs = ["close","open","high","low","prevclose","prevhigh","prevlow","volume","EMA","SMA","RSI","ATR","highest","lowest","upper","lower","MACD","signal","ROC","stoch","volSMA","number"];
@@ -9,7 +10,7 @@ type Row = { left:Term; op:string; right:Term; join:string };
 const row=(down=false):Row=>({left:{kind:"close",value:"14"},op:down?"crosses below":"crosses above",right:{kind:"EMA",value:"20"},join:"AND"});
 function term(x:Term) {return x.kind==="number"?x.value:x.kind+(periods.has(x.kind)?x.value:"")}
 function Operand({label,x,on}:{label:string;x:Term;on:(v:Term)=>void}){
-  return <div className="term"><select aria-label={label} value={x.kind} onChange={e=>on({kind:e.target.value,value:e.target.value==="number"?"50":"14"})}>{inputs.map(i=><option key={i}>{i}</option>)}</select>
+  return <div className="term"><select aria-label={label} value={x.kind} onChange={e=>on({kind:e.target.value,value:e.target.value==="number"?"50":"14"})}>{Object.entries(eventGroups).map(([label,choices])=><optgroup key={label} label={label}>{choices.map(k=><option key={k} value={k}>{k}</option>)}</optgroup>)}<optgroup label="Zone prices">{levels.map(k=><option key={k}>{k}</option>)}</optgroup><optgroup label="Prices & indicators">{inputs.map(i=><option key={i}>{i}</option>)}</optgroup></select>
     {(periods.has(x.kind)||x.kind==="number")&&<input aria-label={label+(x.kind==="number"?" value":" period")} type="number" step={x.kind==="number"?"any":1} value={x.value} onChange={e=>on({...x,value:e.target.value})}/>}</div>
 }
 export function Custom({apply,toggle}:{apply:(text:string)=>void;toggle:(open:boolean)=>void}){
@@ -29,9 +30,9 @@ export function Custom({apply,toggle}:{apply:(text:string)=>void;toggle:(open:bo
  const change=(patch:Partial<Row>)=>save(rows.map((v,j)=>i===j?{...v,...patch}:v));
  const id=key+" "+(i+1);
  return <div key={i} className="condition">{i>0&&<select aria-label={id+" connector"} value={r.join} onChange={e=>change({join:e.target.value})}><option>AND</option><option>OR</option></select>}
- <Operand label={id+" left"} x={r.left} on={left=>change({left})}/>
- <select aria-label={id+" comparison"} value={r.op} onChange={e=>change({op:e.target.value})}>{operators.map(o=><option key={o}>{o}</option>)}</select>
- <Operand label={id+" right"} x={r.right} on={right=>change({right})}/>
+ <Operand label={id+" left"} x={r.left} on={left=>change(events.includes(left.kind)?{left,op:"==",right:{kind:"number",value:"1"}}:{left})}/>
+ {events.includes(r.left.kind)?<b>is confirmed</b>:<> <select aria-label={id+" comparison"} value={r.op} onChange={e=>change({op:e.target.value})}>{operators.map(o=><option key={o}>{o}</option>)}</select>
+ <Operand label={id+" right"} x={r.right} on={right=>change({right})}/></>}
  <button type="button" className="textbtn" aria-label={"Remove "+id} onClick={()=>save(rows.filter((_,j)=>i!==j))}>Remove</button></div>})}
  {rows.length<8&&<button type="button" className="btn" onClick={()=>save([...rows,row(key==="Short"||key==="Exit long")])}>+ Add {key.toLowerCase()} condition</button>}</div>})}
  <div className="fields"><label>Stop distance<input type="number" step="any" value={amount} onChange={e=>size(e.target.value)}/></label>

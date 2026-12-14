@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { ArrowRight, Copy } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { defaultsFor } from "./audit";
+import { PriceAction } from "./price-action";
 import { Custom } from "./custom";
 import catalog from "./starters.json";
 const { groups, starters } = catalog;
@@ -301,6 +302,7 @@ export function Builder({
             )}
             <p>Choose an example or write your own rules. Changing examples keeps your market and costs.</p>
             <fieldset disabled={busy} style={{padding:0,margin:0,border:0,minWidth:0}}>
+            <PriceAction key={[uid,idea.market,idea.timeframe,idea.years].join("|")} db={db} uid={uid} idea={idea} editing={editing} apply={(name,text)=>update({text,name:name+" · "+idea.market})}/>
             <Custom toggle={composing} apply={text=>update({text,name:"Custom strategy · "+idea.market})}/>
             </fieldset>
             <details><summary style={{cursor:"pointer",fontWeight:600}}>Starter examples &amp; blank strategy</summary>

@@ -1043,3 +1043,14 @@ main {
 .build .compose .condition select{width:auto;min-width:100px}
 .compose pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#112646;color:#ddfafa;padding:14px;font-size:14px;border-radius:10px;line-height:1.55}
 @media(max-width:600px){.build .compose .term{width:100%}.build .compose .term select{flex:1}.build .compose .condition select{max-width:100%}.build .compose button{white-space:normal;height:auto;min-height:42px}}
+.build .pricePanel{background:#f4fbfb;border-color:#b9dfdc}
+.build .pricePanel summary{color:#08685e}
+.paChart{padding:12px;border:1px solid #d5e0eb;background:white;border-radius:12px;margin:12px 0}
+.paChart svg{display:block;width:100%;max-height:420px;touch-action:pan-y}
+.paLegend,.paBar{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.paLegend{flex-wrap:wrap;font-size:13px;font-weight:600;text-transform:capitalize;margin:12px 0}
+.paLegend span{border-left:4px solid;padding-left:6px}
+.paInfo{font-size:14px;line-height:1.6;background:#f1f6fc;padding:12px;border-radius:10px;margin-top:12px;overflow-wrap:anywhere}
+.paInfo div{text-transform:capitalize}
+.build .paBar input{min-width:0;accent-color:#225be9}
+@media(max-width:600px){.build .pricePanel{padding:10px}.build .paChart{padding:6px}.build .paBar button{width:44px;min-width:44px}.paLegend span{width:46%}.build .pricePanel select{width:100%;min-width:0}}
