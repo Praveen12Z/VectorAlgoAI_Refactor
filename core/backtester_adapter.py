@@ -10,6 +10,7 @@ import pandas as pd
 
 from .session_rejection import BAR, rejection_features, session_index
 from .strategy_config import StrategyConfig
+from .execution_profile import allowed
 
 
 @dataclass
@@ -232,10 +233,28 @@ def _open_position(
     if not np.isfinite(point_value) or point_value <= 0:
         raise ValueError("risk.point_value must be a positive number.")
 
+    policy = cfg.raw.get("execution_v2", {})
+    if policy.get("model") == "contracts":
+        tick = policy["tick"]
+        point_value = policy["multiplier"]
+        # Round protective distances outward relative to the modeled fill.
+        entry = float(row["close"])
+        sign = 1 if side == "long" else -1
+        risk_per_unit = max(1, np.ceil(risk_per_unit / tick - 1e-9)) * tick
+        sl = entry - sign * risk_per_unit
+        if tp is not None:
+            tp = entry + sign * max(1, np.ceil(abs(tp-entry)/tick-1e-9)) * tick
+    if policy.get("model") == "fx":
+        if policy.get("inverse") and sl <= 0:
+            raise ValueError("Invalid FX stop")
+        point_value = 1/sl if policy.get("inverse") else float(row.get("quote_usd",1))
     risk_amount = equity * risk_pct / 100.0
     trading_cost_per_unit = cost_model.cash_per_unit(point_value)
     risk_cash_per_unit = risk_per_unit * point_value + trading_cost_per_unit
     size = risk_amount / risk_cash_per_unit
+    if policy.get("model") == "contracts":
+        size = int(size)
+        risk_amount = size * risk_cash_per_unit
     return Position(
         signal_time=signal_time if signal_time is not None else ts,
         direction=side,
@@ -354,6 +373,10 @@ def run_backtest_v2(
             outcomes[side] = cumulative
         return "long" if outcomes["long"] else ("short" if outcomes["short"] else None)
 
+    policy = raw.get("execution_v2", {})
+    can_enter = allowed(df.index,policy.get("session","Any"))
+    blocked_through = -1
+    diagnostics.update(blocked_cooldown=0, blocked_session=0, blocked_size=0)
     for row_index, (ts, row) in enumerate(df.iterrows()):
         previous_row = df.iloc[row_index - 1] if row_index > 0 else None
         # Evaluate the signal at the preceding close, never using this bar's
@@ -368,6 +391,12 @@ def run_backtest_v2(
                     diagnostics["blocked_open_position"] += 1
                 elif current_equity <= 0:
                     diagnostics["blocked_nonpositive_equity"] += 1
+                elif row_index <= blocked_through:
+                    diagnostics["blocked_cooldown"] += 1
+                    side = None
+                elif not can_enter[row_index]:
+                    diagnostics["blocked_session"] += 1
+                    side = None
                 elif session_setup and session_dates[row_index] == last_entry_date:
                     diagnostics["blocked_daily_trade_limit"] += 1
                     side = None
@@ -383,6 +412,11 @@ def run_backtest_v2(
                 if valid_stop:
                     position = _open_position(entry_inputs, cfg, side, ts, current_equity,
                                               cost_model, signal_time=df.index[row_index - 1])
+                    if position.size < 1 and policy.get("model") == "contracts":
+                        diagnostics["blocked_size"] += 1
+                        position = None
+                        marked_equity.append(current_equity)
+                        continue
                     entry_index = row_index
                     if session_setup:
                         last_entry_date = session_dates[row_index]
@@ -422,7 +456,11 @@ def run_backtest_v2(
                 else:
                     pnl_per_unit = position.entry_price - exit_price
 
-                gross_pnl = pnl_per_unit * position.size * position.point_value
+                if exit_reason == "SL":
+                    blocked_through = row_index + policy.get("cooldown",0)
+                exit_value = (1/exit_price if policy.get("inverse") else
+                              float(previous_row["quote_usd"]) if policy.get("pair") else position.point_value)
+                gross_pnl = pnl_per_unit * position.size * exit_value
                 trading_cost = position.size * position.trading_cost_per_unit
                 pnl = gross_pnl - trading_cost
                 rr = pnl / position.risk_amount
@@ -443,6 +481,7 @@ def run_backtest_v2(
                         "initial_target": position.tp,
                         "stop_distance": position.risk_per_unit,
                         "point_value": position.point_value,
+                        "exit_point_value": exit_value,
                         "gross_pnl": gross_pnl,
                         "trading_cost": trading_cost,
                         "pnl": pnl,
@@ -459,7 +498,9 @@ def run_backtest_v2(
         mark = current_equity
         if position is not None:
             direction = 1 if position.direction == "long" else -1
-            mark += (direction * (float(row['close']) - position.entry_price) * position.point_value
+            mark_value = (1/float(row["close"]) if policy.get("inverse") else
+                          float(row["quote_usd"]) if policy.get("pair") else position.point_value)
+            mark += (direction * (float(row['close']) - position.entry_price) * mark_value
                      - position.trading_cost_per_unit) * position.size
         marked_equity.append(mark)
 
@@ -480,7 +521,7 @@ def run_backtest_v2(
             "grade": "D",
             "execution_model": "next_open_signal_atr_stop_first_v1",
             "drawdown_basis": "bar_close_equity_including_estimated_exit_costs",
-            "position_size_model": "fractional_units_no_margin_or_lot_constraints",
+            "position_size_model": "whole_contracts_no_margin" if policy.get("model")=="contracts" else "fractional_units_no_margin_or_lot_constraints",
             "risk_sizing_applied": False,
             "costs_included": cost_model.enabled,
             "cost_model": cost_model.as_dict(),
@@ -522,7 +563,7 @@ def run_backtest_v2(
         "grade": grade,
         "execution_model": "next_open_signal_atr_stop_first_v1",
         "drawdown_basis": "bar_close_equity_including_estimated_exit_costs",
-        "position_size_model": "fractional_units_no_margin_or_lot_constraints",
+        "position_size_model": "whole_contracts_no_margin" if policy.get("model")=="contracts" else "fractional_units_no_margin_or_lot_constraints",
         "risk_sizing_applied": True,
         "costs_included": cost_model.enabled,
         "cost_model": cost_model.as_dict(),

@@ -28,6 +28,8 @@ function metric(m: Scores, k: string, suffix: string) {
 }
 function Table({ rows }: { rows: [string, Scores][] }) {
   return (
+    <>
+    {rows.map(([name,m])=>typeof m?.num_trades==="number"&&m.num_trades<30?<p key={name} style={{color:"#884615"}}><strong>{name} · {m.num_trades} trades.</strong> Fewer than 30 trades. Treat this sample as preliminary.</p>:null)}
     <div className="scroll">
       <table>
         <thead>
@@ -49,10 +51,11 @@ function Table({ rows }: { rows: [string, Scores][] }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </div></>
   );
 }
 type Reply = {
+  equity?:number[];source?:string;
   status: string;
   dates: string[];
   metrics: Scores[];
@@ -67,7 +70,7 @@ export function Guest({
 }) {
   const [used, count] = useState(0),
     [choice, pick] = useState(initial),
-    [market, ticker] = useState("AAPL"),
+    [market, ticker] = useState("NAS100"),
     [costs, set] = useState(1),
     [busy, wait] = useState(false),
     [error, fail] = useState(""),
@@ -154,6 +157,9 @@ export function Guest({
             <label>
               Market
               <select value={market} onChange={(e) => ticker(e.target.value)}>
+                <option value="NAS100">NAS100 · Cash index proxy</option>
+                <option value="EURUSD">EUR/USD</option>
+                <option value="XAUUSD">Gold · Futures proxy</option>
                 <option value="AAPL">AAPL · Apple</option>
                 <option value="MNQ">MNQ · Futures proxy</option>
               </select>
@@ -163,7 +169,7 @@ export function Guest({
               <select value={costs} onChange={(e) => set(+e.target.value)}>
                 {[1, 2].map((n) => (
                   <option key={n} value={n}>
-                    {n}× · {n * (market === "AAPL" ? 0.02 : 0.75)} price units
+                    {n}× · {+(n * ({AAPL:.02,MNQ:.75,NAS100:2,EURUSD:.0002,XAUUSD:.5}[market]??0)).toFixed(6)} price units
                   </option>
                 ))}
               </select>
@@ -180,7 +186,7 @@ export function Guest({
           <p>
             One year of daily Yahoo Finance bars · Last 30% held out · 0.5% risk
             on 25,000 simulated units. Spread and slippage included. No
-            commissions or contract multipliers.
+            commission. MNQ uses whole contracts at $2 per point. NAS100 and gold use research proxies.
           </p>
           {used < 2 && (
             <button className="btn primary" onClick={run}>
@@ -199,6 +205,8 @@ export function Guest({
               {result.dates.map((x) => x.slice(0, 10)).join(" – ")} ·
               Independent segment tests can have different trade counts.
             </p>
+            <p>{result.source} · Stops can gap to the open. Targets are capped.</p>
+            {result.equity && result.equity.length>1 && <Curve points={result.equity}/>}
             <Table
               rows={result.metrics.map((m, i) => [
                 ["Full", "Development", "Holdout"][i],
@@ -251,6 +259,7 @@ export function Audit({
             ? reason
             : "Check the trade count and net return in each period before drawing conclusions."}
         </p>
+        <Table rows={[["Full",run.full_metrics],["Development",run.development_metrics],["Holdout",run.holdout_metrics]]}/>
         <strong>
           Run #{older} on this{" "}
           {run.execution_assumptions?.holdout_start
@@ -326,4 +335,11 @@ export function defaultsFor(s: string) {
   if (group === "Commodities" || group === "Rates & currencies")
     return { spread: 0.1, slippage: 0.05, unit: "price units" };
   return { spread: 1, slippage: 0.5, unit: "points" };
+}
+
+function Curve({points}:{points:number[]}){
+ const low=Math.min(...points),high=Math.max(...points),y=(v:number)=>112-102*(v-low)/(high-low||1);
+ return <figure style={{margin:0}}><figcaption>Simulated cumulative P&amp;L · {points.length-1} closed trades · {points.at(-1)?.toFixed(2)} account units</figcaption>
+ <svg viewBox="0 0 600 125" role="img" aria-label="Cumulative net profit by closed trade"><path d={"M4 "+y(0)+"H596"} stroke="#879dbc" strokeDasharray="5 5"/>
+ <polyline fill="none" stroke="#245ad9" strokeWidth="3" points={points.map((v,i)=>[4+592*i/(points.length-1),y(v)].join(",")).join(" ")}/></svg></figure>
 }

@@ -33,7 +33,7 @@ const defaults = {
   spread: 1,
   slippage: 0.5,
   commission: 0,
-  holdout: 30,
+  holdout: 30, cooldown:0, session:"Any", zones:"standard",
 };
 export type Idea = typeof defaults;
 export function Builder({
@@ -65,7 +65,8 @@ export function Builder({
   const [idea, setIdea] = useState<Idea>(() => {
     if (restore && draftKey) {
       try {
-        const saved = JSON.parse(sessionStorage.getItem(draftKey) || "null");
+        const restored = JSON.parse(sessionStorage.getItem(draftKey) || "null");
+        const saved = restored && {cooldown:0, session:"Any",zones:"strict", ...restored};
         if (saved && Object.entries(defaults).every(([k,v]) => typeof saved[k] === typeof v || (typeof v === "number" && saved[k] === null))
             && Object.values(groups).flat().includes(saved.market)) return Object.fromEntries(Object.entries(saved).map(([k,v])=>[k,v ?? NaN])) as Idea;
       } catch { /* Start fresh when storage is unavailable. */ }
@@ -81,7 +82,7 @@ export function Builder({
             slippage: cost?.slippage_points_per_side ?? 0.5,
             commission: cost?.commission_per_unit_round_turn ?? 0,
             holdout: source?.holdout_pct ?? 30,
-            ...source?.input,
+            zones:"strict", ...source?.input,
             name: duplicate.strategy_name.slice(0, 82) + " · copy",
           }
         : initial
@@ -243,7 +244,7 @@ export function Builder({
                   value={idea.timeframe}
                   onChange={(e) =>
                     update({
-                      timeframe: e.target.value,
+                      timeframe: e.target.value, session:e.target.value==="1d"?"Any":idea.session,
                       years:
                         e.target.value === "15m"
                           ? 1
@@ -302,7 +303,13 @@ export function Builder({
             )}
             <p>Choose an example or write your own rules. Changing examples keeps your market and costs.</p>
             <fieldset disabled={busy} style={{padding:0,margin:0,border:0,minWidth:0}}>
-            <PriceAction key={[uid,idea.market,idea.timeframe,idea.years].join("|")} db={db} uid={uid} idea={idea} editing={editing} apply={(name,text)=>update({text,name:name+" · "+idea.market})}/>
+            <label>Supply and demand zones
+              <select value={idea.zones} onChange={e=>update({zones:e.target.value})}>
+                <option value="standard">Standard · 3 zones per side · 50 bars</option>
+                <option value="strict">Strict · latest zone · 20 bars</option>
+              </select>
+            </label>
+            <PriceAction key={[uid,idea.zones,idea.market,idea.timeframe,idea.years].join("|")} db={db} uid={uid} idea={idea} editing={editing} apply={(name,text)=>update({text,name:name+" · "+idea.market})}/>
             <Custom toggle={composing} apply={text=>update({text,name:"Custom strategy · "+idea.market})}/>
             </fieldset>
             <details><summary style={{cursor:"pointer",fontWeight:600}}>Starter examples &amp; blank strategy</summary>
@@ -403,24 +410,22 @@ export function Builder({
                 ),
               )}
             </div>
-            <p className="audit">
-              <b>
-                Round trip per unit ·{" "}
-                {Number.isFinite(
-                  idea.spread + idea.slippage * 2 + idea.commission,
-                )
-                  ? +(
-                      idea.spread +
-                      idea.slippage * 2 +
-                      idea.commission
-                    ).toFixed(9)
-                  : "—"}{" "}
-                account units
-              </b>
-              <br />
-              Spread + twice the slippage + commission. Assumes 1 account unit
-              per price point. No FX conversion or futures multiplier.
-            </p>
+            <div className="fields">
+              <label>Cooldown bars after a stop
+                <input type="number" required min={0} max={100} step={1} value={Number.isFinite(idea.cooldown)?idea.cooldown:""} onChange={e=>update({cooldown:e.target.valueAsNumber})}/>
+              </label>
+              <label>Entry session · local weekdays
+                <select disabled={idea.timeframe==="1d"} value={idea.session} onChange={e=>update({session:e.target.value})}>
+                  <option value="Any">Any time</option>
+                  <option value="London">London · 08:00–17:00</option>
+                  <option value="New York">New York · 09:30–16:00</option>
+                  <option value="Tokyo">Tokyo · 09:00–18:00</option>
+                </select>
+              </label>
+            </div>
+            <p>Set 1 to block the next bar after a stop. Sessions filter intraday entry opens only. Exits can occur at any time.</p>
+            <p className="audit"><b>Round trip · {estimate(idea)}</b><br/>
+            Conservative fills · Stops can gap to the open. Targets are capped. If both levels are hit after opening between them, the stop takes priority.</p>
           </section>
           <section id="confirm">
             <h2>4. Run &amp; audit</h2>
@@ -545,4 +550,14 @@ export function Builder({
       </form>
     </div>
   );
+}
+
+function estimate(i:Idea) {
+ const multiplier:Record<string,number>={NQ:20,MNQ:2,ES:50,MES:5,CL:1000,MCL:100};
+ const m=multiplier[i.market], cost=i.spread+2*i.slippage;
+ if(!Number.isFinite(cost+i.commission))return "Enter all costs";
+ if(m)return "$"+ +((cost*m+i.commission).toFixed(8))+" per whole contract. Trades below one contract are skipped.";
+ if(groups.Forex.includes(i.market))return i.market.endsWith("USD")?"$"+ +(cost+i.commission).toFixed(9)+" per base unit":
+     +cost.toFixed(9)+" "+i.market.slice(3)+" converted to USD plus $"+i.commission+" commission per base unit.";
+ return +(cost+i.commission).toFixed(9)+" per research unit. Assumes one unit per point without currency or contract adjustments.";
 }

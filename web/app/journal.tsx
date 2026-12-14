@@ -1,4 +1,5 @@
 "use client";
+import { StressPanel } from "./stress-panel";
 import { Replay } from "./replay";
 import { useEffect, useState } from "react";
 import {
@@ -86,6 +87,7 @@ export function Journal({
       : "Cumulative net P&L";
   return (
     <>
+      <StressPanel fills={fills} capital={capital} />
       <section className="ledgerChart">
         <div className="between">
           <h2>{title}</h2>

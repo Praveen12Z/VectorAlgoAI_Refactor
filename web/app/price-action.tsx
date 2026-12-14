@@ -67,7 +67,7 @@ export function PriceAction({db,uid,idea,apply,editing}:{db?:SupabaseClient;uid?
   try{
    const {data:{session}}=await db.auth.getSession();
    if(session?.user.id!==uid)throw Error();
-   const res=await fetch(process.env.NEXT_PUBLIC_BACKTEST_API+"/indicator-history?price_action=true",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({market:idea.market,timeframe:idea.timeframe,years:idea.years}),signal:AbortSignal.timeout(90000),redirect:"error"});
+   const res=await fetch(process.env.NEXT_PUBLIC_BACKTEST_API+"/indicator-history?price_action=true",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({market:idea.market,timeframe:idea.timeframe,years:idea.years,zones:idea.zones}),signal:AbortSignal.timeout(90000),redirect:"error"});
    if(!res.ok)throw Error();
    const data:Result=await res.json();
    if(!data.rows?.[0]?.ohlc)throw Error();
@@ -83,9 +83,9 @@ export function PriceAction({db,uid,idea,apply,editing}:{db?:SupabaseClient;uid?
  {error&&<p role="alert">{error}</p>}
  {result&&<><p>{result.source} · Dots mark matching bars. Tap a candle to see its events and zone levels.</p><Chart rows={result.rows}/></>}
  <details><summary>How the scanner defines each setup</summary>
- <p>Demand and supply start with three bars spanning at most one prior Wilder ATR(14). A close at least 1.5 ATR beyond that base confirms the zone. It expires on first touch, a close through it or after 20 bars.</p>
+ {idea.zones==="standard"?<p>Track up to three zones per side for 50 bars. A three-bar base spans at most 1.25 prior ATR(14). A close one ATR beyond it confirms a zone. First touch or a close through it retires the zone. Rejections take priority over touches, then newest zones.</p>:<p>Strict mode tracks the latest zone per side. Demand and supply start with three bars spanning at most one prior Wilder ATR(14). A close at least 1.5 ATR beyond that base confirms the zone. It expires on first touch, a close through it or after 20 bars.</p>}
  <p>Support and resistance use strict swing lows and highs with two bars on each side. The band extends inward by 0.25 prior ATR. A close through the outer edge breaks it. It expires after 50 bars.</p>
- <p>Only the latest zone per type is tracked. Shading starts on the next bar. A touch overlaps the band. A rejection closes back beyond its inner edge. A sweep also pierces the outer swing level. Higher and lower swings compare consecutive confirmed pivots.</p>
+ <p>The chart shows one selected band per type. Shading starts on the next bar. A touch overlaps the band. A rejection closes back beyond its inner edge. A sweep also pierces the outer swing level. Higher and lower swings compare consecutive confirmed pivots.</p>
  <p>Engulfing compares opposite candle bodies. Inside and outside bars compare strict highs and lows. Doji bodies span at most 10% of range. Pin bars require a directional close, a wick of at least 60% and opposite wick of at most 15%.</p>
  <p>Hammers and shooting stars require a preceding decline or rise, a body over 10%, a wick at least twice the body and opposite wick at most 10%. Star reversals use a large body, small body and reversal through the first midpoint. Three-bar runs require matching direction and successive closes.</p></details>
  <label>Use a price-action example<select value={choice} onChange={e=>pick(+e.target.value)}>{pairs.map(([label],i)=><option value={i} key={label}>{label}</option>)}</select></label>

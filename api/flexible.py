@@ -78,7 +78,7 @@ def conditions(expr):
     return groups
 
 
-def compile_rules(text, market, timeframe):
+def compile_rules(text, market, timeframe, zones="strict"):
     fields = {}
     for raw in re.split(r"[;\n]", text):
         if not raw.strip():
@@ -179,7 +179,10 @@ def compile_rules(text, market, timeframe):
         for k, v in fields.items()
         if k not in ("risk", "account")
     ]
-    if used:
+    if used and zones == "standard":
+        spec_note = "Standard · Three-bar base ≤ 1.25 ATR, breakout ≥ 1 ATR. Up to three active supply/demand zones per side for 50 bars. First touch consumes a zone. Rejection takes priority, then touch, then newest. Support/resistance use the latest confirmed pivot."
+        statements.append((spec_note, "execution"))
+    elif used:
         statements.append(("Price action v1 · Signals at candle close. Zone levels start on the bar after confirmation. Latest zone per type. Supply/demand expire after first touch or 20 bars, support/resistance after a close through or 50 bars.", "execution"))
     statements.append(
         (
@@ -217,7 +220,7 @@ def features(df, cfg):
     df = df.copy()
     used = spec.get("price_action_v1", [])
     if used:
-        pa = analyze(df)
+        pa = analyze(df, cfg.raw.get("execution_v2",{}).get("zones","strict"))
         df = pd.concat([df, pa], axis=1)
     close = df.close
     cache = {"unit": pd.Series(1.0, index=df.index)}

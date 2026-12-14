@@ -39,7 +39,8 @@ LEVELS = tuple(z + " " + e for z in ZONES for e in ("low", "high"))
 TERMS = set(EVENTS + LEVELS)
 
 
-def analyze(df):
+def analyze(df, mode="strict"):
+    standard = mode == "standard"
     o, h, l, c = (df[k].astype(float) for k in ("open", "high", "low", "close"))
     if (
         not np.isfinite(np.array([o, h, l, c])).all()
@@ -102,16 +103,24 @@ def analyze(df):
     active = {}
     previous = {}
     for i in range(n):
-        for z, (born, lo, hi) in list(active.items()):
+        # Select one consistent range for each side. Rejection beats touch,
+        # then newest wins. All touched supply/demand zones are consumed.
+        best = {}
+        for key, (born, lo, hi) in list(active.items()):
+            z = key[0]
             floor = z in ("support", "demand")
             fresh = z in ("demand", "supply")
-            if i - born > (20 if fresh else 50):
-                del active[z]
+            if i - born > (20 if fresh and not standard else 50):
+                del active[key]
                 continue
-            out[z + " low"][i] = lo
-            out[z + " high"][i] = hi
             touched = l[i] <= hi and h[i] >= lo
             broken = c[i] < lo if floor else c[i] > hi
+            rejection = touched and (c[i] > hi if floor else c[i] < lo)
+            rank = (rejection, touched, born)
+            if z not in best or rank > best[z]:
+                best[z] = rank
+                out[z + " low"][i] = lo
+                out[z + " high"][i] = hi
             if touched:
                 out[z + " touch"][i] = 1
                 if c[i] > hi if floor else c[i] < lo:
@@ -122,16 +131,16 @@ def analyze(df):
                 elif (l[i] < lo and c[i] > hi) if floor else (h[i] > hi and c[i] < lo):
                     out["sweep low" if floor else "sweep high"][i] = 1
             if broken or (fresh and touched):
-                del active[z]
+                del active[key]
         if i < 14 or not atr[i - 1] > 0:
             continue
         a = atr[i - 1]
         base_low, base_high = min(l[i - 3 : i]), max(h[i - 3 : i])
         new = {}
-        if base_high - base_low <= a:
-            if c[i] >= base_high + 1.5 * a:
+        if base_high - base_low <= (1.25 if standard else 1) * a:
+            if c[i] >= base_high + (1 if standard else 1.5) * a:
                 new["demand"] = (base_low, base_high)
-            if c[i] <= base_low - 1.5 * a:
+            if c[i] <= base_low - (1 if standard else 1.5) * a:
                 new["supply"] = (base_low, base_high)
         for z, values, label in (("support", l, "low"), ("resistance", h, "high")):
             pivot = values[i - 2]
@@ -146,17 +155,21 @@ def analyze(df):
                     else (pivot - 0.25 * a, pivot)
                 )
         for z, (lo, hi) in new.items():
-            active[z] = (i, lo, hi)
+            cap = 3 if standard and z in ("demand","supply") else 1
+            same = [key for key in active if key[0] == z]
+            if len(same) >= cap:
+                del active[same[0]]
+            active[(z,i)] = (i, lo, hi)
             out[z + " formed"][i] = 1
     return pd.DataFrame(out, index=df.index)
 
 
-def scan(frame):
+def scan(frame, mode="strict"):
     # Exclude the potentially incomplete provider candle.
     df = frame.iloc[:-1]
     if len(df) < 20:
         raise ValueError("Not enough candles")
-    signals = analyze(df).tail(100)
+    signals = analyze(df, mode).tail(100)
     rows = []
     for ts, r in signals.iterrows():
         rows.append(

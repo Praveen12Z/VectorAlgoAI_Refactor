@@ -4,7 +4,7 @@ import type { Fill } from "./history";
 import type { Run } from "./research";
 import { signed } from "./model";
 type Bar = [string, number, number, number, number];
-type Match = { entry: number; exit: number; why: string[] };
+type Match = { entry: number; exit: number; why: string[]; zones?:[string,number,number][] };
 type Result = {
   original: boolean;
   snapshot: { bars: Bar[]; trades: (Match | null)[] };
@@ -212,7 +212,7 @@ export function Candles({ bars, t, m }: { bars: Bar[]; t: Fill; m: Match }) {
   ];
   const prices = [
     ...levels.flatMap(([, v]) => (typeof v === "number" ? [v] : [])),
-    t.exit_price,
+    t.exit_price,...(m.zones??[]).flatMap(([,a,b])=>[a,b]),
   ];
   const lo = Math.min(...prices, ...slice.map((b) => b[3])),
     hi = Math.max(...prices, ...slice.map((b) => b[2]));
@@ -322,6 +322,8 @@ export function Candles({ bars, t, m }: { bars: Bar[]; t: Fill; m: Match }) {
               </g>
             );
           })}
+          {levels.slice(0,2).map(([name,value,color])=>typeof value==="number"&&<rect key={name} fill={color} opacity=".10" x={Math.max(12,x(m.entry)-340/n)} width={Math.max(0,Math.min(692,x(m.exit)+340/n)-Math.max(12,x(m.entry)-340/n))} y={Math.min(y(value),y(t.entry_price))} height={Math.abs(y(value)-y(t.entry_price))}/>)}
+          {m.entry-1>=pos&&m.entry-1<pos+n&&m.zones?.map(([name,a,b])=><rect key={name} x={x(m.entry-1)-340/n} y={y(b)} width={680/n} height={Math.max(2,y(a)-y(b))} fill="#8651d4" opacity=".55"/>)}
           {slice.map(([s, o, h, l, c], i) => {
             const a = x(pos + i),
               w = Math.max(0.6, 450 / n),
@@ -382,6 +384,7 @@ export function Candles({ bars, t, m }: { bars: Bar[]; t: Fill; m: Match }) {
             </text>
           ))}
         </svg>
+        <small>Shading shows initial risk and target during the trade. {m.zones?.length?"Purple marks signal-bar zones · "+m.zones.map(([z,a,b])=>z+" "+fmt(a)+"–"+fmt(b)).join(", "):""}</small>
       </div>
       <input
         type="range"

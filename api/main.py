@@ -1,6 +1,7 @@
 """Authenticated adapter around the same contract and evidence engine used by Streamlit."""
 
 import json
+from itertools import accumulate
 import os
 import re
 from functools import lru_cache
@@ -18,6 +19,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
 from api.price_action import scan
+from core.execution_profile import configure, prepare, MissingInputs
 from api.replay import snapshot
 from api.flexible import compile_rules, features as apply_flexible
 from core.ai_strategy_builder import build_strategy_from_text
@@ -69,6 +71,9 @@ class Idea(BaseModel):
     slippage: float = Field(ge=0, le=10000)
     commission: float = Field(ge=0, le=10000)
     holdout: int = Field(ge=20, le=40)
+    cooldown: int = Field(0, ge=0, le=100)
+    session: Literal["Any","London","New York","Tokyo"] = "Any"
+    zones: Literal["strict","standard"] = "strict"
 
 
 class Run(BaseModel):
@@ -134,13 +139,20 @@ def allowance(db, user):
 
 
 def compile_idea(idea):
+    try:
+        return configure(base_idea(idea),idea)
+    except MissingInputs as exc:
+        raise HTTPException(422,str(exc)) from exc
+
+
+def base_idea(idea):
     if idea.market not in SYMBOLS:
         raise HTTPException(422, "Choose a supported market.")
     if idea.timeframe != "1d" and idea.years > 2:
         raise HTTPException(422, "Use daily bars for longer periods.")
     if re.search(r"(?:^|[;\n])\s*(?:long|short)\s*:", idea.text, re.I):
         try:
-            d = compile_rules(idea.text, idea.market, idea.timeframe)
+            d = compile_rules(idea.text, idea.market, idea.timeframe, idea.zones)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         problems = contract_gate_issues(d)
@@ -208,6 +220,7 @@ def simulate(idea, d):
         or prices.index.has_duplicates
     ):
         raise ValueError("Invalid price history")
+    prices = prepare(prices,cfg,idea.years,load_ohlcv)
     features = apply_flexible(apply_all_indicators(prices, cfg), cfg)
     costs = ExecutionCostModel(idea.spread, idea.slippage, idea.commission)
     validation = run_chronological_validation(
@@ -314,6 +327,8 @@ def run(body: Run, user=user_dependency, db=db_dependency):
     try:
         try:
             record = simulate(body.idea, d)
+        except MissingInputs as exc:
+            raise HTTPException(422, str(exc)+" No test saved.") from exc
         except Exception as exc:
             raise HTTPException(
                 422, "No test saved. Check market data availability and rule settings."
@@ -366,7 +381,7 @@ def replay(body: Replay, user=user_dependency, db=db_dependency):
             holdout=30,
         )
         approved = approve_strategy_contract(
-            compile_idea(idea), assumptions_accepted=True
+            base_idea(idea), assumptions_accepted=True
         )
         if (
             not row.get("contract_fingerprint")
@@ -391,6 +406,7 @@ class History(BaseModel):
     market: str = Field(max_length=30)
     timeframe: Literal["15m", "1h", "4h", "1d"]
     years: int = Field(ge=1, le=15)
+    zones: Literal["strict","standard"] = "strict"
 
 
 @app.post("/indicator-history")
@@ -406,7 +422,7 @@ def history(body: History, user=user_dependency, price_action: bool = False):
     try:
         frame = load_ohlcv(symbol, body.timeframe, body.years)
         if price_action:
-            return {"rows": scan(frame), "source": str(frame.attrs.get("price_source", "Yahoo Finance")) + " · " + source_note(symbol)}
+            return {"rows": scan(frame, body.zones), "source": str(frame.attrs.get("price_source", "Yahoo Finance")) + " · " + source_note(symbol)}
         bars = frame[["close", "open", "high", "low", "volume"]].copy()
         if len(bars) < 10 or bars.close.isna().any() or (bars.close <= 0).any():
             raise ValueError()
@@ -429,12 +445,13 @@ def history(body: History, user=user_dependency, price_action: bool = False):
 class Sandbox(BaseModel):
     model_config = ConfigDict(extra="forbid")
     starter: int = Field(ge=0, le=3)
-    market: Literal["AAPL", "MNQ"]
+    market: Literal["AAPL", "MNQ","NAS100","EURUSD","XAUUSD"]
     costs: Literal[1, 2]
 
 
 @lru_cache(maxsize=32)
 def guest_summary(starter, market, costs, hour):
+    spread, slip = {"NAS100":(1,.5),"EURUSD":(.0001,.00005),"XAUUSD":(.3,.1),"AAPL":(.01,.005),"MNQ":(.25,.25)}[market]
     item = CATALOG[starter]
     idea = Idea(
         name=item["name"],
@@ -443,8 +460,8 @@ def guest_summary(starter, market, costs, hour):
         timeframe="1d",
         years=1,
         holdout=30,
-        spread=costs * (0.01 if market == "AAPL" else 0.25),
-        slippage=costs * (0.005 if market == "AAPL" else 0.25),
+        spread=costs * spread,
+        slippage=costs * slip,
         commission=0,
     )
     record = simulate(idea, compile_idea(idea))
@@ -456,6 +473,8 @@ def guest_summary(starter, market, costs, hour):
         "win_rate_pct",
     ]
     return {
+        "source": source_note(market),
+        "equity": list(accumulate((float(t["pnl"]) for t in record["trade_records"]), initial=0.0)),
         "dates": [record["data_start"], record["data_end"]],
         "status": record["validation_status"],
         "reason": record["full_metrics"].get("validation_reason"),

@@ -54,12 +54,15 @@ def snapshot(df, cfg, fills):
             row, before = df.iloc[s], df.iloc[s - 1] if s else None
             if _check_conditions(row, rules, before):
                 details = []
+                bands = []
                 if cfg.raw.get("flex_v1", {}).get("price_action_v1"):
                     details = ["Confirmed · " + e for e in EVENTS if row[e] == 1]
                     for z in ZONES:
                         if pd.notna(row[z+" low"]):
+                            bands.append([z,float(row[z+" low"]),float(row[z+" high"])])
                             details.append(f"{z.title()} · {row[z+' low']:.8g} to {row[z+' high']:.8g}")
                 return {
+                    "zones": bands,
                     "entry": i,
                     "exit": j,
                     "why": details + (
