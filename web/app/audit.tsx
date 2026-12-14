@@ -102,6 +102,7 @@ export function Guest({
       const data: Reply = await r.json();
       if (data.metrics.length !== 3) throw Error();
       save(data);
+      window.dispatchEvent(new Event("va-preview"));
       count(used + 1);
       try {
         localStorage.setItem(key, String(used + 1));

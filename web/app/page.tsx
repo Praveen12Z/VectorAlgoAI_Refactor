@@ -40,6 +40,8 @@ const {starters}=catalog;
 import { Guest } from "./audit";
 import type { Run } from "./research";
 import { Builder } from "./builder";
+import {Founders} from "./founders";
+import Script from "next/script";
 import { Account, useAccount } from "./account";
 import { CircleUserRound, MessagesSquare } from "lucide-react";
 import ledger from "./ledger.json";
@@ -136,6 +138,11 @@ export default function Page() {
     else sessionStorage.removeItem(key);
   }, [page, account.user?.id]);
   const plan = usePlan(account.db, account.user?.id);
+  useEffect(()=>{
+    const link=()=>window.dispatchEvent(new CustomEvent("va-member",{detail:account.user?account.db:null}));
+    link();window.addEventListener("va-ready",link);
+    return ()=>window.removeEventListener("va-ready",link);
+  },[account.user,account.db]);
   const [starter, setStarter] = useState({ i: 0, id: 0 });
   const locked = !!plan.tier && !plan.tier.paid && !plan.tier.left;
   const all = (
@@ -343,6 +350,8 @@ export default function Page() {
           )}
         </header>
         <div className="wrap">
+          <Script src="/visits.js" strategy="afterInteractive"/>
+          {page===4&&plan.tier?.owner&&account.db&&<Founders key={account.user?.id} db={account.db}/>}
           {account.db && account.user && (page === 4 || page === 5) && (
             <Plan key={account.user.id} db={account.db} plan={plan} email={account.user.email} />
           )}
