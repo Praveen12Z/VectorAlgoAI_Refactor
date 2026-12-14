@@ -274,6 +274,20 @@ export function Audit({
           </p>
         )}
       </div>
+      {run.repair && <section>
+        <h2>Strategy repair</h2>
+        <strong>{run.repair.conclusion}</strong>
+        <p>Original rules preserved · {run.repair.trials.length} changes tested on development data.</p>
+        {run.repair.trials.length>0 && <>
+          <p>Requires 30 trades, positive net return, profit factor of at least 1.10 and drawdown within 25%. A change must raise return without deepening drawdown. Highest eligible return wins.</p>
+          <div className="scroll"><table><thead><tr>{["Development","Net","Drawdown","Trades","Profit factor","Decision"].map(h=><th key={h}>{h}</th>)}</tr></thead>
+          <tbody>{run.repair.trials.map(t=><tr key={t.label}><td>{t.label}</td><td>{metric(t.metrics??{},"total_return_pct","%")}</td><td>{metric(t.metrics??{},"max_drawdown_pct","%")}</td><td>{metric(t.metrics??{},"num_trades","")}</td><td>{metric(t.metrics??{},"profit_factor","")}</td><td>{run.repair?.selected===t.label?"Selected":t.reason}</td></tr>)}</tbody></table></div>
+        </>}
+        {run.repair.selected && <h3>{run.repair.selected}</h3>}
+        {run.repair.holdout && <Table rows={[["Original holdout",run.holdout_metrics],["Candidate holdout",run.repair.holdout],...(run.repair.stress?[["Candidate · 2× costs",run.repair.stress] as [string,Scores]]:[])]}/>}
+        {run.repair.patch && run.execution_assumptions?.input && <button className="btn" onClick={()=>copy({...run,execution_assumptions:{...run.execution_assumptions,input:{...run.execution_assumptions!.input!,...run.repair!.patch,repair:false}}})}>Review candidate in builder</button>}
+        <p>Repeated experiments can fit historical noise. A fresh period is required for confirmation.</p>
+      </section>}
       <div className="between">
         {(run.execution_assumptions?.input || run.source_text) && (
           <button className="btn" onClick={() => copy(run)}>

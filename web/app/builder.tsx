@@ -33,7 +33,7 @@ const defaults = {
   spread: 1,
   slippage: 0.5,
   commission: 0,
-  holdout: 30, cooldown:0, session:"Any", zones:"standard",
+  holdout: 30, repair:false, cooldown:0, session:"Any", zones:"standard",
 };
 export type Idea = typeof defaults;
 export function Builder({
@@ -66,7 +66,7 @@ export function Builder({
     if (restore && draftKey) {
       try {
         const restored = JSON.parse(sessionStorage.getItem(draftKey) || "null");
-        const saved = restored && {cooldown:0, session:"Any",zones:"strict", ...restored};
+        const saved = restored && {repair:false,cooldown:0, session:"Any",zones:"strict", ...restored};
         if (saved && Object.entries(defaults).every(([k,v]) => typeof saved[k] === typeof v || (typeof v === "number" && saved[k] === null))
             && Object.values(groups).flat().includes(saved.market)) return Object.fromEntries(Object.entries(saved).map(([k,v])=>[k,v ?? NaN])) as Idea;
       } catch { /* Start fresh when storage is unavailable. */ }
@@ -429,6 +429,11 @@ export function Builder({
           </section>
           <section id="confirm">
             <h2>4. Run &amp; audit</h2>
+            <label className="approve">
+              <input type="checkbox" checked={idea.repair} disabled={busy} onChange={e=>update({repair:e.target.checked})}/>
+              Test possible fixes if development results are weak
+            </label>
+            {idea.repair && <p>Up to five single changes on histories of up to 5,000 bars. Only the strongest eligible change reaches the holdout. Your original stays saved. These checks are included in this run.</p>}
             {!review && (
               <p>
                 Review how the engine interpreted your rules before using a

@@ -5,6 +5,12 @@ export type Run = {
   record_hash: string;
   strategy_name: string;
   observations?: unknown;
+  repair?: {
+    conclusion:string; selected?:string;
+    trials:{label:string;metrics?:Metrics;reason:string}[];
+    holdout?:Metrics; stress?:Metrics;
+    patch?:Partial<Pick<import("./builder").Idea,"cooldown"|"zones"|"text">>;
+  };
   source_text?: string;
   execution_assumptions?: {
     input?: import("./builder").Idea;
@@ -31,10 +37,18 @@ export type Run = {
 };
 type Metrics = Record<string, number | null>;
 const reserved = ["trial-run-1", "trial-run-2"];
-export function owned(rows: Run[], uid: string) {
+function readReport(value:unknown): Run["repair"] {
+  const r=value as Run["repair"];
+  if (!r || typeof r.conclusion!=="string" || !Array.isArray(r.trials) ||
+      r.trials.length>5 || !r.trials.every(t=>t && typeof t.label==="string" && typeof t.reason==="string")) return;
+  if (r.patch && !Object.keys(r.patch).every(k=>["zones","cooldown","text"].includes(k))) return;
+  return r;
+}
+export function owned(rows: (Omit<Run,"repair">&{repair?:unknown})[], uid: string):Run[] {
   if (!uid || !Array.isArray(rows) || rows.some((row) => row.user_id !== uid))
     throw new Error("Unverified results");
-  return rows.filter((row) => !reserved.includes(row.record_hash));
+  return rows.filter((row) => !reserved.includes(row.record_hash)).map(({repair,...row})=>
+    repair ? {...row,repair:readReport(repair)} : row);
 }
 export type Outcome = { hash: string; reused: boolean };
 export async function research(
@@ -47,7 +61,7 @@ export async function research(
     db
       .from("research_records")
       .select(
-        "id,user_id,record_hash,strategy_name,source_text,execution_assumptions,market,timeframe,validation_status,data_start,data_end,created_at,data_bars,observations:regime_analysis->observations,full_metrics,holdout_metrics,development_metrics",
+        "id,user_id,record_hash,strategy_name,source_text,execution_assumptions,market,timeframe,validation_status,data_start,data_end,created_at,data_bars,observations:regime_analysis->observations,repair:regime_analysis->repair_v1,full_metrics,holdout_metrics,development_metrics",
       )
       .eq("user_id", uid);
   const { data, error } = await query()

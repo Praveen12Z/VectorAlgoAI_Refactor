@@ -18,6 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
+from api.repair import proposals, investigate
 from api.price_action import scan
 from core.execution_profile import configure, prepare, MissingInputs
 from api.replay import snapshot
@@ -71,6 +72,7 @@ class Idea(BaseModel):
     slippage: float = Field(ge=0, le=10000)
     commission: float = Field(ge=0, le=10000)
     holdout: int = Field(ge=20, le=40)
+    repair: bool = False
     cooldown: int = Field(0, ge=0, le=100)
     session: Literal["Any","London","New York","Tokyo"] = "Any"
     zones: Literal["strict","standard"] = "strict"
@@ -196,10 +198,11 @@ def review(idea: Idea, user=user_dependency, db=db_dependency):
     d = compile_idea(idea)
     slots = allowance(db, user)
     c = d["strategy_contract"]
+    options = [label for label, _ in proposals(idea, d)] if idea.repair else []
     return {
         "review": digest(idea, d, user, slots),
         "remaining": None if slots is None else len(slots),
-        "rules": [r["statement"] for r in c["rules"]],
+        "rules": [r["statement"] for r in c["rules"]] + ["Optional test · " + label for label in options],
         "risk": d["risk"],
         "assumptions": c["source"].get("assumptions", []),
         "direction": c["identity"]["direction"],
@@ -230,6 +233,24 @@ def simulate(idea, d):
     validation["full"]["metrics"]["data_coverage"] = describe_coverage(
         prices, cfg.market, cfg.timeframe, idea.years
     )
+    if idea.repair:
+        def build(patch, frame):
+            variant = Idea.model_validate({**idea.model_dump(), **patch, "repair": False})
+            try:
+                contract = compile_idea(variant)
+            except HTTPException as exc:
+                raise ValueError("Unsupported change") from exc
+            variant_raw = approve_strategy_contract(contract, assumptions_accepted=True)
+            require_approved_strategy_contract(variant_raw)
+            variant_cfg = parse_strategy_yaml(yaml.safe_dump(variant_raw, sort_keys=False))
+            return apply_flexible(apply_all_indicators(frame, variant_cfg), variant_cfg), variant_cfg
+        try:
+            repair = investigate(idea, prices, validation, list(proposals(idea, d)), costs, build)
+        except Exception:
+            import logging
+            logging.getLogger(__name__).exception("Repair unavailable")
+            repair = dict(version=1, trials=[], conclusion="Repair unavailable. Original result preserved.")
+        validation["regime_analysis"]["repair_v1"] = repair
     record = build_research_record(
         strategy_name=idea.name,
         strategy_yaml=raw,
