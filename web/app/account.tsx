@@ -14,7 +14,7 @@ const project = config(
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
 );
 let singleton: SupabaseClient | undefined;
-export function useAccount(open: () => void) {
+export function useAccount(open: (uid?: string) => void) {
   const [db, setDb] = useState<SupabaseClient>(),
     [user, setUser] = useState<User | null>(null),
     [checking, setChecking] = useState(!!project),
@@ -59,7 +59,7 @@ export function useAccount(open: () => void) {
               throw Error();
             setUser(result.data.user);
             // A focus event can confirm the same signed-in session.
-            if (verifiedId !== result.data.user.id) open();
+            if (verifiedId !== result.data.user.id) open(result.data.user.id);
             verifiedId = result.data.user.id;
           } catch {
             if (id === revision) {
@@ -79,6 +79,10 @@ export function useAccount(open: () => void) {
     };
   }, []);
   async function logout() {
+    if (user) {
+      sessionStorage.removeItem("va-builder:" + user.id);
+      sessionStorage.removeItem("va-view:" + user.id);
+    }
     setUser(null);
     open();
     try {

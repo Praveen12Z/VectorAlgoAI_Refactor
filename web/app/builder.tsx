@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ArrowRight, Copy } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { defaultsFor } from "./audit";
@@ -37,6 +37,7 @@ export type Idea = typeof defaults;
 export function Builder({
   duplicate,
   initial,
+  restore,
   locked,
   updatePlan,
   db,
@@ -45,6 +46,7 @@ export function Builder({
 }: {
   duplicate?: import("./research").Run;
   initial: number;
+  restore: boolean;
   locked: boolean;
   updatePlan: () => void;
   db?: SupabaseClient;
@@ -56,8 +58,16 @@ export function Builder({
     cost = source?.cost_model,
     years = duplicate?.full_metrics?.data_coverage as
       { requested_years?: number } | undefined;
-  const [idea, setIdea] = useState<Idea>(() =>
-      duplicate
+  const draftKey = uid ? "va-builder:" + uid : "";
+  const [idea, setIdea] = useState<Idea>(() => {
+    if (restore && draftKey) {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(draftKey) || "null");
+        if (saved && Object.entries(defaults).every(([k,v]) => typeof saved[k] === typeof v || (typeof v === "number" && saved[k] === null))
+            && Object.values(groups).flat().includes(saved.market)) return Object.fromEntries(Object.entries(saved).map(([k,v])=>[k,v ?? NaN])) as Idea;
+      } catch { /* Start fresh when storage is unavailable. */ }
+    }
+    return duplicate
         ? {
             ...defaults,
             market: duplicate.market,
@@ -80,13 +90,28 @@ export function Builder({
               market: starters[initial].market,
               years: initial === 2 ? 10 : 2,
             }
-          : defaults,
-    ),
+          : defaults;
+    }),
     [review, setReview] = useState<Review>(),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [copy, setCopy] = useState(false),
     [accepted, setAccepted] = useState(false);
+  const [category, choose] = useState("");
+  const [storageError, storageFailed] = useState(false);
+  useEffect(() => {
+    if (!draftKey) return;
+    try {
+      sessionStorage.setItem(draftKey, JSON.stringify(idea));
+      storageFailed(false);
+    } catch { storageFailed(true); }
+  }, [draftKey, idea]);
+  const clean = (v:string) => v.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const terms: Record<string,string> = {XAUUSD:"gold",XAGUSD:"silver",WTI:"crude oil",BRENT:"brent oil",NAS100:"nasdaq 100 us100 ndx",SPX500:"sp500 us500",US30:"dow jones",BTCUSD:"bitcoin",ETHUSD:"ethereum",GC:"gold futures",CL:"crude oil futures"};
+  const results = Object.entries(groups).map(([group, symbols]) => ({
+    group, symbols: symbols.filter(symbol => (!category || category === group) &&
+      [group, symbol, terms[symbol] || "", group === "Forex" ? "fx" : group === "Commodities" ? "commodity" : ""].some(term => clean(term).includes(clean(search))))
+  })).filter(group => group.symbols.length);
   function update(change: Partial<typeof defaults>) {
     setIdea({ ...idea, ...change });
     setReview(undefined);
@@ -98,6 +123,7 @@ export function Builder({
     const { spread, slippage } = defaultsFor(market);
     update({ market, spread, slippage, commission: 0 });
     find("");
+    choose("");
   }
   async function request() {
     if (locked || busy || !db || !uid || !enabled) return;
@@ -167,7 +193,7 @@ export function Builder({
       <div className="heading">
         <div>
           <h1>Strategy builder</h1>
-          <p>Choose an example or write your own entry, exit and risk rules.</p>
+          <p>{storageError ? "Draft storage unavailable." : "Draft saved in this tab. Review rules again after a reload."}</p>
         </div>
       </div>
       <form
@@ -178,113 +204,18 @@ export function Builder({
       >
         <fieldset disabled={busy}>
           <section>
-            <h2>1. Rules</h2>
-            {duplicate && (
-              <p>
-                Copied draft · Check the original rules and costs before
-                running. Historical coverage can change.
-              </p>
-            )}
-            <div className="templates">
-              {starters.map((s, i) => (
-                <button
-                  type="button"
-                  className="btn"
-                  key={s.id}
-                  onClick={() =>
-                    update({
-                      name: s.name,
-                      text: i
-                        ? s.prompt
-                        : s.prompt.replace("NAS100 ", "").replace("on 1h ", ""),
-                      timeframe: s.timeframe,
-                      market: s.market,
-                      spread: 1,
-                      slippage: 0.5,
-                      commission: 0,
-                      years: i === 2 ? 10 : 2,
-                    })
-                  }
-                >
-                  {
-                    [
-                      "EMA reclaim",
-                      "Channel breakout",
-                      "RSI pullback",
-                      "Bollinger squeeze",
-                    ][i]
-                  }
-                </button>
-              ))}
-            </div>
-            <label>
-              Strategy name
-              <input
-                required
-                maxLength={90}
-                value={idea.name}
-                onChange={(e) => update({ name: e.target.value })}
-              />
-            </label>
-            <label>
-              Strategy description
-              <textarea
-                rows={5}
-                minLength={8}
-                required
-                maxLength={1500}
-                value={idea.text}
-                onChange={(e) => update({ text: e.target.value })}
-              />
-            </label>
-            {starters.slice(1).map(
-              (s) =>
-                s.prompt === idea.text && (
-                  <ul key={s.id}>
-                    {s.rules.map((rule) => (
-                      <li key={rule}>{rule}</li>
-                    ))}
-                  </ul>
-                ),
-            )}
-          </section>
-          <section>
-            <h2>2. Market &amp; costs</h2>
-            <label>
-              Find a market
-              <input
-                value={search}
-                type="search"
-                placeholder="Search tickers or asset classes"
-                onChange={(e) => find(e.target.value)}
-              />
-            </label>
-            {search.trim() && (
-              <div className="hits">
-                {Object.entries(groups).map(([g, items]) => {
-                  const hits = items.filter((s) =>
-                    (g + " " + s)
-                      .toLowerCase()
-                      .includes(search.trim().toLowerCase()),
-                  );
-                  return hits.length ? (
-                    <div key={g}>
-                      <b>{g}</b>
-                      {hits.map((s) => (
-                        <button
-                          type="button"
-                          className="btn"
-                          key={s}
-                          onClick={() => selectMarket(s)}
-                        >
-                          {s} · {defaultsFor(s).unit}
-                        </button>
-                      ))}
-                    </div>
-                  ) : null;
-                })}
-              </div>
-            )}
+            <h2>1. Choose a market</h2>
+            <p>{Object.values(groups).flat().length} symbols · Select a group to browse or search directly.</p>
+            <div className="assetGroups">{Object.entries(groups).map(([g,items]) =>
+              <button type="button" key={g} aria-pressed={category===g} onClick={()=>{choose(category===g?"":g);find("")}}>
+                {g==="Forex"?"Forex (FX)":g} <small>{items.length}</small>
+              </button>)}</div>
+            <label>Find a market<input type="search" value={search} placeholder="EUR/USD, gold, MNQ, Nasdaq…" onChange={e=>{find(e.target.value);choose("")}} /></label>
+            {(search.trim() || category) && <div className="hits">
+              {!results.length && <p>No matching symbol. Try a ticker or select a group.</p>}
+              {results.map(({group,symbols})=><div key={group}><b>{group}</b>{symbols.map(symbol=>
+                <button type="button" key={symbol} className="btn" aria-pressed={idea.market===symbol} onClick={()=>selectMarket(symbol)}>{symbol}</button>)}</div>)}
+            </div>}
             <div className="fields">
               <label>
                 Market
@@ -357,6 +288,82 @@ export function Builder({
                   : ""}
               </p>
             )}
+          </section>
+          <section>
+            <h2>2. Strategy rules</h2>
+            {duplicate && (
+              <p>
+                Copied draft · Check the original rules and costs before
+                running. Historical coverage can change.
+              </p>
+            )}
+            <p>Choose an example or write your own rules. Changing examples keeps your market and costs.</p>
+            <div className="templates">
+              {starters.map((s, i) => (
+                <button
+                  type="button"
+                  className="btn"
+                  key={s.id}
+                  onClick={() =>
+                    update({
+                      name: s.name,
+                      text: i
+                        ? s.prompt
+                        : s.prompt.replace("NAS100 ", "").replace("on 1h ", ""),
+                    })
+                  }
+                >
+                  {
+                    [
+                      "EMA reclaim",
+                      "Channel breakout",
+                      "RSI pullback",
+                      "Bollinger squeeze",
+                    ][i]
+                  }
+                </button>
+              ))}
+              {[
+                ["EMA crossover","Trade long when EMA9 crosses above EMA21. Use ATR14 with a 1.5 ATR stop, target 2R, risk 0.5%, account 25000."],
+                ["Resistance retest","VA-006: Resistance break and first retest"],
+                ["Demand-zone retest","VA-008: Fresh demand-zone first retest"],
+                ["Write my own",""]
+              ].map(([label,text]) => <button key={label} type="button" className="btn"
+                onClick={() => update({name:text ? label : "",text})}>{label}</button>)}
+            </div>
+            <label>
+              Strategy name
+              <input
+                required
+                maxLength={90}
+                value={idea.name}
+                onChange={(e) => update({ name: e.target.value })}
+              />
+            </label>
+            <label>
+              Strategy description
+              <textarea
+                placeholder="Describe your entry, exit, stop and risk. Review the interpretation before running." rows={5}
+                minLength={8}
+                required
+                maxLength={1500}
+                value={idea.text}
+                onChange={(e) => update({ text: e.target.value })}
+              />
+            </label>
+            {starters.slice(1).map(
+              (s) =>
+                s.prompt === idea.text && (
+                  <ul key={s.id}>
+                    {s.rules.map((rule) => (
+                      <li key={rule}>{rule}</li>
+                    ))}
+                  </ul>
+                ),
+            )}
+          </section>
+          <section>
+            <h2>3. Trading costs &amp; holdout</h2>
             <p>
               Illustrative defaults only. Market changes reset costs. Enter
               broker estimates in raw price units (
@@ -407,7 +414,7 @@ export function Builder({
             </p>
           </section>
           <section id="confirm">
-            <h2>3. Run &amp; audit</h2>
+            <h2>4. Run &amp; audit</h2>
             {!review && (
               <p>
                 Review how the engine interpreted your rules before using a

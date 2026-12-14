@@ -125,7 +125,16 @@ export default function Page() {
     setPage(n);
     window.scrollTo(0, 0);
   };
-  const account = useAccount(() => navigate(4));
+  const account = useAccount((uid) => {
+    const resume = uid && sessionStorage.getItem("va-view:" + uid) === "builder";
+    navigate(resume && !new URLSearchParams(location.search).has("billing") ? 5 : 4);
+  });
+  useEffect(() => {
+    if (!account.user) return;
+    const key = "va-view:" + account.user.id;
+    if (page === 5) sessionStorage.setItem(key, "builder");
+    else sessionStorage.removeItem(key);
+  }, [page, account.user?.id]);
   const plan = usePlan(account.db, account.user?.id);
   const [starter, setStarter] = useState({ i: 0, id: 0 });
   const locked = !!plan.tier && !plan.tier.paid && !plan.tier.left;
@@ -340,6 +349,7 @@ export default function Page() {
             <Builder
               key={(account.user?.id || "guest") + starter.id}
               initial={starter.i}
+              restore={starter.id === 0}
               duplicate={
                 duplicate?.user_id === account.user?.id ? duplicate : undefined
               }
@@ -356,7 +366,8 @@ export default function Page() {
           </div>
           {page === 5 ? (
             account.user || account.checking ? null : (
-              <Guest initial={starter.i} login={() => navigate(4)} />
+              <Guest initial={starter.i}
+              login={() => navigate(4)} />
             )
           ) : page === 4 ? (
             <Account

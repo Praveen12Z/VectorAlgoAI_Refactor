@@ -1027,3 +1027,9 @@ main {
 .guest .audit tr {
   cursor: default;
 }
+.assetGroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;margin:14px 0}
+.assetGroups button{font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:space-between;text-align:left;background:#f6f9ff;color:#173564;border:1px solid #d5e0f2;border-radius:10px;padding:10px;cursor:pointer;min-height:44px}
+.assetGroups small{color:#315bb7;font-variant-numeric:tabular-nums}
+.assetGroups button[aria-pressed=true],.hits button[aria-pressed=true]{background:#e2edff;border-color:#2859d8;color:#1945b0}
+.build .hits{max-height:230px;overflow:auto}
+@media(max-width:550px){.assetGroups{grid-template-columns:1fr 1fr}.assetGroups button{font-size:13px}.build .templates .btn{white-space:normal;height:auto;min-height:44px;padding:7px}.build input,.build textarea,.build select{font-size:16px}}
