@@ -8,7 +8,7 @@ export type Run = {
   repair?: {
     weeks?:number; min_weekly?:number; exploratory?:boolean;
     conclusion:string; selected?:string; version?:number; diagnosis?:string[]; data_sha256?:string; windows?:Metrics[];
-    trials:{label:string;metrics?:Metrics;reason:string;windows?:Metrics[];stress?:Metrics;median_gain?:number}[];
+    trials:{label:string;shortfall?:number;metrics?:Metrics;reason:string;windows?:Metrics[];stress?:Metrics;median_gain?:number}[];
     holdout?:Metrics; stress?:Metrics;
     patch?:Partial<Pick<import("./builder").Idea,"cooldown"|"zones"|"text">>;
   };

@@ -25,7 +25,7 @@ def run(folder):
             with patch("api.main.load_ohlcv",return_value=frame.copy()):
                 r=simulate(idea,compile_idea(idea))
             report=r["regime_analysis"]["repair_v1"]
-            if report["version"] != 3 or "unavailable" in report["conclusion"]:
+            if report["version"] != 4 or "unavailable" in report["conclusion"]:
                 raise RuntimeError(report["conclusion"])
             yield dict(market=market,case=label,bars=len(frame),start=str(frame.index[0]),
                        end=str(frame.index[-1]),development=r["development_metrics"]["num_trades"],

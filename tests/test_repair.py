@@ -150,3 +150,56 @@ class TestRepair(unittest.TestCase):
         self.assertTrue(any("55 bars passed alone" in s for s in r["diagnosis"]))
         self.assertEqual(len(r["trials"]),4)
         self.assertNotIn("holdout",r)
+
+    def test_next_open_session_and_final_bar(self):
+        from api.repair import opportunities
+        frame = pd.DataFrame(dict(trigger_long=[1,1,1,1],trigger_short=[0]*4),
+                             index=pd.date_range("2025-01-06 13:30",periods=4,freq="h",tz="UTC"))
+        self.assertEqual(opportunities(frame,"New York"),{(0,"long"),(1,"long"),(2,"long")})
+        frame.index = frame.index - pd.Timedelta(hours=1)
+        self.assertEqual(opportunities(frame,"New York"),{(1,"long"),(2,"long")})
+
+    def test_screen_skips_unchanged_and_checks_late_options(self):
+        from api.repair import prioritize
+        from types import SimpleNamespace
+        base=pd.DataFrame(dict(trigger_long=[0]*12,trigger_short=[0]*12),
+                          index=pd.date_range("2025",periods=12,freq="h",tz="UTC"))
+        def build(change,frame):
+            frame.loc[frame.index[:change["n"]],"trigger_long"]=1
+            return frame,None
+        options=[(str(n),{"n":n}) for n in range(8)]
+        selected,notes=prioritize(SimpleNamespace(session="Any"),{"metrics":{"num_trades":0}},
+                                  base,base,options,build,10)
+        self.assertEqual([x[0] for x in selected],["7","6","5","4","3"])
+        self.assertTrue(any("10 trades short" in note for note in notes))
+        self.assertFalse(base.trigger_long.any())
+
+    def test_growth_cannot_override_drawdown_or_net_return(self):
+        from api.repair import select
+        base=dict(num_trades=40,profit_factor=1.05,total_return_pct=2,max_drawdown_pct=-5)
+        for values in [dict(total_return_pct=1),dict(total_return_pct=3,max_drawdown_pct=-6)]:
+            candidate={**base,"num_trades":120,"profit_factor":1.5,**values}
+            with patch("api.repair.score",return_value=candidate):
+                trials,best,_=select(pd.DataFrame(),base,[("more",{})],None,lambda p,f:(f,None),100)
+            self.assertIsNone(best)
+            self.assertEqual(trials[0]["reason"],"Lower return or deeper drawdown")
+
+    def test_intraday_screen_is_invariant_to_future_bars(self):
+        from api.repair import investigate
+        from core.backtester_adapter import ExecutionCostModel
+        from types import SimpleNamespace
+        idx=pd.date_range("2025",periods=100,freq="h",tz="UTC")
+        v={"development":{"metrics":{"num_trades":3},"period":[1,2,70]}}
+        reports=[]
+        for future in [0,1]:
+            prices=pd.DataFrame(dict(trigger_long=[0]*70+[future]*30,trigger_short=[0]*100),index=idx)
+            def build(change,frame):
+                self.assertEqual(len(frame),70)
+                frame.iloc[10,0]=1
+                return frame,None
+            idea=SimpleNamespace(text="Long: close > open",session="Any",min_weekly=5)
+            with patch("api.repair.score",return_value={"num_trades":4}):
+                r=investigate(idea,prices,v,[("entry",{})],ExecutionCostModel(.01),build,prices)
+            reports.append((r["trials"],r["diagnosis"]))
+            self.assertEqual(r["trials"][0]["shortfall"],1)
+        self.assertEqual(*reports)

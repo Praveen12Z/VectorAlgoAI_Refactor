@@ -3,6 +3,7 @@ from hashlib import sha256
 import math
 from statistics import median
 import re
+from core.execution_profile import allowed
 from core.backtester_adapter import ExecutionCostModel, run_backtest_v2
 from core.evidence_policy import baseline_edge_is_demonstrated, MIN_SCORABLE_TRADES
 from core.validation_engine import _comparison_status
@@ -32,8 +33,13 @@ def entry_changes(text):
 
 
 def proposals(idea, raw):
-    from itertools import islice
-    yield from islice(_options(idea, raw), 5)
+    # Review the whole bounded menu before inspecting development prices.
+    seen = set()
+    for label, patch in _options(idea, raw):
+        key = tuple(patch.items())
+        if key not in seen:
+            seen.add(key)
+            yield label, patch
 
 
 def _options(idea, raw):
@@ -44,8 +50,7 @@ def _options(idea, raw):
         mode = "strict" if idea.zones == "standard" else "standard"
         yield "Use " + mode + " zones", {"zones": mode}
     if spec:
-        from itertools import islice
-        yield from islice(entry_changes(idea.text), 2)
+        yield from entry_changes(idea.text)
     for bars in (1, 3):
         if bars > idea.cooldown:
             yield f"Wait {bars} bar(s) after a stop", {"cooldown": bars}
@@ -142,6 +147,71 @@ def week_count(frame):
     return weeks[-1].ordinal - weeks[0].ordinal + 1
 
 
+def opportunities(frame, session):
+    """Only next opens within session. A signal is not necessarily a fill."""
+    eligible = allowed(frame.index, session)[1:]
+    return {(i, side) for side in ("long", "short")
+            for i, flag in enumerate(frame["trigger_"+side].to_numpy()[:-1])
+            if eligible[i] and flag == 1}
+
+
+def prioritize(idea, segment, development, original, changes, build, minimum):
+    """Compare actual entry masks, including OR branches and conflicting directions.
+    Never access later bars or use candidate returns to schedule the search.
+    """
+    if original is None or "trigger_long" not in original:
+        return changes[:5], []
+    signals = opportunities(original, idea.session)
+    ledger = segment.get("trades")
+    count = segment["metrics"]["num_trades"]
+    scarce = count < max(MIN_SCORABLE_TRADES, minimum)
+    stops = 0 if ledger is None or ledger.empty else int(ledger.exit_reason.eq("SL").sum())
+    immediate = 0
+    if stops:
+        immediate = int((ledger.exit_reason.shift().eq("SL") &
+                         ledger.signal_time.eq(ledger.exit_time.shift())).sum())
+    notes = [f"{len(signals)} in-session signals before position and risk checks. "
+             f"{stops} stop exits, {immediate} immediate re-entries."]
+    if minimum > len(signals):
+        notes.append(f"Even filling every eligible signal would fall {minimum-len(signals)} trades short. "
+                     "Exit or cooldown changes alone cannot meet this objective.")
+    ranked = []
+    skipped = []
+    for label, patch in changes:
+        if "cooldown" in patch:
+            if not stops or (scarce and not immediate):
+                skipped.append(label)
+                continue
+            priority = 3 if immediate and not scarce else 1
+            impact = immediate
+        elif "text" in patch and TARGET.sub("", patch["text"]) == TARGET.sub("", idea.text):
+            if count == 0:
+                skipped.append(label)
+                continue
+            priority, impact = 1, 0
+        else:
+            try:
+                frame, _ = build(patch, development.copy())
+                revised = opportunities(frame, idea.session)
+            except (ValueError, ArithmeticError):
+                notes.append(f"{label} · unavailable on development data.")
+                continue
+            added, removed = len(revised-signals), len(signals-revised)
+            notes.append(f"{label} · {added} new signals, {removed} removed in session.")
+            if not (added or removed) or (scarce and not added):
+                skipped.append(label)
+                continue
+            priority = 2
+            impact = added-removed if scarce else added+removed
+        ranked.append((priority, impact, label, patch))
+    ranked.sort(key=lambda x: (-x[0], -x[1]))
+    if skipped:
+        notes.append("Skipped changes without a matching opportunity · " + " / ".join(skipped))
+    if len(ranked)>5:
+        notes.append(f"Backtested five of {len(ranked)} relevant changes. Remaining changes were not scored.")
+    return [(label, patch) for _, _, label, patch in ranked[:5]], notes
+
+
 def select(development, original, changes, costs, build, minimum=0, sparse=False):
     """build only gets the development slice here. No holdout metrics available."""
     trials, eligible = [], []
@@ -154,6 +224,8 @@ def select(development, original, changes, costs, build, minimum=0, sparse=False
             trials.append(dict(label=label, reason="Unsupported on this history"))
             continue
         entry = dict(label=label, metrics=m)
+        if minimum:
+            entry["shortfall"] = max(0, minimum - m["num_trades"])
         trials.append(entry)
         if sparse:
             if m["num_trades"] <= original["num_trades"]:
@@ -195,7 +267,7 @@ def select(development, original, changes, costs, build, minimum=0, sparse=False
 
 def investigate(idea, prices, validation, changes, costs, build, features=None, trace=None):
     dev = validation["development"]["metrics"]
-    report = dict(version=3, trials=[], diagnosis=diagnosis(validation["development"]))
+    report = dict(version=4, trials=[], diagnosis=diagnosis(validation["development"]))
     report["data_sha256"] = sha256(prices.to_csv(float_format="%.17g", lineterminator="\n").encode()).hexdigest()
     if features is not None and re.search(r"\b(supply|demand)\b",idea.text,re.I):
         development = features.iloc[:validation["development"]["period"][2]]
@@ -222,6 +294,10 @@ def investigate(idea, prices, validation, changes, costs, build, features=None, 
             f"{dev['num_trades']} closed trades over {weeks} calendar weeks "
             f"({dev['num_trades']/weeks:.2f} per week, partial weeks included)."
             + (f" Requested average ≥ {target}." if target else ""))
+    if minimum > dev["num_trades"]:
+        report["diagnosis"].append(
+            f"Target requires {minimum} closed trades. The original falls short by "
+            f"{minimum-dev['num_trades']} in development.")
     for label, passed, matches in trace or []:
         n = max(0, cut-1)
         report["diagnosis"].append(
@@ -231,9 +307,18 @@ def investigate(idea, prices, validation, changes, costs, build, features=None, 
         return dict(report, conclusion=message)
     if not costs.enabled:
         return finish("Include trading costs before testing changes.")
-    if dev["num_trades"] < MIN_SCORABLE_TRADES:
+    sparse = dev["num_trades"] < MIN_SCORABLE_TRADES
+    if sparse or not qualifies(dev) or dev["num_trades"] < minimum:
+        if cut > MIN_SCORABLE_TRADES and len(prices) <= 5000 and changes:
+            changes, notes = prioritize(idea, validation["development"], prices.iloc[:cut],
+                                        features.iloc[:cut] if features is not None else None,
+                                        changes, build, minimum)
+            report["diagnosis"].extend(notes)
+    if sparse:
         report["exploratory"] = True
-        if cut <= MIN_SCORABLE_TRADES or len(prices) > 5000 or not changes:
+        if len(prices) > 5000:
+            return finish("Repair supports up to 5,000 bars. Original result preserved.")
+        if cut <= MIN_SCORABLE_TRADES or not changes:
             return finish("Too few development trades for comparison. Check the history and supported changes.")
         report["trials"], _, _ = select(prices.iloc[:cut], dev, changes, costs, build, minimum, sparse=True)
         return finish("Too few original trades for a reliable comparison. Development only. No repair chosen or tested on later data.")

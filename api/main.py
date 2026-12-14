@@ -179,7 +179,7 @@ def base_idea(idea):
 def digest(idea, contract, user, slots):
     payload = [idea.model_dump(), contract, user.user_id, slots]
     if idea.repair:
-        payload.append(["repair-v3", list(proposals(idea, contract))])
+        payload.append(["repair-v4", list(proposals(idea, contract))])
     return sha256(
         json.dumps(
             payload, sort_keys=True
@@ -206,7 +206,7 @@ def review(idea: Idea, user=user_dependency, db=db_dependency):
     return {
         "review": digest(idea, d, user, slots),
         "remaining": None if slots is None else len(slots),
-        "rules": [r["statement"] for r in c["rules"]] + ["Optional test · " + label for label in options],
+        "rules": [r["statement"] for r in c["rules"]] + ["Possible change · " + label for label in options],
         "risk": d["risk"],
         "assumptions": c["source"].get("assumptions", []),
         "direction": c["identity"]["direction"],

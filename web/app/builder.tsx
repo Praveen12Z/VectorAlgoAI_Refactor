@@ -441,7 +441,7 @@ export function Builder({
                 onChange={e=>update({min_weekly:e.target.valueAsNumber})}/>
             </label>
             <p>Zero disables the frequency target. Partial calendar weeks and weeks without trades count. Below 30 original development trades, changes are exploratory only.</p>
-            <p>Up to five single changes on histories of up to 5,000 bars. Only the strongest eligible change reaches the holdout. Your original stays saved. These checks are included in this run.</p></>}
+            <p>We screen the reviewed changes against development signals and backtest up to five on histories of up to 5,000 bars. Only the strongest eligible change reaches the holdout. Your original stays saved. These checks are included in this run.</p></>}
             {!review && (
               <p>
                 Review how the engine interpreted your rules before using a
