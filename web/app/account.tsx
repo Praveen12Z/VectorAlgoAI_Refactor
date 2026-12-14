@@ -195,7 +195,16 @@ export function Login({ db }: { db: SupabaseClient }) {
         setWait(60);
         setCode("");
       }
-    } catch {
+    } catch (reason) {
+      if (!verify && reason instanceof Error && "status" in reason && reason.status === 429) {
+        const seconds = reason.message.match(/after (\d+) seconds?/i);
+        setSent(true);
+        setWait(seconds ? Math.min(3600, Number(seconds[1]) + 1) : 60);
+        setError(seconds
+          ? "A code was requested recently. Enter the latest code from your inbox or wait to resend."
+          : "Email requests are temporarily limited. Use a recent code if you have one or try again later.");
+        return;
+      }
       setError(
         verify
           ? "We could not verify that code. Check the latest email or request a new code."
@@ -275,10 +284,19 @@ export function Login({ db }: { db: SupabaseClient }) {
           </button>
         </div>
       ) : (
+        <>
+        <button className="textbtn" type="button" disabled={busy}
+          onClick={(event) => {
+            if (!event.currentTarget.form?.reportValidity()) return;
+            setEmail(email.trim().toLowerCase());
+            setError("");
+            setSent(true);
+          }}>I already have a code</button>
         <small>
           New here? Verifying your email creates a free account. Signing in uses
           no backtests.
         </small>
+        </>
       )}
     </form>
   );
