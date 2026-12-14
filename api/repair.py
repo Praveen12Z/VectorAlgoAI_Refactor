@@ -11,16 +11,47 @@ KEYS = ("num_trades", "total_return_pct", "profit_factor", "max_drawdown_pct")
 TARGET = re.compile(r"(?im)(^|;)\s*target\s*:\s*(\d+(?:\.\d+)?)\s*r(?=\s*(;|$))")
 
 
+def entry_changes(text):
+    """Only alter explicit numeric entry operands. Never edit stops, exits or risk."""
+    for line in re.finditer(r"(?im)(?:^|[;\n])\s*(long|short)\s*:[^;\n]+", text):
+        body = line.group()
+        for m in re.finditer(r"(?i)\b(rsi\d+|stoch\d+)\s*(>=|<=|>|<|above|below)\s*(\d{1,2})(?![.\d])", body):
+            old = int(m[3])
+            new = old + (-5 if m[2].lower() in (">", ">=", "above") else 5)
+            if 5 <= new <= 95:
+                a, b = line.start()+m.start(3), line.start()+m.end(3)
+                yield (f"{line[1]} · {m[1]} {m[2]} {old} → {new}",
+                       {"text": text[:a]+str(new)+text[b:]})
+        for m in re.finditer(r"(?i)\b(highest|lowest)(\d{1,3})\b", body):
+            old = int(m[2])
+            if old >= 5:
+                new = round(old*.75)
+                a, b = line.start()+m.start(2), line.start()+m.end(2)
+                yield (f"{line[1]} · {m[1]} lookback {old} → {new}",
+                       {"text": text[:a]+str(new)+text[b:]})
+
+
 def proposals(idea, raw):
+    from itertools import islice
+    yield from islice(_options(idea, raw), 5)
+
+
+def _options(idea, raw):
+    spec = raw.get("flex_v1")
+    if spec and any(re.match("supply|demand", t) for t in spec.get("price_action_v1", [])):
+        if idea.zones == "standard":
+            yield "Early zones · breakout 1 → 0.5 ATR", {"zones": "early"}
+        mode = "strict" if idea.zones == "standard" else "standard"
+        yield "Use " + mode + " zones", {"zones": mode}
+    if spec:
+        from itertools import islice
+        yield from islice(entry_changes(idea.text), 2)
     for bars in (1, 3):
         if bars > idea.cooldown:
             yield f"Wait {bars} bar(s) after a stop", {"cooldown": bars}
     spec = raw.get("flex_v1")
     if not spec:
         return
-    if any(re.match("supply|demand", t) for t in spec.get("price_action_v1", [])):
-        mode = "strict" if idea.zones == "standard" else "standard"
-        yield "Use " + mode + " zones", {"zones": mode}
     match = TARGET.search(idea.text)
     if match:
         before = float(match[2])
@@ -100,7 +131,18 @@ def double(costs):
                               costs.commission_per_unit_round_turn*2)
 
 
-def select(development, original, changes, costs, build):
+def week_count(frame):
+    # Include partial weeks and weeks without trades. Never divide by active weeks.
+    if not len(frame) or not hasattr(frame.index, "to_period"):
+        return None
+    dates = frame.index
+    if dates.tz is not None:
+        dates = dates.tz_convert("UTC").tz_localize(None)
+    weeks = dates.to_period("W-SUN")
+    return weeks[-1].ordinal - weeks[0].ordinal + 1
+
+
+def select(development, original, changes, costs, build, minimum=0, sparse=False):
     """build only gets the development slice here. No holdout metrics available."""
     trials, eligible = [], []
     baseline = None
@@ -113,6 +155,19 @@ def select(development, original, changes, costs, build):
             continue
         entry = dict(label=label, metrics=m)
         trials.append(entry)
+        if sparse:
+            if m["num_trades"] <= original["num_trades"]:
+                entry["reason"] = "No additional closed trades"
+            elif m["num_trades"] < max(minimum, MIN_SCORABLE_TRADES):
+                entry["reason"] = "More trades, still below the sample or frequency floor"
+            elif not qualifies(m) or m["without_best"] <= 0:
+                entry["reason"] = "More trades but weak or concentrated results"
+            else:
+                entry["reason"] = "Exploratory only. Extend history for a fair baseline"
+            continue
+        if m["num_trades"] < minimum:
+            entry["reason"] = "Below the weekly frequency objective"
+            continue
         if not improves(m, original):
             entry["reason"] = ("Too few trades" if m["num_trades"] < MIN_SCORABLE_TRADES
                                else "Failed evidence thresholds" if not qualifies(m)
@@ -138,9 +193,9 @@ def select(development, original, changes, costs, build):
     return trials, max(eligible, key=lambda x:x[0], default=None), baseline
 
 
-def investigate(idea, prices, validation, changes, costs, build, features=None):
+def investigate(idea, prices, validation, changes, costs, build, features=None, trace=None):
     dev = validation["development"]["metrics"]
-    report = dict(version=2, trials=[], diagnosis=diagnosis(validation["development"]))
+    report = dict(version=3, trials=[], diagnosis=diagnosis(validation["development"]))
     report["data_sha256"] = sha256(prices.to_csv(float_format="%.17g", lineterminator="\n").encode()).hexdigest()
     if features is not None and re.search(r"\b(supply|demand)\b",idea.text,re.I):
         development = features.iloc[:validation["development"]["period"][2]]
@@ -157,16 +212,37 @@ def investigate(idea, prices, validation, changes, costs, build, features=None):
                 report["diagnosis"].append(
                     f"{side.title()} zones · {counts[0]} formed, {counts[1]} bars touched, "
                     f"{counts[2]} bars rejected. Other entry conditions still apply.")
+    cut = validation["development"]["period"][2]
+    weeks = week_count(prices.iloc[:cut])
+    target = getattr(idea, "min_weekly", 0)
+    minimum = target * (weeks or 0)
+    if weeks:
+        report.update(weeks=weeks, min_weekly=target)
+        report["diagnosis"].append(
+            f"{dev['num_trades']} closed trades over {weeks} calendar weeks "
+            f"({dev['num_trades']/weeks:.2f} per week, partial weeks included)."
+            + (f" Requested average ≥ {target}." if target else ""))
+    for label, passed, matches in trace or []:
+        n = max(0, cut-1)
+        report["diagnosis"].append(
+            f"{label} · {int(passed.iloc[:n].sum())} of {n} bars passed alone, "
+            f"{int(matches.iloc[:n].sum())} passed with preceding conditions in this branch.")
     def finish(message):
         return dict(report, conclusion=message)
     if not costs.enabled:
         return finish("Include trading costs before testing changes.")
     if dev["num_trades"] < MIN_SCORABLE_TRADES:
-        return finish("Too few development trades. Extend the history before changing rules.")
-    if qualifies(dev):
+        report["exploratory"] = True
+        if cut <= MIN_SCORABLE_TRADES or len(prices) > 5000 or not changes:
+            return finish("Too few development trades for comparison. Check the history and supported changes.")
+        report["trials"], _, _ = select(prices.iloc[:cut], dev, changes, costs, build, minimum, sparse=True)
+        return finish("Too few original trades for a reliable comparison. Development only. No repair chosen or tested on later data.")
+    if qualifies(dev) and dev["num_trades"] >= minimum:
         later = validation["holdout"]["metrics"]
         if later["num_trades"] < MIN_SCORABLE_TRADES:
             return finish("Original cleared development, but the holdout has too few trades. Wait for more data.")
+        if target and later["num_trades"] < target * week_count(prices.iloc[cut:]):
+            return finish("The original missed the weekly objective on later data. Reserve a fresh window.")
         if not validation.get("passed") or not qualifies(later):
             return finish("Original cleared development but failed later checks. Keep this period out of tuning and reserve a new test window.")
         return finish("Original cleared both historical checks. Keep the rules frozen for forward testing.")
@@ -176,8 +252,7 @@ def investigate(idea, prices, validation, changes, costs, build, features=None):
         return finish("The repair preview supports up to 5,000 bars. Original result preserved.")
     if not changes:
         return finish("No supported single change is available for this setup.")
-    cut = validation["development"]["period"][2]
-    report["trials"], selected, report["windows"] = select(prices.iloc[:cut], dev, changes, costs, build)
+    report["trials"], selected, report["windows"] = select(prices.iloc[:cut], dev, changes, costs, build, minimum)
     if not selected:
         return finish("No change passed all development checks. Keep the original unchanged.")
     _, label, patch, metrics = selected
@@ -187,6 +262,8 @@ def investigate(idea, prices, validation, changes, costs, build, features=None):
     later = full.iloc[cut:]
     hold = score(later, cfg, costs)
     report["holdout"] = hold
+    if target and hold["num_trades"] < target * week_count(later):
+        return finish("The change missed the weekly trade objective on later data. No second candidate tested.")
     verdict = _comparison_status(metrics, hold, True)
     if not verdict["passed"]:
         return finish(verdict["reason"] + " No second candidate was tried on this period.")

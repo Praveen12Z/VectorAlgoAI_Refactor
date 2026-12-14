@@ -73,9 +73,10 @@ class Idea(BaseModel):
     commission: float = Field(ge=0, le=10000)
     holdout: int = Field(ge=20, le=40)
     repair: bool = False
+    min_weekly: int = Field(0, ge=0, le=100, strict=True)
     cooldown: int = Field(0, ge=0, le=100)
     session: Literal["Any","London","New York","Tokyo"] = "Any"
-    zones: Literal["strict","standard"] = "strict"
+    zones: Literal["strict","standard","early"] = "strict"
 
 
 class Run(BaseModel):
@@ -178,7 +179,7 @@ def base_idea(idea):
 def digest(idea, contract, user, slots):
     payload = [idea.model_dump(), contract, user.user_id, slots]
     if idea.repair:
-        payload.append(["repair-v2", list(proposals(idea, contract))])
+        payload.append(["repair-v3", list(proposals(idea, contract))])
     return sha256(
         json.dumps(
             payload, sort_keys=True
@@ -227,7 +228,8 @@ def simulate(idea, d):
     ):
         raise ValueError("Invalid price history")
     prices = prepare(prices,cfg,idea.years,load_ohlcv)
-    features = apply_flexible(apply_all_indicators(prices, cfg), cfg)
+    trace = [] if idea.repair else None
+    features = apply_flexible(apply_all_indicators(prices, cfg), cfg, trace)
     costs = ExecutionCostModel(idea.spread, idea.slippage, idea.commission)
     validation = run_chronological_validation(
         features, cfg, costs, holdout_pct=idea.holdout
@@ -248,7 +250,7 @@ def simulate(idea, d):
             variant_cfg = parse_strategy_yaml(yaml.safe_dump(variant_raw, sort_keys=False))
             return apply_flexible(apply_all_indicators(frame, variant_cfg), variant_cfg), variant_cfg
         try:
-            repair = investigate(idea, prices, validation, list(proposals(idea, d)), costs, build, features)
+            repair = investigate(idea, prices, validation, list(proposals(idea, d)), costs, build, features, trace)
         except Exception:
             import logging
             logging.getLogger(__name__).exception("Repair unavailable")
@@ -430,7 +432,7 @@ class History(BaseModel):
     market: str = Field(max_length=30)
     timeframe: Literal["15m", "1h", "4h", "1d"]
     years: int = Field(ge=1, le=15)
-    zones: Literal["strict","standard"] = "strict"
+    zones: Literal["strict","standard","early"] = "strict"
 
 
 @app.post("/indicator-history")

@@ -6,6 +6,7 @@ export type Run = {
   strategy_name: string;
   observations?: unknown;
   repair?: {
+    weeks?:number; min_weekly?:number; exploratory?:boolean;
     conclusion:string; selected?:string; version?:number; diagnosis?:string[]; data_sha256?:string; windows?:Metrics[];
     trials:{label:string;metrics?:Metrics;reason:string;windows?:Metrics[];stress?:Metrics;median_gain?:number}[];
     holdout?:Metrics; stress?:Metrics;
@@ -48,7 +49,7 @@ function readReport(value:unknown): Run["repair"] {
       (r.data_sha256!=null && typeof r.data_sha256!=="string")) return;
   if (r.patch && (typeof r.patch!=="object" || Array.isArray(r.patch) || Object.keys(r.patch).length!==1 ||
       (r.patch.text!==undefined && typeof r.patch.text!=="string") ||
-      (r.patch.zones!==undefined && !["standard","strict"].includes(r.patch.zones)) ||
+      (r.patch.zones!==undefined && !["standard","strict","early"].includes(r.patch.zones)) ||
       (r.patch.cooldown!==undefined && ![1,3].includes(r.patch.cooldown)))) return;
   if (r.patch && !Object.keys(r.patch).every(k=>["zones","cooldown","text"].includes(k))) return;
   return r;

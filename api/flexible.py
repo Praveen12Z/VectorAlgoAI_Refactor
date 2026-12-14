@@ -179,8 +179,10 @@ def compile_rules(text, market, timeframe, zones="strict"):
         for k, v in fields.items()
         if k not in ("risk", "account")
     ]
-    if used and zones == "standard":
+    if used and zones in ("standard", "early"):
         spec_note = "Standard · Three-bar base ≤ 1.25 ATR, breakout ≥ 1 ATR. Up to three active supply/demand zones per side for 50 bars. First touch consumes a zone. Rejection takes priority, then touch, then newest. Support/resistance use the latest confirmed pivot."
+        if zones == "early":
+            spec_note = spec_note.replace("Standard", "Early").replace("≥ 1 ATR", "≥ 0.5 ATR")
         statements.append((spec_note, "execution"))
     elif used:
         statements.append(("Price action v1 · Signals at candle close. Zone levels start on the bar after confirmation. Latest zone per type. Supply/demand expire after first touch or 20 bars, support/resistance after a close through or 50 bars.", "execution"))
@@ -213,7 +215,7 @@ def compile_rules(text, market, timeframe, zones="strict"):
     return d
 
 
-def features(df, cfg):
+def features(df, cfg, trace=None):
     spec = cfg.raw.get("flex_v1")
     if not spec:
         return df
@@ -282,9 +284,9 @@ def features(df, cfg):
         cache[t] = x
         return x
 
-    def mask(groups):
+    def mask(groups, side=None):
         result = pd.Series(False, index=df.index)
-        for group in groups:
+        for number, group in enumerate(groups, 1):
             matches = pd.Series(True, index=df.index)
             for a, op, b in group:
                 x, y = series(a), series(b)
@@ -294,13 +296,18 @@ def features(df, cfg):
                     ok = (x < y) & (x.shift() >= y.shift())
                 else:
                     ok = OPS[op](x, y)
-                matches &= ok & np.isfinite(x) & np.isfinite(y)
+                passed = ok & np.isfinite(x) & np.isfinite(y)
+                matches &= passed
+                if trace is not None and side:
+                    op_name = {"up": "crosses above", "down": "crosses below"}.get(op, op)
+                    trace.append((f"{side.title()} branch {number} · {a} {op_name} {b}",
+                                  passed, matches.copy()))
             result |= matches
         return result
 
     df["stop_basis"] = series(spec["basis"])
     for side in SIDES:
-        df["trigger_" + side] = (mask(spec.get(side, [])) & (df.stop_basis > 0)).astype(
+        df["trigger_" + side] = (mask(spec.get(side, []), side) & (df.stop_basis > 0)).astype(
             int
         )
         df["exit_" + side] = mask(spec.get("exit_" + side, [])).astype(int)

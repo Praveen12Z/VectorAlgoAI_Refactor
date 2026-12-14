@@ -100,3 +100,53 @@ class TestRepair(unittest.TestCase):
         self.assertTrue((s["_zone_base"]>=s["supply formed"]+s["demand formed"]).all())
         self.assertEqual(s["demand formed"].iloc[19],1)
         self.assertEqual(s["_zone_base"].iloc[20],0)
+
+    def test_calendar_weeks_include_inactive_gaps(self):
+        from api.repair import week_count
+        f = pd.DataFrame(index=pd.to_datetime(["2025-01-05","2025-01-13"],utc=True))
+        self.assertEqual(week_count(f),3)
+
+    def test_entry_changes_do_not_alter_exit_or_risk(self):
+        from api.repair import entry_changes
+        suffix = "; Exit: RSI14 < 35; Risk: 0.5%; Stop: 1 ATR14"
+        changes = list(entry_changes("Long: RSI14 > 70 and close > highest20"+suffix))
+        self.assertEqual([x["text"] for _,x in changes], [
+            "Long: RSI14 > 65 and close > highest20"+suffix,
+            "Long: RSI14 > 70 and close > highest15"+suffix])
+
+    def test_sparse_development_only(self):
+        from api.repair import investigate
+        from core.backtester_adapter import ExecutionCostModel
+        frame = pd.DataFrame({"n":range(100)},index=pd.date_range("2025",periods=100,freq="h"))
+        v = {"development":{"metrics":{"num_trades":4},"period":[1,2,70]}}
+        metric = dict(num_trades=40,profit_factor=2,total_return_pct=2,max_drawdown_pct=-5,without_best=3)
+        with patch("api.repair.score",return_value=metric) as score:
+            r=investigate(None,frame,v,[("test",{})],ExecutionCostModel(.01),lambda p,f:(f,None))
+        self.assertEqual(len(score.call_args.args[0]),70)
+        self.assertTrue(r["exploratory"])
+        self.assertEqual(len(r["trials"]),1)
+        self.assertFalse({"selected","holdout","patch"} & r.keys())
+
+    def test_weekly_goal_blocks_candidate(self):
+        from api.repair import select
+        metric = dict(num_trades=40,profit_factor=2,total_return_pct=2,max_drawdown_pct=-5,without_best=3)
+        with patch("api.repair.score",return_value=metric):
+            trials,selected,_=select(pd.DataFrame(),{},[("test",{})],None,lambda p,f:(f,None),41)
+        self.assertIsNone(selected)
+        self.assertIn("weekly",trials[0]["reason"])
+
+    def test_early_zone_changes_only_breakout_threshold(self):
+        from api.price_action import analyze
+        f=pd.DataFrame(dict(open=100.,high=101.,low=99.,close=100.),index=pd.date_range("2025",periods=60,freq="h"))
+        f.iloc[19]=[100,102.5,100,102.25]
+        early=analyze(f,"early")
+        self.assertEqual(early["demand formed"].iloc[19],1)
+        self.assertEqual(analyze(f,"standard")["demand formed"].iloc[19],0)
+        pd.testing.assert_frame_equal(early.iloc[:21],analyze(f.iloc[:21],"early"))
+
+    def test_sparse_report_integration(self):
+        r = run_fixture(n=80)["regime_analysis"]["repair_v1"]
+        self.assertTrue(r["exploratory"])
+        self.assertTrue(any("55 bars passed alone" in s for s in r["diagnosis"]))
+        self.assertEqual(len(r["trials"]),4)
+        self.assertNotIn("holdout",r)

@@ -33,7 +33,7 @@ const defaults = {
   spread: 1,
   slippage: 0.5,
   commission: 0,
-  holdout: 30, repair:false, cooldown:0, session:"Any", zones:"standard",
+  holdout: 30, repair:false,min_weekly:0, cooldown:0, session:"Any", zones:"standard",
 };
 export type Idea = typeof defaults;
 export function Builder({
@@ -66,7 +66,7 @@ export function Builder({
     if (restore && draftKey) {
       try {
         const restored = JSON.parse(sessionStorage.getItem(draftKey) || "null");
-        const saved = restored && {repair:false,cooldown:0, session:"Any",zones:"strict", ...restored};
+        const saved = restored && {repair:false,min_weekly:0,cooldown:0, session:"Any",zones:"strict", ...restored};
         if (saved && Object.entries(defaults).every(([k,v]) => typeof saved[k] === typeof v || (typeof v === "number" && saved[k] === null))
             && Object.values(groups).flat().includes(saved.market)) return Object.fromEntries(Object.entries(saved).map(([k,v])=>[k,v ?? NaN])) as Idea;
       } catch { /* Start fresh when storage is unavailable. */ }
@@ -306,6 +306,7 @@ export function Builder({
             <label>Supply and demand zones
               <select value={idea.zones} onChange={e=>update({zones:e.target.value})}>
                 <option value="standard">Standard · 3 zones per side · 50 bars</option>
+                <option value="early">Early · 0.5 ATR breakout · 50 bars</option>
                 <option value="strict">Strict · latest zone · 20 bars</option>
               </select>
             </label>
@@ -430,10 +431,17 @@ export function Builder({
           <section id="confirm">
             <h2>4. Run &amp; audit</h2>
             <label className="approve">
-              <input type="checkbox" checked={idea.repair} disabled={busy} onChange={e=>update({repair:e.target.checked})}/>
-              Test possible fixes if development results are weak
+              <input type="checkbox" checked={idea.repair} disabled={busy} onChange={e=>update({repair:e.target.checked,min_weekly:e.target.checked?idea.min_weekly:0})}/>
+              Investigate performance and trade frequency
             </label>
-            {idea.repair && <p>Up to five single changes on histories of up to 5,000 bars. Only the strongest eligible change reaches the holdout. Your original stays saved. These checks are included in this run.</p>}
+            {idea.repair && <>
+            <label>Minimum average closed trades per week
+              <input type="number" min={0} max={100} step={1} required disabled={busy}
+                value={Number.isFinite(idea.min_weekly)?idea.min_weekly:""}
+                onChange={e=>update({min_weekly:e.target.valueAsNumber})}/>
+            </label>
+            <p>Zero disables the frequency target. Partial calendar weeks and weeks without trades count. Below 30 original development trades, changes are exploratory only.</p>
+            <p>Up to five single changes on histories of up to 5,000 bars. Only the strongest eligible change reaches the holdout. Your original stays saved. These checks are included in this run.</p></>}
             {!review && (
               <p>
                 Review how the engine interpreted your rules before using a
