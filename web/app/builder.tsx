@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { ArrowRight, Copy } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { defaultsFor } from "./audit";
+import { Custom } from "./custom";
 import catalog from "./starters.json";
 const { groups, starters } = catalog;
 
@@ -53,6 +54,7 @@ export function Builder({
   uid?: string;
   home: (result?: import("./research").Outcome) => void;
 }) {
+  const [editing, composing] = useState(false);
   const [search, find] = useState("");
   const source = duplicate?.execution_assumptions,
     cost = source?.cost_model,
@@ -126,7 +128,7 @@ export function Builder({
     choose("");
   }
   async function request() {
-    if (locked || busy || !db || !uid || !enabled) return;
+    if (editing || locked || busy || !db || !uid || !enabled) return;
     setBusy(true);
     setError("");
     try {
@@ -298,6 +300,10 @@ export function Builder({
               </p>
             )}
             <p>Choose an example or write your own rules. Changing examples keeps your market and costs.</p>
+            <fieldset disabled={busy} style={{padding:0,margin:0,border:0,minWidth:0}}>
+            <Custom toggle={composing} apply={text=>update({text,name:"Custom strategy · "+idea.market})}/>
+            </fieldset>
+            <details><summary style={{cursor:"pointer",fontWeight:600}}>Starter examples &amp; blank strategy</summary>
             <div className="templates">
               {starters.map((s, i) => (
                 <button
@@ -331,6 +337,7 @@ export function Builder({
               ].map(([label,text]) => <button key={label} type="button" className="btn"
                 onClick={() => update({name:text ? label : "",text})}>{label}</button>)}
             </div>
+            </details>
             <label>
               Strategy name
               <input
@@ -343,7 +350,7 @@ export function Builder({
             <label>
               Strategy description
               <textarea
-                placeholder="Describe your entry, exit, stop and risk. Review the interpretation before running." rows={5}
+                placeholder="Describe your entry, exit, stop and risk. Review the interpretation before running." rows={Math.min(16,Math.max(5,idea.text.split("\n").length))}
                 minLength={8}
                 required
                 maxLength={1500}
@@ -472,6 +479,7 @@ export function Builder({
                 </label>
               </>
             )}
+            {editing && <p role="status">Apply your custom rules or close the editor to use the current description.</p>}
             {error && <p role="alert">{error}</p>}
             {enabled ? (
               uid ? (
@@ -486,7 +494,7 @@ export function Builder({
                 ) : (
                   <button
                     className="btn primary"
-                    disabled={busy || (!!review && !accepted)}
+                    disabled={editing || busy || (!!review && !accepted)}
                   >
                     {busy
                       ? "Working…"
