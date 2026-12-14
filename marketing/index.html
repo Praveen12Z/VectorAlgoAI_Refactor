@@ -2551,6 +2551,18 @@ html{scroll-padding-top:88px}
 .goal-path h3{margin:12px 0 6px;font-size:20px;letter-spacing:-.02em}
 #direction p{color:#d2e0f6;font-size:15px;line-height:1.6;margin:0}
 @media(max-width:820px){.goal-title,.goal-path{grid-template-columns:1fr}.goal-title{gap:8px}.goal-path article{padding:19px}.goal-path article+article{border-left:0;border-top:1px solid #ffffff30}}
+</style><style>
+#quantOpen,#quantForm button{font:inherit;font-weight:600;cursor:pointer;border:1px solid #b5c8ec;background:white;color:#184da9;padding:12px 16px;border-radius:10px}
+#quantOpen:hover,#quantOpen[aria-expanded=true]{background:#e8efff}
+#quantForm{margin:14px auto 0;max-width:860px;background:white;border:1px solid #cddbf1;border-radius:14px;padding:22px;text-align:left;color:#142a4f}
+#quantForm label{font-weight:700;font-size:18px}
+#quantForm p{font-size:15px;margin:6px 0 12px}
+#quantForm div{display:flex;gap:10px;flex-wrap:wrap}
+#quantForm input{flex:1 1 230px;min-width:0;font:inherit;font-size:16px;border:1px solid #adbedb;border-radius:9px;padding:12px;color:#142a4f;background:white}
+#quantForm button{background:#2457d8;color:white;border:0}
+#quantForm button:disabled{opacity:.65}
+#quantForm [hidden]{display:none}
+#quantForm #quantStatus{margin-bottom:0;font-weight:600}
 </style></head>
 <body>
 <header id="va-head"><div class="va-bar"><a aria-label="VectorAlgoAI Home" class="brand" href="#top">
@@ -2614,7 +2626,12 @@ html{scroll-padding-top:88px}
 <article><div class="planTop"><h3>Explorer</h3></div><strong>Free</strong><p>Two saved backtests per account</p><ul><li>Review supported rules before running</li><li>Test with costs and a holdout</li><li>Reopen saved results and use Indicator Lab</li></ul><a href="https://app.vectoralgoai.com/">Start free →</a></article>
 <article class="trader"><div class="planTop"><h3>Trader</h3><span>Available now</span></div><strong>€18.99 <small>/ month</small></strong><p>Keep testing after your two free runs</p><ul><li>Everything in Explorer</li><li>Run and save additional backtests while subscribed</li><li>Test revised rules or costs as new saved runs</li></ul><a href="https://app.vectoralgoai.com/">Sign in to subscribe →</a></article>
 </div>
-<p class="planFine">Trader is billed monthly through Stripe. Cancel in Plan &amp; billing → Manage billing. Free accounts never upgrade automatically.</p><div class="later"><span><b>Coming later · Quant Pro</b>   Walk-forward testing is planned.</span><a href="mailto:info@vectoralgoai.com?subject=Quant%20Pro%20interest">Request early access ↗</a></div></div></section><section class="container sheet" id="data"><p class="kicker">Strategy builder</p><h2>Data coverage</h2><p>These are the history windows you can request. Actual coverage depends on the symbol. Intraday data can have gaps or missing volume.</p><table><thead><tr><th>Market</th><th>Data source</th><th>Timeframes</th><th>History available</th></tr></thead><tbody><tr><td>Indices</td><td>Yahoo Finance · Cash index proxies such as ^NDX for NAS100</td><td>15m<br/>1h / 4h<br/>Daily</td><td>Up to 60 days<br/>1 or 2 years<br/>1, 2, 5 or 10 years</td></tr><tr><td>Index futures</td><td>Yahoo Finance · Futures proxies including NQ and MNQ, not dated broker contracts</td><td>15m<br/>1h / 4h<br/>Daily</td><td>Up to 60 days<br/>1 or 2 years<br/>1, 2, 5 or 10 years</td></tr><tr><td>Commodities</td><td>Yahoo Finance · Futures proxies can differ from spot gold, silver and oil CFDs</td><td>15m<br/>1h / 4h<br/>Daily</td><td>Up to 60 days<br/>1 or 2 years<br/>1, 2, 5 or 10 years</td></tr><tr><td>Rates &amp; currencies</td><td>Yahoo Finance · Futures series for supported contracts</td><td>15m<br/>1h / 4h<br/>Daily</td><td>Up to 60 days<br/>1 or 2 years<br/>1, 2, 5 or 10 years</td></tr><tr><td>Forex &amp; crypto</td><td>Yahoo Finance · Currency and crypto pairs, prices vary by venue</td><td>15m<br/>1h / 4h<br/>Daily</td><td>Up to 60 days<br/>1 or 2 years<br/>1, 2, 5 or 10 years</td></tr><tr><td>Stocks &amp; ETFs</td><td>Yahoo Finance · Listed symbols such as AAPL and QQQ</td><td>15m<br/>1h / 4h<br/>Daily</td><td>Up to 60 days<br/>1 or 2 years<br/>1, 2, 5 or 10 years</td></tr></tbody></table></section>
+<p class="planFine">Trader is billed monthly through Stripe. Cancel in Plan &amp; billing → Manage billing. Free accounts never upgrade automatically.</p><div class="later"><span><b>Coming later · Quant Pro</b>   Walk-forward testing is planned.</span><button id="quantOpen" type="button" aria-expanded="false" aria-controls="quantForm">Request early access</button></div>
+<form id="quantForm" hidden>
+<label for="quantEmail">Quant Pro early access</label>
+<p id="quantHelp">Join the waitlist for a launch email. There’s no charge or subscription change.</p>
+<div><input id="quantEmail" type="email" placeholder="Your email address" maxlength="254" required autocomplete="email" aria-describedby="quantHelp"><button type="submit">Join waitlist</button></div>
+<p role="status" id="quantStatus"></p></form></div></section><section class="container sheet" id="data"><p class="kicker">Strategy builder</p><h2>Data coverage</h2><p>These are the history windows you can request. Actual coverage depends on the symbol. Intraday data can have gaps or missing volume.</p><table><thead><tr><th>Market</th><th>Data source</th><th>Timeframes</th><th>History available</th></tr></thead><tbody><tr><td>Indices</td><td>Yahoo Finance · Cash index proxies such as ^NDX for NAS100</td><td>15m<br/>1h / 4h<br/>Daily</td><td>Up to 60 days<br/>1 or 2 years<br/>1, 2, 5 or 10 years</td></tr><tr><td>Index futures</td><td>Yahoo Finance · Futures proxies including NQ and MNQ, not dated broker contracts</td><td>15m<br/>1h / 4h<br/>Daily</td><td>Up to 60 days<br/>1 or 2 years<br/>1, 2, 5 or 10 years</td></tr><tr><td>Commodities</td><td>Yahoo Finance · Futures proxies can differ from spot gold, silver and oil CFDs</td><td>15m<br/>1h / 4h<br/>Daily</td><td>Up to 60 days<br/>1 or 2 years<br/>1, 2, 5 or 10 years</td></tr><tr><td>Rates &amp; currencies</td><td>Yahoo Finance · Futures series for supported contracts</td><td>15m<br/>1h / 4h<br/>Daily</td><td>Up to 60 days<br/>1 or 2 years<br/>1, 2, 5 or 10 years</td></tr><tr><td>Forex &amp; crypto</td><td>Yahoo Finance · Currency and crypto pairs, prices vary by venue</td><td>15m<br/>1h / 4h<br/>Daily</td><td>Up to 60 days<br/>1 or 2 years<br/>1, 2, 5 or 10 years</td></tr><tr><td>Stocks &amp; ETFs</td><td>Yahoo Finance · Listed symbols such as AAPL and QQQ</td><td>15m<br/>1h / 4h<br/>Daily</td><td>Up to 60 days<br/>1 or 2 years<br/>1, 2, 5 or 10 years</td></tr></tbody></table></section>
 <section aria-labelledby="about-heading" class="founders-band" id="about">
 <div class="container founders-grid">
 <div>
@@ -2820,5 +2837,34 @@ const marketStatus = document.getElementById("market-loading-status");
 })();
 </script><script>
 (()=>{const target=new Map([['#workflow','platform'],['#evidence','demo'],['#trade-inspector','demo'],['#guide-mnq','guide-market']]).get(location.hash);if(target)location.replace('#'+target)})();
+</script><script>
+(()=>{
+ const trigger=document.getElementById('quantOpen'),form=document.getElementById('quantForm'),
+ email=document.getElementById('quantEmail'),status=document.getElementById('quantStatus'),submit=form.querySelector('button');
+ trigger.onclick=()=>{
+  form.hidden=!form.hidden;
+  trigger.setAttribute('aria-expanded',String(!form.hidden));
+  if(!form.hidden){if(!submit.disabled)email.focus({preventScroll:true});form.scrollIntoView({block:'nearest'})}
+ };
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  if(submit.disabled)return;
+  submit.disabled=true;email.readOnly=true;
+  status.textContent='Saving your request…';
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  try{
+   const r=await fetch('https://rkzqbfwwzwytowxbbyfm.supabase.co/rest/v1/rpc/request_quant_pro',{method:'POST',headers:{apikey:'sb_publishable_SAC7CdxiYEAvYmp33iKRGA_mi9Qg9hF','Content-Type':'application/json'},body:JSON.stringify({contact:email.value.trim()}),signal:controller.signal,credentials:'omit',redirect:'error'});
+   if(!r.ok||await r.json()!==true)throw Error();
+   form.querySelector('div').hidden=true;
+   email.value='';
+   document.getElementById('quantHelp').hidden=true;
+   status.textContent='You’re on the Quant Pro waitlist. We’ll email you when early access opens.';
+   trigger.textContent='On the waitlist';
+  }catch{
+   status.textContent='We couldn’t confirm your request. Check your email address and try again in a minute.';
+   submit.disabled=false;email.readOnly=false;
+  }finally{clearTimeout(timer)}
+ };
+})();
 </script></body>
 </html>
