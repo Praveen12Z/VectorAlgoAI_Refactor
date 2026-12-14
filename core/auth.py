@@ -53,7 +53,7 @@ class Subscription:
 
     @property
     def grants_access(self) -> bool:
-        return self.status in ACTIVE_SUBSCRIPTION_STATUSES
+        return self.status == "owner" or self.status in ACTIVE_SUBSCRIPTION_STATUSES
 
 
 class SupabaseAccessClient:

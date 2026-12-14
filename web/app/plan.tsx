@@ -4,6 +4,7 @@ import { CreditCard, ShieldCheck } from "lucide-react";
 type Tier = {
   uid: string;
   paid: boolean;
+  owner: boolean;
   left: number;
   manage: boolean;
   cancelling: boolean;
@@ -37,11 +38,12 @@ export function usePlan(db?: SupabaseClient, uid?: string) {
       ]);
       if (sub.error || used.error) throw Error();
       const status = sub.data?.status || "none",
-        paid = ["active", "trialing"].includes(status);
+        paid = ["active", "trialing", "owner"].includes(status);
       if (!c.signal.aborted)
         save({
           uid: id,
           paid,
+          owner: status === "owner",
           left: Math.max(0, 2 - used.data.length),
           manage: !["none", "canceled", "incomplete_expired"].includes(status),
           cancelling: !!sub.data?.cancel_at_period_end,
@@ -118,6 +120,15 @@ export function Plan({
             Retry
           </button>
         )}
+      </div>
+    );
+  if (tier.owner)
+    return (
+      <div className="tier">
+        <div>
+          <strong><ShieldCheck size={18} /> Owner account</strong>
+          <small>Full backtesting access · No free tests deducted</small>
+        </div>
       </div>
     );
   return (

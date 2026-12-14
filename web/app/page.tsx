@@ -301,7 +301,7 @@ export default function Page() {
             }}
           >
             <CreditCard size={18} />
-            {account.user ? "Plan & billing" : "Sign in"}
+            {plan.tier?.owner ? "Owner account" : account.user ? "Plan & billing" : "Sign in"}
           </button>
           <a className="nav" href="mailto:info@vectoralgoai.com">
             <ExternalLink size={16} />

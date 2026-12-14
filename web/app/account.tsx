@@ -30,9 +30,11 @@ export function useAccount(open: () => void) {
     }));
     setDb(client);
     let revision = 0;
+    let verifiedId: string | undefined;
     const { data } = client.auth.onAuthStateChange((event, session) => {
       const id = ++revision;
       if (!session) {
+        verifiedId = undefined;
         setUser(null);
         setChecking(false);
         return;
@@ -56,10 +58,13 @@ export function useAccount(open: () => void) {
             )
               throw Error();
             setUser(result.data.user);
-            if (event === "SIGNED_IN" || event === "INITIAL_SESSION") open();
+            // A focus event can confirm the same signed-in session.
+            if (verifiedId !== result.data.user.id) open();
+            verifiedId = result.data.user.id;
           } catch {
             if (id === revision) {
               setUser(null);
+              verifiedId = undefined;
               setFault(true);
             }
           } finally {
