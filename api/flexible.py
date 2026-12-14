@@ -4,6 +4,7 @@ import re
 import operator
 import pandas as pd
 import numpy as np
+from api.price_action import TERMS, EVENTS, analyze
 from core.indicators import wilder_atr, wilder_rsi
 from core.strategy_contract import attach_strategy_contract, rules_fingerprint
 
@@ -21,6 +22,8 @@ SIDES = ("long", "short")
 
 def operand(raw):
     token = raw.strip()
+    if token in TERMS:
+        return token
     if re.fullmatch(NUMBER, token):
         return float(token)
     if token in (
@@ -54,6 +57,9 @@ def conditions(expr):
     for group in re.split(r"\bor\b", expr):
         terms = []
         for term in re.split(r"\band\b", group):
+            if term.strip() in EVENTS:
+                terms.append([term.strip(), "==", 1.0])
+                continue
             parts = re.split(
                 r"(>=|<=|==|>|<|\bcrosses above\b|\bcrosses below\b|\babove\b|\bbelow\b)",
                 term,
@@ -148,6 +154,9 @@ def compile_rules(text, market, timeframe):
                     condition=dict(left="exit_" + side, op="==", right=1),
                 )
             )
+    used = sorted({t for k in (*SIDES, "exit_long", "exit_short") for group in spec.get(k, []) for a, _, b in group for t in (a,b) if t in TERMS})
+    if used:
+        spec["price_action_v1"] = used
     d = dict(
         name="Custom rules",
         market=market,
@@ -170,6 +179,8 @@ def compile_rules(text, market, timeframe):
         for k, v in fields.items()
         if k not in ("risk", "account")
     ]
+    if used:
+        statements.append(("Price action v1 · Signals at candle close. Zone levels start on the bar after confirmation. Latest zone per type. Supply/demand expire after first touch or 20 bars, support/resistance after a close through or 50 bars.", "execution"))
     statements.append(
         (
             "AND before OR. Signal on completed bar, fill at next open. One position. Skip conflicting entries. Stop before target on ambiguous bars. Close at sample end.",
@@ -204,8 +215,15 @@ def features(df, cfg):
     if not spec:
         return df
     df = df.copy()
+    used = spec.get("price_action_v1", [])
+    if used:
+        pa = analyze(df)
+        df = pd.concat([df, pa], axis=1)
     close = df.close
     cache = {"unit": pd.Series(1.0, index=df.index)}
+
+    for key in used:
+        cache[key] = df[key]
 
     def series(t):
         if isinstance(t, float):

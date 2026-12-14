@@ -17,6 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
+from api.price_action import scan
 from api.replay import snapshot
 from api.flexible import compile_rules, features as apply_flexible
 from core.ai_strategy_builder import build_strategy_from_text
@@ -393,7 +394,7 @@ class History(BaseModel):
 
 
 @app.post("/indicator-history")
-def history(body: History, user=user_dependency):
+def history(body: History, user=user_dependency, price_action: bool = False):
     try:
         symbol = normalize_market(body.market)
         if body.years > history_year_limit(body.timeframe):
@@ -404,6 +405,8 @@ def history(body: History, user=user_dependency):
         raise HTTPException(429, "Research service busy. Retry shortly.")
     try:
         frame = load_ohlcv(symbol, body.timeframe, body.years)
+        if price_action:
+            return {"rows": scan(frame), "source": str(frame.attrs.get("price_source", "Yahoo Finance")) + " · " + source_note(symbol)}
         bars = frame[["close", "open", "high", "low", "volume"]].copy()
         if len(bars) < 10 or bars.close.isna().any() or (bars.close <= 0).any():
             raise ValueError()

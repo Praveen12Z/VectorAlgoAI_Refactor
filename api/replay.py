@@ -2,6 +2,7 @@
 
 import pandas as pd
 
+from api.price_action import EVENTS, ZONES
 from core.backtester_adapter import _check_conditions, _get_val
 from core.session_rejection import rejection_features
 
@@ -52,10 +53,16 @@ def snapshot(df, cfg, fills):
             rules = cfg.raw["entry"][t["direction"]]
             row, before = df.iloc[s], df.iloc[s - 1] if s else None
             if _check_conditions(row, rules, before):
+                details = []
+                if cfg.raw.get("flex_v1", {}).get("price_action_v1"):
+                    details = ["Confirmed · " + e for e in EVENTS if row[e] == 1]
+                    for z in ZONES:
+                        if pd.notna(row[z+" low"]):
+                            details.append(f"{z.title()} · {row[z+' low']:.8g} to {row[z+' high']:.8g}")
                 return {
                     "entry": i,
                     "exit": j,
-                    "why": (
+                    "why": details + (
                         [r["statement"] for r in cfg.raw["strategy_contract"]["rules"]
                          if r["domain"] == "entry" and r["statement"].lower().startswith(t["direction"] + " ")]
                         if "flex_v1" in cfg.raw else [explain(r, row, before) for r in rules]
