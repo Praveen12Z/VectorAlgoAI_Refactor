@@ -330,7 +330,7 @@ def contract_gate_issues(strategy: dict[str, Any], require_approval: bool = Fals
 
     if not any(rule.get("domain") == "entry" and rule.get("status") == "executable" for rule in rules):
         issues.append("At least one executable entry trigger is required.")
-    if not any(rule.get("component") in {"atr_stop", "structural_stop", "signal_high_stop"} and rule.get("status") == "executable" for rule in rules):
+    if not any(rule.get("component") in {"atr_stop", "structural_stop", "signal_high_stop", "fixed_price_stop"} and rule.get("status") == "executable" for rule in rules):
         issues.append("An executable protective stop is required for risk-sized testing.")
 
     approval = contract.get("approval", {}) or {}

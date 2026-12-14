@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from functools import lru_cache
 from hashlib import sha256
 from threading import BoundedSemaphore
@@ -17,6 +18,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
 from api.replay import snapshot
+from api.flexible import compile_rules, features as apply_flexible
 from core.ai_strategy_builder import build_strategy_from_text
 from core.auth import AccessServiceError, AuthSession, SupabaseAccessClient
 from core.backtester_adapter import ExecutionCostModel
@@ -135,6 +137,15 @@ def compile_idea(idea):
         raise HTTPException(422, "Choose a supported market.")
     if idea.timeframe != "1d" and idea.years > 2:
         raise HTTPException(422, "Use daily bars for longer periods.")
+    if re.search(r"(?:^|[;\n])\s*(?:long|short)\s*:", idea.text, re.I):
+        try:
+            d = compile_rules(idea.text, idea.market, idea.timeframe)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        problems = contract_gate_issues(d)
+        if problems:
+            raise HTTPException(422, " ".join(problems)[:600])
+        return d
     try:
         s = build_strategy_from_text(idea.text)
         if any(s.get(k) and s[k] != getattr(idea, k) for k in ("market", "timeframe")):
@@ -196,7 +207,7 @@ def simulate(idea, d):
         or prices.index.has_duplicates
     ):
         raise ValueError("Invalid price history")
-    features = apply_all_indicators(prices, cfg)
+    features = apply_flexible(apply_all_indicators(prices, cfg), cfg)
     costs = ExecutionCostModel(idea.spread, idea.slippage, idea.commission)
     validation = run_chronological_validation(
         features, cfg, costs, holdout_pct=idea.holdout
@@ -368,7 +379,7 @@ def replay(body: Replay, user=user_dependency, db=db_dependency):
             prices.loc[pd.Timestamp(row["data_start"]) : pd.Timestamp(row["data_end"])],
             cfg,
         )
-        return {"snapshot": snapshot(df, cfg, row["trade_records"]), "original": False}
+        return {"snapshot": snapshot(apply_flexible(df, cfg), cfg, row["trade_records"]), "original": False}
     except Exception as e:
         raise HTTPException(422, "Historical candles unavailable for this test.") from e
     finally:

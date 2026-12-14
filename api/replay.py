@@ -55,7 +55,11 @@ def snapshot(df, cfg, fills):
                 return {
                     "entry": i,
                     "exit": j,
-                    "why": [explain(r, row, before) for r in rules],
+                    "why": (
+                        [r["statement"] for r in cfg.raw["strategy_contract"]["rules"]
+                         if r["domain"] == "entry" and r["statement"].lower().startswith(t["direction"] + " ")]
+                        if "flex_v1" in cfg.raw else [explain(r, row, before) for r in rules]
+                    ),
                 }
         except (KeyError, ValueError, TypeError, IndexError):
             return None
