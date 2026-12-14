@@ -343,7 +343,7 @@ export default function Page() {
         </header>
         <div className="wrap">
           {account.db && account.user && (page === 4 || page === 5) && (
-            <Plan key={account.user.id} db={account.db} plan={plan} />
+            <Plan key={account.user.id} db={account.db} plan={plan} email={account.user.email} />
           )}
           <div hidden={page !== 5 || !account.user}>
             <Builder

@@ -53,9 +53,11 @@ export function usePlan(db?: SupabaseClient, uid?: string) {
       if (!c.signal.aborted) fail(true);
     });
     window.addEventListener("focus", refresh);
+    window.addEventListener("pageshow", refresh);
     return () => {
       c.abort();
       window.removeEventListener("focus", refresh);
+      window.removeEventListener("pageshow", refresh);
     };
   }, [db, uid, attempt]);
   return { tier: tier?.uid === uid ? tier : undefined, failed, refresh };
@@ -63,7 +65,9 @@ export function usePlan(db?: SupabaseClient, uid?: string) {
 export function Plan({
   db,
   plan,
+  email,
 }: {
+  email?: string;
   db: SupabaseClient;
   plan: ReturnType<typeof usePlan>;
 }) {
@@ -122,11 +126,18 @@ export function Plan({
         )}
       </div>
     );
+  const identity = (
+    <small style={{ overflowWrap: "anywhere" }}>
+      Signed in as {email}
+      <button type="button" className="textbtn" onClick={refresh}>Refresh access</button>
+    </small>
+  );
   if (tier.owner)
     return (
       <div className="tier">
         <div>
           <strong><ShieldCheck size={18} /> Owner account</strong>
+          {identity}
           <small>Full backtesting access · No free tests deducted</small>
         </div>
       </div>
@@ -142,6 +153,7 @@ export function Plan({
               ? tier.left + " of 2 free backtests left"
               : "Free tests used"}
         </strong>
+        {identity}
         {!tier.paid && (
           <div className="slots">
             {[0, 1].map((i) => (
