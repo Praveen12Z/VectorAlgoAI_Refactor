@@ -125,3 +125,12 @@ test("reopen the exact older result while preserving user isolation", async () =
     [hash, "recent"],
   );
 });
+test("repair reports reject compound or out-of-scope edits and malformed evidence",()=>{
+  const read=(patch,extra={})=>owned([{user_id:"a",record_hash:"x",repair:{
+    version:2,conclusion:"review",trials:[],patch,...extra}}],"a")[0].repair;
+  assert.equal(read({cooldown:1}).patch.cooldown,1);
+  assert.equal(read({market:"NQ"}),undefined);
+  assert.equal(read({cooldown:1,zones:"strict"}),undefined);
+  assert.equal(read({text:"example"},{windows:[{}]}),undefined);
+  assert.equal(read({text:"example"},{diagnosis:[{}]}),undefined);
+});

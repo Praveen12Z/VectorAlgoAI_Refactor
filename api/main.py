@@ -176,9 +176,12 @@ def base_idea(idea):
 
 
 def digest(idea, contract, user, slots):
+    payload = [idea.model_dump(), contract, user.user_id, slots]
+    if idea.repair:
+        payload.append(["repair-v2", list(proposals(idea, contract))])
     return sha256(
         json.dumps(
-            [idea.model_dump(), contract, user.user_id, slots], sort_keys=True
+            payload, sort_keys=True
         ).encode()
     ).hexdigest()
 
@@ -245,7 +248,7 @@ def simulate(idea, d):
             variant_cfg = parse_strategy_yaml(yaml.safe_dump(variant_raw, sort_keys=False))
             return apply_flexible(apply_all_indicators(frame, variant_cfg), variant_cfg), variant_cfg
         try:
-            repair = investigate(idea, prices, validation, list(proposals(idea, d)), costs, build)
+            repair = investigate(idea, prices, validation, list(proposals(idea, d)), costs, build, features)
         except Exception:
             import logging
             logging.getLogger(__name__).exception("Repair unavailable")

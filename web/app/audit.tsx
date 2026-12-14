@@ -277,12 +277,24 @@ export function Audit({
       {run.repair && <section>
         <h2>Strategy repair</h2>
         <strong>{run.repair.conclusion}</strong>
+        {run.repair.diagnosis?.length ? <><h3>What happened during development</h3>
+          <ul>{run.repair.diagnosis.map((note,i)=><li key={i}>{note}</li>)}</ul></>:null}
         <p>Original rules preserved · {run.repair.trials.length} changes tested on development data.</p>
         {run.repair.trials.length>0 && <>
-          <p>Requires 30 trades, positive net return, profit factor of at least 1.10 and drawdown within 25%. A change must raise return without deepening drawdown. Highest eligible return wins.</p>
+          <p>Requires 30 trades, positive net return, profit factor of at least 1.10 and drawdown within 25%. A change must raise return without deepening drawdown. {run.repair.version===2?"We rank eligible changes by their median return improvement across three chronological windows.":"Highest eligible return wins."}</p>
           <div className="scroll"><table><thead><tr>{["Development","Net","Drawdown","Trades","Profit factor","Decision"].map(h=><th key={h}>{h}</th>)}</tr></thead>
           <tbody>{run.repair.trials.map(t=><tr key={t.label}><td>{t.label}</td><td>{metric(t.metrics??{},"total_return_pct","%")}</td><td>{metric(t.metrics??{},"max_drawdown_pct","%")}</td><td>{metric(t.metrics??{},"num_trades","")}</td><td>{metric(t.metrics??{},"profit_factor","")}</td><td>{run.repair?.selected===t.label?"Selected":t.reason}</td></tr>)}</tbody></table></div>
         </>}
+        {run.repair.version===2 && <details>
+          <summary>How the checks work</summary>
+          <p>We split development into three periods, starting each flat. Both strategies need ten trades per period. The change must earn a positive return and beat the original in at least two periods. We also check doubled costs and remove the best trade from net profit to see if the remaining trades still made money.</p>
+          <p>Only one candidate reaches the holdout. Both versions need 30 trades there. These are screening rules, not a guarantee of future performance.</p>
+          {run.repair.windows && <div className="scroll"><table>
+            <thead><tr><th>Net return</th><th>First third</th><th>Middle third</th><th>Last third</th><th>2× costs · full development</th></tr></thead>
+            <tbody>{[{label:"Original",windows:run.repair.windows,stress:undefined},...run.repair.trials].map(t=>t.windows && <tr key={t.label}><td>{t.label}</td>{t.windows.map((w,i)=><td key={i}>{metric(w,"total_return_pct","%")} · {metric(w,"num_trades","")} trades</td>)}<td>{metric(t.stress??{},"total_return_pct","%")}</td></tr>)}</tbody>
+          </table></div>}
+          {run.repair.data_sha256 && <small style={{overflowWrap:"anywhere"}}>Repair v2 · Price data SHA-256 · {run.repair.data_sha256}</small>}
+        </details>}
         {run.repair.selected && <h3>{run.repair.selected}</h3>}
         {run.repair.holdout && <Table rows={[["Original holdout",run.holdout_metrics],["Candidate holdout",run.repair.holdout],...(run.repair.stress?[["Candidate · 2× costs",run.repair.stress] as [string,Scores]]:[])]}/>}
         {run.repair.patch && run.execution_assumptions?.input && <button className="btn" onClick={()=>copy({...run,execution_assumptions:{...run.execution_assumptions,input:{...run.execution_assumptions!.input!,...run.repair!.patch,repair:false}}})}>Review candidate in builder</button>}

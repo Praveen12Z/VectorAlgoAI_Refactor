@@ -6,8 +6,8 @@ export type Run = {
   strategy_name: string;
   observations?: unknown;
   repair?: {
-    conclusion:string; selected?:string;
-    trials:{label:string;metrics?:Metrics;reason:string}[];
+    conclusion:string; selected?:string; version?:number; diagnosis?:string[]; data_sha256?:string; windows?:Metrics[];
+    trials:{label:string;metrics?:Metrics;reason:string;windows?:Metrics[];stress?:Metrics;median_gain?:number}[];
     holdout?:Metrics; stress?:Metrics;
     patch?:Partial<Pick<import("./builder").Idea,"cooldown"|"zones"|"text">>;
   };
@@ -41,6 +41,15 @@ function readReport(value:unknown): Run["repair"] {
   const r=value as Run["repair"];
   if (!r || typeof r.conclusion!=="string" || !Array.isArray(r.trials) ||
       r.trials.length>5 || !r.trials.every(t=>t && typeof t.label==="string" && typeof t.reason==="string")) return;
+  const windowsOK = (items?:Metrics[]) => items==null || (Array.isArray(items) && items.length===3 && items.every(m=>m && typeof m==="object"));
+  if ((r.diagnosis && (!Array.isArray(r.diagnosis) || !r.diagnosis.every(s=>typeof s==="string"))) ||
+      !windowsOK(r.windows) || r.trials.some(t=>!windowsOK(t.windows)) ||
+      (r.selected!=null && typeof r.selected!=="string") ||
+      (r.data_sha256!=null && typeof r.data_sha256!=="string")) return;
+  if (r.patch && (typeof r.patch!=="object" || Array.isArray(r.patch) || Object.keys(r.patch).length!==1 ||
+      (r.patch.text!==undefined && typeof r.patch.text!=="string") ||
+      (r.patch.zones!==undefined && !["standard","strict"].includes(r.patch.zones)) ||
+      (r.patch.cooldown!==undefined && ![1,3].includes(r.patch.cooldown)))) return;
   if (r.patch && !Object.keys(r.patch).every(k=>["zones","cooldown","text"].includes(k))) return;
   return r;
 }

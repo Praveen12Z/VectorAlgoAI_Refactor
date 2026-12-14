@@ -52,7 +52,7 @@ class TestRepair(unittest.TestCase):
     def test_strong_original_and_stress_failure(self):
         from api.repair import investigate
         from core.backtester_adapter import ExecutionCostModel
-        strong=dict(num_trades=60,profit_factor=1.5,total_return_pct=3,max_drawdown_pct=-5)
+        strong=dict(without_best=1,num_trades=60,profit_factor=1.5,total_return_pct=3,max_drawdown_pct=-5)
         weak=dict(strong,profit_factor=.8,total_return_pct=-1,max_drawdown_pct=-8)
         costs=ExecutionCostModel(.01)
         validation={"development":{"metrics":strong,"period":[1,2,70]},"holdout":{"metrics":weak}}
@@ -60,9 +60,43 @@ class TestRepair(unittest.TestCase):
         build=lambda p,f:(f,None)
         self.assertEqual(investigate(None,frame,validation,[("wait",{})],costs,build)["trials"],[])
         validation["development"]["metrics"]=weak
-        with patch("api.repair.score",side_effect=[strong,strong,weak]) as score:
+        with patch("api.repair.score",side_effect=[strong]+[weak]*3+[strong]*5+[weak]) as score:
             r=investigate(None,frame,validation,[("wait",{"cooldown":1})],costs,build)
-            self.assertEqual([len(c.args[0]) for c in score.call_args_list],[70,30,30])
+            self.assertEqual([len(c.args[0]) for c in score.call_args_list],[70,23,23,24,23,23,24,70,30,30])
             self.assertEqual(score.call_args_list[-1].args[2].spread_points,.02)
             self.assertNotIn("patch",r)
             self.assertIn("double costs",r["conclusion"])
+    def test_isolated_windfall_and_sparse_windows(self):
+        from api.repair import stability
+        def m(n,x):
+            return dict(num_trades=n,total_return_pct=x)
+        base=[m(15,-1)]*3
+        self.assertIsNone(stability(base,[m(15,100),m(15,-2),m(15,-3)])[1])
+        self.assertIsNone(stability(base,[m(15,1),m(15,1),m(9,1)])[1])
+        self.assertEqual(stability(base,[m(15,1),m(15,1),m(15,-1)])[1],2)
+
+    def test_concentration_and_sparse_original(self):
+        from api.repair import investigate
+        from core.backtester_adapter import ExecutionCostModel
+        strong=dict(without_best=10,num_trades=60,profit_factor=1.5,total_return_pct=3,max_drawdown_pct=-5)
+        weak=dict(strong,profit_factor=.8,total_return_pct=-1,max_drawdown_pct=-8)
+        v={"development":{"metrics":weak,"period":[1,2,70]},"holdout":{"metrics":dict(weak,num_trades=3)}}
+        args=(None,pd.DataFrame({"n":range(100)}),v,[("wait",{"cooldown":1})],ExecutionCostModel(.01),lambda p,f:(f,None))
+        with patch("api.repair.score",return_value=dict(strong,without_best=-1)):
+            r=investigate(*args)
+            self.assertNotIn("selected",r)
+            self.assertIn("One trade",r["trials"][0]["reason"])
+        with patch("api.repair.score",side_effect=[strong]+[weak]*3+[strong]*5):
+            r=investigate(*args)
+            self.assertNotIn("patch",r)
+            self.assertIn("fair comparison",r["conclusion"])
+
+    def test_zone_funnel(self):
+        from api.price_action import analyze
+        f=pd.DataFrame(dict(open=100.,high=101.,low=99.,close=100.),index=pd.date_range("2025",periods=60,freq="h"))
+        f.iloc[19]=[100,106,100,105]
+        s=analyze(f,"standard")
+        self.assertTrue((s["_zone_ready"]>=s["_zone_base"]).all())
+        self.assertTrue((s["_zone_base"]>=s["supply formed"]+s["demand formed"]).all())
+        self.assertEqual(s["demand formed"].iloc[19],1)
+        self.assertEqual(s["_zone_base"].iloc[20],0)
