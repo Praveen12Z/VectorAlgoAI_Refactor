@@ -1,4 +1,5 @@
 """Small, opt-in, deterministic search. Never retry after inspecting the holdout."""
+from api.pairs import confirmations, schedule
 from hashlib import sha256
 import math
 from statistics import median
@@ -35,10 +36,14 @@ def entry_changes(text):
 def proposals(idea, raw):
     # Review the whole bounded menu before inspecting development prices.
     seen = set()
-    for label, patch in _options(idea, raw):
+    labels = set()
+    for number, (label, patch) in enumerate(_options(idea, raw), 1):
         key = tuple(patch.items())
         if key not in seen:
             seen.add(key)
+            if label in labels:
+                label += f" (option {number})"
+            labels.add(label)
             yield label, patch
 
 
@@ -51,6 +56,8 @@ def _options(idea, raw):
         yield "Use " + mode + " zones", {"zones": mode}
     if spec:
         yield from entry_changes(idea.text)
+        if getattr(idea, "paired", False):
+            yield from confirmations(idea)
     for bars in (1, 3):
         if bars > idea.cooldown:
             yield f"Wait {bars} bar(s) after a stop", {"cooldown": bars}
@@ -192,13 +199,13 @@ def prioritize(idea, segment, development, original, changes, build, minimum):
         else:
             try:
                 frame, _ = build(patch, development.copy())
-                revised = opportunities(frame, idea.session)
+                revised = opportunities(frame, patch.get("session", idea.session))
             except (ValueError, ArithmeticError):
                 notes.append(f"{label} · unavailable on development data.")
                 continue
             added, removed = len(revised-signals), len(signals-revised)
             notes.append(f"{label} · {added} new signals, {removed} removed in session.")
-            if not (added or removed) or (scarce and not added):
+            if not revised or not (added or removed) or (scarce and not added):
                 skipped.append(label)
                 continue
             priority = 2
@@ -212,21 +219,34 @@ def prioritize(idea, segment, development, original, changes, build, minimum):
     return [(label, patch) for _, _, label, patch in ranked[:5]], notes
 
 
-def select(development, original, changes, costs, build, minimum=0, sparse=False):
+def select(development, original, changes, costs, build, minimum=0, sparse=False, paired_text=None):
     """build only gets the development slice here. No holdout metrics available."""
     trials, eligible = [], []
     baseline = None
-    for label, patch in changes:
+    queue = [(label, patch, ()) for label, patch in changes]
+    if paired_text:
+        queue.extend(schedule(paired_text, changes))
+    for label, patch, parents in queue:
+        entry = dict(label=label)
+        trials.append(entry)
+        if parents:
+            entry["parents"] = list(parents)
+            if any("metrics" not in trials[i] for i in parents):
+                entry["reason"] = "One component could not be scored"
+                continue
         try:
             frame, cfg = build(patch, development.copy())
             m = score(frame, cfg, costs)
         except (ValueError, ArithmeticError):
-            trials.append(dict(label=label, reason="Unsupported on this history"))
+            entry["reason"] = "Unsupported on this history"
             continue
-        entry = dict(label=label, metrics=m)
+        entry["metrics"] = m
         if minimum:
             entry["shortfall"] = max(0, minimum - m["num_trades"])
-        trials.append(entry)
+        if parents:
+            components = [trials[i]["metrics"] for i in parents]
+            entry["return_gain_pp"] = m["total_return_pct"] - max(x["total_return_pct"] for x in components)
+            entry["drawdown_change_pp"] = abs(m["max_drawdown_pct"]) - min(abs(x["max_drawdown_pct"]) for x in components)
         if sparse:
             if m["num_trades"] <= original["num_trades"]:
                 entry["reason"] = "No additional closed trades"
@@ -244,6 +264,12 @@ def select(development, original, changes, costs, build, minimum=0, sparse=False
             entry["reason"] = ("Too few trades" if m["num_trades"] < MIN_SCORABLE_TRADES
                                else "Failed evidence thresholds" if not qualifies(m)
                                else "Lower return or deeper drawdown")
+            continue
+        if parents and any(x["num_trades"] < MIN_SCORABLE_TRADES for x in components):
+            entry["reason"] = "Too few trades in an individual change for comparison"
+            continue
+        if parents and not all(improves(m, x) for x in components):
+            entry["reason"] = "Pair did not beat both individual changes within their drawdowns"
             continue
         if m["without_best"] <= 0:
             entry["reason"] = "One trade accounts for the gain"
@@ -267,7 +293,7 @@ def select(development, original, changes, costs, build, minimum=0, sparse=False
 
 def investigate(idea, prices, validation, changes, costs, build, features=None, trace=None):
     dev = validation["development"]["metrics"]
-    report = dict(version=4, trials=[], diagnosis=diagnosis(validation["development"]))
+    report = dict(version=5, trials=[], diagnosis=diagnosis(validation["development"]))
     report["data_sha256"] = sha256(prices.to_csv(float_format="%.17g", lineterminator="\n").encode()).hexdigest()
     if features is not None and re.search(r"\b(supply|demand)\b",idea.text,re.I):
         development = features.iloc[:validation["development"]["period"][2]]
@@ -307,6 +333,8 @@ def investigate(idea, prices, validation, changes, costs, build, features=None, 
         return dict(report, conclusion=message)
     if not costs.enabled:
         return finish("Include trading costs before testing changes.")
+    paired_text = idea.text if getattr(idea, "paired", False) else None
+    report["paired"] = bool(paired_text)
     sparse = dev["num_trades"] < MIN_SCORABLE_TRADES
     if sparse or not qualifies(dev) or dev["num_trades"] < minimum:
         if cut > MIN_SCORABLE_TRADES and len(prices) <= 5000 and changes:
@@ -320,7 +348,7 @@ def investigate(idea, prices, validation, changes, costs, build, features=None, 
             return finish("Repair supports up to 5,000 bars. Original result preserved.")
         if cut <= MIN_SCORABLE_TRADES or not changes:
             return finish("Too few development trades for comparison. Check the history and supported changes.")
-        report["trials"], _, _ = select(prices.iloc[:cut], dev, changes, costs, build, minimum, sparse=True)
+        report["trials"], _, _ = select(prices.iloc[:cut], dev, changes, costs, build, minimum, sparse=True, paired_text=paired_text)
         return finish("Too few original trades for a reliable comparison. Development only. No repair chosen or tested on later data.")
     if qualifies(dev) and dev["num_trades"] >= minimum:
         later = validation["holdout"]["metrics"]
@@ -337,11 +365,12 @@ def investigate(idea, prices, validation, changes, costs, build, features=None, 
         return finish("The repair preview supports up to 5,000 bars. Original result preserved.")
     if not changes:
         return finish("No supported single change is available for this setup.")
-    report["trials"], selected, report["windows"] = select(prices.iloc[:cut], dev, changes, costs, build, minimum)
+    report["trials"], selected, report["windows"] = select(prices.iloc[:cut], dev, changes, costs, build, minimum, paired_text=paired_text)
     if not selected:
         return finish("No change passed all development checks. Keep the original unchanged.")
     _, label, patch, metrics = selected
     report["selected"] = label
+    report["selected_index"] = next(i for i,t in enumerate(report["trials"]) if t["label"] == label)
     # Freeze before accessing later bars. Warm indicators on prior bars as in validation.
     full, cfg = build(patch, prices.copy())
     later = full.iloc[cut:]

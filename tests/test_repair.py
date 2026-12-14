@@ -5,7 +5,7 @@ import pandas as pd
 from api.main import Idea, compile_idea, simulate
 from api.repair import proposals
 
-def run_fixture(mode="recover",enable=True,n=400):
+def run_fixture(mode="recover",enable=True,n=400,paired=False):
     # Synthetic candles designed to hit a 1.5R target but miss 2R.
     i=np.arange(n)
     good=(i%5<3)
@@ -15,10 +15,10 @@ def run_fixture(mode="recover",enable=True,n=400):
         good[:]=False
     prices=pd.DataFrame(dict(open=100.,high=np.where(good,101.7,100.3),
         low=np.where(good,99.9,98.9),close=100.1,volume=100),
-        index=pd.date_range("2025",periods=n,freq="h",tz="UTC"))
-    idea=Idea(name="Fixture",market="NAS100",timeframe="1h",years=1,holdout=30,
+        index=pd.date_range("2025",periods=n,freq="D" if paired else "h",tz="UTC"))
+    idea=Idea(name="Fixture",market="NAS100",timeframe="1d" if paired else "1h",years=1,holdout=30,
               text="Long: close > open; Stop: 1 points; Target: 2R; Risk: 0.1%; Account: 25000",
-              spread=.01,commission=0,slippage=0,repair=enable)
+              spread=.01,commission=0,slippage=0,repair=enable,paired=paired)
     with patch("api.main.load_ohlcv",return_value=prices) as loader:
         result=simulate(idea,compile_idea(idea))
         loader.assert_called_once()
@@ -203,3 +203,17 @@ class TestRepair(unittest.TestCase):
             reports.append((r["trials"],r["diagnosis"]))
             self.assertEqual(r["trials"][0]["shortfall"],1)
         self.assertEqual(*reports)
+
+    def test_pair_acceptance_and_rejection_on_synthetic_prices(self):
+        normal = run_fixture(paired=True)
+        changed = run_fixture("reject", paired=True)
+        original = run_fixture(enable=False, paired=True)
+        self.assertEqual(normal["trade_records"], original["trade_records"])
+        r, rejected = [record["regime_analysis"]["repair_v1"] for record in (normal, changed)]
+        self.assertEqual(r["selected"],rejected["selected"])
+        self.assertEqual(r["trials"],rejected["trials"])
+        self.assertEqual(r["patch"]["cooldown"],1)
+        self.assertIn("Target: 1.5R",r["patch"]["text"])
+        self.assertGreater(r["stress"]["total_return_pct"],0)
+        self.assertNotIn("patch",rejected)
+        self.assertNotIn("stress",rejected)

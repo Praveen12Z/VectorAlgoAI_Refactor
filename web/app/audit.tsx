@@ -279,11 +279,15 @@ export function Audit({
         <strong>{run.repair.conclusion}</strong>
         {run.repair.diagnosis?.length ? <><h3>What happened during development</h3>
           <ul>{run.repair.diagnosis.map((note,i)=><li key={i}>{note}</li>)}</ul></>:null}
-        <p>Original rules preserved · {run.repair.trials.length} changes tested on development data.</p>
+        <p>Original rules preserved · {run.repair.trials.length} variations reviewed on development data.</p>
+        {run.repair.paired===true && <p>A pair must earn more than either change alone with no deeper drawdown than either. Differences below are in percentage points (pp). Positive drawdown differences mean more risk.</p>}
         {run.repair.trials.length>0 && <>
           {run.repair.exploratory?<p>Compare trade counts only. No candidate can advance from this sample.</p>:<p>Requires 30 trades, positive net return, profit factor of at least 1.10 and drawdown within 25%. A change must raise return without deepening drawdown. {(run.repair.version??1)>=2?"We rank eligible changes by their median return improvement across three chronological windows.":"Highest eligible return wins."}</p>}
           <div className="scroll"><table><thead><tr>{["Development","Net","Drawdown","Trades","Trades/week","Profit factor","Decision"].map(h=><th key={h}>{h}</th>)}</tr></thead>
-          <tbody>{run.repair.trials.map((t,i)=><tr key={i}><td>{t.label}</td><td>{metric(t.metrics??{},"total_return_pct","%")}</td><td>{metric(t.metrics??{},"max_drawdown_pct","%")}</td><td>{metric(t.metrics??{},"num_trades","")}</td><td>{run.repair?.weeks && typeof t.metrics?.num_trades==="number"?(t.metrics.num_trades/run.repair.weeks).toFixed(2):"—"}</td><td>{metric(t.metrics??{},"profit_factor","")}</td><td>{run.repair?.selected===t.label?"Selected":t.reason}{typeof t.shortfall==="number"&&t.shortfall>0&&<div>{t.shortfall} trades short of target</div>}</td></tr>)}</tbody></table></div>
+          <tbody>{run.repair.trials.map((t,i)=><tr key={i}><td>{i+1}. {t.label}
+          {t.parents && <div><b>Pair of {t.parents[0]+1} and {t.parents[1]+1}</b>
+            {typeof t.return_gain_pp==="number"&&typeof t.drawdown_change_pp==="number"&&<div>Return vs higher return {t.return_gain_pp.toFixed(2)} pp<br/>Drawdown vs smaller drawdown {t.drawdown_change_pp.toFixed(2)} pp</div>}</div>}
+          </td><td>{metric(t.metrics??{},"total_return_pct","%")}</td><td>{metric(t.metrics??{},"max_drawdown_pct","%")}</td><td>{metric(t.metrics??{},"num_trades","")}</td><td>{run.repair?.weeks && typeof t.metrics?.num_trades==="number"?(t.metrics.num_trades/run.repair.weeks).toFixed(2):"—"}</td><td>{metric(t.metrics??{},"profit_factor","")}</td><td>{run.repair?.selected===t.label?"Selected":t.reason}{typeof t.shortfall==="number"&&t.shortfall>0&&<div>{t.shortfall} trades short of target</div>}</td></tr>)}</tbody></table></div>
         </>}
         {(run.repair.version??1)>=2 && <details>
           <summary>How the checks work</summary>
@@ -297,7 +301,7 @@ export function Audit({
         </details>}
         {run.repair.selected && <h3>{run.repair.selected}</h3>}
         {run.repair.holdout && <Table rows={[["Original holdout",run.holdout_metrics],["Candidate holdout",run.repair.holdout],...(run.repair.stress?[["Candidate · 2× costs",run.repair.stress] as [string,Scores]]:[])]}/>}
-        {run.repair.patch && run.execution_assumptions?.input && <button className="btn" onClick={()=>copy({...run,execution_assumptions:{...run.execution_assumptions,input:{...run.execution_assumptions!.input!,...run.repair!.patch,repair:false}}})}>Review candidate in builder</button>}
+        {run.repair.patch && run.execution_assumptions?.input && <button className="btn" onClick={()=>copy({...run,execution_assumptions:{...run.execution_assumptions,input:{...run.execution_assumptions!.input!,...run.repair!.patch,repair:false,paired:false}}})}>Review candidate in builder</button>}
         <p>Repeated experiments can fit historical noise. A fresh period is required for confirmation.</p>
       </section>}
       <div className="between">

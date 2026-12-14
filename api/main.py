@@ -73,6 +73,7 @@ class Idea(BaseModel):
     commission: float = Field(ge=0, le=10000)
     holdout: int = Field(ge=20, le=40)
     repair: bool = False
+    paired: bool = False
     min_weekly: int = Field(0, ge=0, le=100, strict=True)
     cooldown: int = Field(0, ge=0, le=100)
     session: Literal["Any","London","New York","Tokyo"] = "Any"
@@ -179,7 +180,7 @@ def base_idea(idea):
 def digest(idea, contract, user, slots):
     payload = [idea.model_dump(), contract, user.user_id, slots]
     if idea.repair:
-        payload.append(["repair-v4", list(proposals(idea, contract))])
+        payload.append(["repair-v5", list(proposals(idea, contract))])
     return sha256(
         json.dumps(
             payload, sort_keys=True
@@ -203,6 +204,8 @@ def review(idea: Idea, user=user_dependency, db=db_dependency):
     slots = allowance(db, user)
     c = d["strategy_contract"]
     options = [label for label, _ in proposals(idea, d)] if idea.repair else []
+    if idea.repair and idea.paired:
+        options.append("Test up to three compatible pairs of the listed changes after testing each modification separately.")
     return {
         "review": digest(idea, d, user, slots),
         "remaining": None if slots is None else len(slots),

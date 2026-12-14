@@ -6,11 +6,11 @@ export type Run = {
   strategy_name: string;
   observations?: unknown;
   repair?: {
-    weeks?:number; min_weekly?:number; exploratory?:boolean;
+    paired?:boolean; selected_index?:number; weeks?:number; min_weekly?:number; exploratory?:boolean;
     conclusion:string; selected?:string; version?:number; diagnosis?:string[]; data_sha256?:string; windows?:Metrics[];
-    trials:{label:string;shortfall?:number;metrics?:Metrics;reason:string;windows?:Metrics[];stress?:Metrics;median_gain?:number}[];
+    trials:{label:string;parents?:[number,number];return_gain_pp?:number;drawdown_change_pp?:number;shortfall?:number;metrics?:Metrics;reason:string;windows?:Metrics[];stress?:Metrics;median_gain?:number}[];
     holdout?:Metrics; stress?:Metrics;
-    patch?:Partial<Pick<import("./builder").Idea,"cooldown"|"zones"|"text">>;
+    patch?:Partial<Pick<import("./builder").Idea,"cooldown"|"zones"|"text"|"session">>;
   };
   source_text?: string;
   execution_assumptions?: {
@@ -41,17 +41,33 @@ const reserved = ["trial-run-1", "trial-run-2"];
 function readReport(value:unknown): Run["repair"] {
   const r=value as Run["repair"];
   if (!r || typeof r.conclusion!=="string" || !Array.isArray(r.trials) ||
-      r.trials.length>5 || !r.trials.every(t=>t && typeof t.label==="string" && typeof t.reason==="string")) return;
+      r.trials.length>(r.version===5&&r.paired===true?8:5) || !r.trials.every(t=>t && typeof t.label==="string" && typeof t.reason==="string")) return;
   const windowsOK = (items?:Metrics[]) => items==null || (Array.isArray(items) && items.length===3 && items.every(m=>m && typeof m==="object"));
   if ((r.diagnosis && (!Array.isArray(r.diagnosis) || !r.diagnosis.every(s=>typeof s==="string"))) ||
       !windowsOK(r.windows) || r.trials.some(t=>!windowsOK(t.windows)) ||
       (r.selected!=null && typeof r.selected!=="string") ||
       (r.data_sha256!=null && typeof r.data_sha256!=="string")) return;
-  if (r.patch && (typeof r.patch!=="object" || Array.isArray(r.patch) || Object.keys(r.patch).length!==1 ||
+  const paired=r.version===5&&r.paired===true;
+  const singles=r.trials.filter(t=>!t.parents).length;
+  if(singles>5||r.trials.length-singles>3)return;
+  for(const [i,t] of r.trials.entries()){
+    if(t.parents!==undefined){
+      if(!paired||!Array.isArray(t.parents)||t.parents.length!==2||
+          !t.parents.every(n=>Number.isInteger(n)&&n>=0&&n<i&&!r.trials[n].parents)||
+          t.parents[0]>=t.parents[1])return;
+    }
+  }
+  const chosen=r.selected_index;
+  if(chosen!==undefined&&(!Number.isInteger(chosen)||r.trials[chosen]?.label!==r.selected))return;
+  const pairChosen=paired&&chosen!==undefined&&!!r.trials[chosen]?.parents;
+  if(r.version===5&&r.patch&&(chosen===undefined||!r.selected||r.exploratory||!r.holdout||!r.stress))return;
+  if (r.patch && (typeof r.patch!=="object" || Array.isArray(r.patch) || Object.keys(r.patch).length<1 ||
+      Object.keys(r.patch).length>(pairChosen?2:1) ||
+      (r.patch.session!==undefined&&(!paired||!["London","New York","Tokyo"].includes(r.patch.session))) ||
       (r.patch.text!==undefined && typeof r.patch.text!=="string") ||
       (r.patch.zones!==undefined && !["standard","strict","early"].includes(r.patch.zones)) ||
       (r.patch.cooldown!==undefined && ![1,3].includes(r.patch.cooldown)))) return;
-  if (r.patch && !Object.keys(r.patch).every(k=>["zones","cooldown","text"].includes(k))) return;
+  if (r.patch && !Object.keys(r.patch).every(k=>["zones","cooldown","text","session"].includes(k))) return;
   return r;
 }
 export function owned(rows: (Omit<Run,"repair">&{repair?:unknown})[], uid: string):Run[] {
