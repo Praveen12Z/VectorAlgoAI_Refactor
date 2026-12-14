@@ -29,7 +29,7 @@ function metric(m: Scores, k: string, suffix: string) {
 function Table({ rows }: { rows: [string, Scores][] }) {
   return (
     <>
-    {rows.map(([name,m])=>typeof m?.num_trades==="number"&&m.num_trades<30?<p key={name} style={{color:"#884615"}}><strong>{name} · {m.num_trades} trades.</strong> Fewer than 30 trades. Treat this sample as preliminary.</p>:null)}
+    {rows.map(([name,m])=>typeof m?.num_trades==="number"&&m.num_trades<30?<p key={name} style={{color:"#884615"}}><strong>{name} · {m.num_trades} {m.num_trades===1?"trade":"trades"}.</strong> Fewer than 30 trades. Treat this sample as preliminary.</p>:null)}
     <div className="scroll">
       <table>
         <thead>

@@ -1,4 +1,5 @@
 "use client";
+import { Diagnosis } from "./diagnosis-panel";
 import { Audit } from "./audit";
 import { Journal } from "./journal";
 import { useEffect, useState, type FormEvent } from "react";
@@ -483,6 +484,7 @@ function Saved({
               );
             })}
           </div>
+          <Diagnosis key={run.id+sample} metrics={metrics??{}} period={sample==="full_metrics"?"Full test":sample==="development_metrics"?"Development":"Holdout"}/>
           {Array.isArray(run.observations) && run.observations.length > 0 && (
             <section>
               <details>

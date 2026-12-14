@@ -1054,3 +1054,15 @@ main {
 .paInfo div{text-transform:capitalize}
 .build .paBar input{min-width:0;accent-color:#225be9}
 @media(max-width:600px){.build .pricePanel{padding:10px}.build .paChart{padding:6px}.build .paBar button{width:44px;min-width:44px}.paLegend span{width:46%}.build .pricePanel select{width:100%;min-width:0}}
+.vaDiagnosis h3{margin:20px 0 12px;font-size:16px}
+.vaDiagnosis ul{padding:14px 18px 14px 32px;background:#f0f5ff;border-left:3px solid #3265ce;border-radius:8px;line-height:1.6}
+.vaDiagnosis li+li{margin-top:5px}
+.vaCounts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.vaCounts div{padding:13px;border:1px solid #dfe7ef;border-radius:10px;font-size:13px;color:#425675}
+.vaCounts strong{display:block;color:#112950;font-size:21px;margin-top:5px}
+.vaBlocks{display:flex;flex-wrap:wrap;gap:8px}
+.vaBlocks span{background:#edf5f7;border-radius:6px;padding:8px;font-size:13px}
+.vaDiagnosis summary{cursor:pointer;margin-top:16px;color:#204ba9;font-weight:650}
+.vaDiagnosis .scroll{overflow:auto;max-height:340px}
+.vaDiagnosis table{min-width:460px;width:100%}
+@media(max-width:700px){.vaCounts{grid-template-columns:1fr 1fr}.vaDiagnosis{padding:14px}}
