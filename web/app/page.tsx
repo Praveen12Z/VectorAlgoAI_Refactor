@@ -41,7 +41,7 @@ import { Guest } from "./audit";
 import type { Run } from "./research";
 import { Builder } from "./builder";
 import { Account, useAccount } from "./account";
-import { CircleUserRound } from "lucide-react";
+import { CircleUserRound, MessagesSquare } from "lucide-react";
 import ledger from "./ledger.json";
 import { date, signed, number, summarize, type Trade } from "./model";
 
@@ -271,6 +271,7 @@ export default function Page() {
           );
         })}
         <div className="navTitle">Practice &amp; help</div>
+        <a className="nav" href="/forum.html"><MessagesSquare size={18} /> Feedback forum</a>
         <button
           className={"nav " + (page === 2 ? "current" : "")}
           onClick={() => navigate(2)}

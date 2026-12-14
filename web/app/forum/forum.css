@@ -1,0 +1,21 @@
+.feedbackBoard{max-width:870px;margin:auto;padding:0 16px 70px;overflow-wrap:anywhere}
+.feedbackBoard nav,.feedbackBoard .tools,.feedbackBoard .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.feedbackBoard nav{padding:22px 0;font-weight:600}
+.feedbackBoard nav a:first-child{margin-right:auto;font-size:19px;font-weight:850}
+.feedbackBoard nav span,.feedbackBoard .actions button{color:#2454d4;font-weight:700}
+.feedbackBoard .intro{background:linear-gradient(115deg,#112448,#114e72);padding:clamp(22px,5vw,40px);border-radius:20px;color:white;margin-bottom:22px}
+.feedbackBoard .intro svg{color:#53e6d5}
+.feedbackBoard h1{color:white;font-size:clamp(26px,5vw,38px);margin:10px 0}
+.feedbackBoard h2{font-size:19px;letter-spacing:-.4px;font-weight:700;margin:7px 0}
+.feedbackBoard .tools{margin:18px 0;gap:6px}
+.feedbackBoard .tools h2{margin-right:auto}
+.feedbackBoard article{background:white;border:1px solid #dfe6f2;border-radius:16px;padding:20px;margin:14px 0}
+.feedbackBoard p{white-space:pre-wrap;line-height:1.6;color:#415572}
+.feedbackBoard .intro p{color:#e1efff;max-width:60ch;font-size:16px}
+.feedbackBoard small{color:#50627d}
+.feedbackBoard b{display:inline-block;background:#e8f0ff;color:#254eb7;border-radius:8px;padding:4px 10px;margin-right:6px}
+.feedbackBoard .actions:not(:empty){margin-top:16px}
+.feedbackBoard form,.feedbackBoard label{display:grid;gap:10px;min-width:0;margin-top:8px}
+.feedbackBoard :is(input,textarea,select){border-radius:9px;border:1px solid #b9c9de;padding:11px;width:100%;font-size:16px}
+.feedbackBoard [role=alert]{color:#a11636}
+.feedbackBoard [role=status]{color:#006958}

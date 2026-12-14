@@ -161,7 +161,7 @@ export function Account({
     </section>
   );
 }
-function Login({ db }: { db: SupabaseClient }) {
+export function Login({ db }: { db: SupabaseClient }) {
   const [email, setEmail] = useState(""),
     [code, setCode] = useState(""),
     [sent, setSent] = useState(false),
