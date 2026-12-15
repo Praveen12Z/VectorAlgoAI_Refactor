@@ -1,0 +1,5 @@
+# MNQ 05 • Bollinger iteration
+
+Reused [Experiment 04](../bands/README.md) outside setup, 75-point target and $120 planned loss budget. Reproduced the original filtered daily series exactly. Ten initial changes plus one follow-up combination. Clip brings the stop inside the confirmation candle when necessary to fit the budget instead of skipping the entry. Squeeze requires pre-break volatility at or below its trailing 20-value first quartile and two successive increases in 20-bar standard deviation. The combination was selected retrospectively. Its 49 trades earned $957 net over 101 days, including 54 idle dates. This fell to $822 at doubled costs. Neither sample is fresh.
+
+Trend uses the latest completed quarter-hour close versus one hour earlier. Volume uses the prior 20-bar median. London denotes 03:00–09:30 Eastern, New York 09:30–16:00. Double and partial use two contracts with combined risk capped. Partial tests a 25-point first exit and trailing second leg. Other changes use one contract. Run `python -m scripts.mnq_band_iteration <September-minute-export> <December-chart-json> docs/mnq/iteration` with the previous baseline CSV present.
