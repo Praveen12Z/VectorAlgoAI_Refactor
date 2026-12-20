@@ -1,4 +1,6 @@
 (()=>{
+ // The shared consent cookie is only valid on the production domain.
+ if(!['vectoralgoai.com','www.vectoralgoai.com','app.vectoralgoai.com'].includes(location.hostname))return;
  const lab=location.hostname==='app.vectoralgoai.com';
  const get=k=>document.cookie.split('; ').find(x=>x.startsWith(k+'='))?.slice(k.length+1);
  const set=(k,v,age)=>document.cookie=k+'='+v+'; Max-Age='+age+'; Domain=vectoralgoai.com; Path=/; Secure; SameSite=Lax';
@@ -46,3 +48,4 @@
  for(const ev of ['pointerdown','keydown','scroll','visibilitychange'])document.addEventListener(ev,()=>{active=Date.now();if(!document.hidden&&get('va_opt')==='yes'&&(!get('va_visit')||loaded!==get('va_visit')))start()},{passive:true});
  setInterval(()=>{if(!document.hidden&&Date.now()-active<240000)send('pulse')},60000);
 })();
+
