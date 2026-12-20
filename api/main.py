@@ -51,6 +51,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "https://app.vectoralgoai.com",
+        "https://vectoralgoai-dashboard.onrender.com",
         os.getenv("WEB_ORIGIN", "http://localhost:3000"),
     ],
     allow_methods=["GET", "POST"],
