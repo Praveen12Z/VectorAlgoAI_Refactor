@@ -143,17 +143,17 @@ export function Guest({
       <div className="heading">
         <div>
           <div className="code">
-            GUEST SANDBOX · {Math.max(0, 2 - used)} OF 2 LEFT IN THIS BROWSER
+            GUEST PREVIEW · {Math.max(0, 2 - used)} OF 2 LEFT IN THIS BROWSER
           </div>
-          <h1>Try a strategy</h1>
+          <h1>{used >= 2 ? "Both guest tests complete" : "Try a strategy"}</h1>
           <p>
-            Choose a daily setup. Sign in for custom rules and two separate
-            saved tests.
+            {used >= 2 ? "Your two free account tests are separate from these previews." : "Pick a daily setup and market. Compare results before and after the holdout split."}
           </p>
         </div>
       </div>
+      {used >= 2 && <button className="btn primary" onClick={login}>Sign in to test your own rules →</button>}
       <section>
-        <fieldset
+        <fieldset hidden={used >= 2 && !result}
           disabled={busy || used >= 2}
           onChange={() => {
             save(undefined);
@@ -220,6 +220,7 @@ export function Guest({
             </button>
           )}
         </fieldset>
+        {busy && <progress aria-label="Testing strategy" style={{width:"100%"}}/>}
         {error && <p role="alert">{error}</p>}
         {result && (
           <div role="status" className="audit">
@@ -239,13 +240,11 @@ export function Guest({
             />
           </div>
         )}
-        <p>
-          {used >= 2 ? "Your guest runs are used. " : ""}Sign in to run and save
-          your own tests, compare variants and export trades.
-        </p>
-        <button className="btn" onClick={login}>
-          Sign in or create account →
-        </button>
+        {(used < 2 || result) && <div className="guestNext">
+          <div><strong>Try your own rules</strong>
+          <p>Get two free saved backtests, compare variants and export trades. No card required.</p></div>
+          <button className={result ? "btn primary" : "btn"} onClick={login}>Sign in or create account →</button>
+        </div>}
       </section>
     </div>
   );
@@ -398,3 +397,4 @@ function Curve({points}:{points:number[]}){
  <svg viewBox="0 0 600 125" role="img" aria-label="Cumulative net profit by closed trade"><path d={"M4 "+y(0)+"H596"} stroke="#879dbc" strokeDasharray="5 5"/>
  <polyline fill="none" stroke="#245ad9" strokeWidth="3" points={points.map((v,i)=>[4+592*i/(points.length-1),y(v)].join(",")).join(" ")}/></svg></figure>
 }
+
