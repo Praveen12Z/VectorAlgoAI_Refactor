@@ -107,6 +107,62 @@ def improves(m, original):
             and abs(m["max_drawdown_pct"]) <= abs(original["max_drawdown_pct"]))
 
 
+def development_context(segment, bars):
+    """Describe the original development sample only. Never score or tune changes here."""
+    counts = segment["metrics"].get("signal_diagnostics", {})
+    blocked = int(counts.get("blocked_size", 0))
+    entered = int(counts.get("entries_executed", 0))
+    checked = entered + blocked
+    result = dict(size_checked=checked, size_blocked=blocked, entries=entered)
+    notes = []
+    if blocked:
+        notes.append(f"Whole-contract sizing blocked {blocked} of {checked} otherwise eligible "
+                     f"entries ({blocked/checked:.1%}). Check contract size and stop distance "
+                     "against the risk budget before changing signal rules.")
+    trades = segment.get("trades")
+    required = {"signal_time", "direction", "entry_price", "stop_distance", "pnl"}
+    if trades is None or trades.empty or not required.issubset(trades) or "close" not in bars:
+        return result, notes
+
+    # Twenty completed close-to-close moves ending at the signal. No entry-bar close.
+    close = bars["close"].astype(float)
+    path = close.diff().abs().rolling(20).sum()
+    efficiency = (close.diff(20).abs() / path.where(path > 0)).where(path != 0, 0)
+    groups = {"market_path": {}, "entry_gap": {}}
+    for t in trades.itertuples(index=False):
+        signal = t.signal_time
+        value = efficiency.get(signal, float("nan"))
+        regime = ("unknown" if not math.isfinite(value) else
+                  "directional" if value >= .4 else "choppy" if value <= .2 else "mixed")
+        distance = t.stop_distance
+        gap = "unknown"
+        if distance and math.isfinite(distance) and distance > 0 and t.direction in ("long", "short"):
+            move = (t.entry_price - close.get(signal, float("nan"))) / distance
+            adverse = move if t.direction == "long" else -move
+            if math.isfinite(adverse):
+                gap = "worse" if adverse >= .1 else "better" if adverse <= -.1 else "near"
+        for dimension, key in (("market_path", regime), ("entry_gap", gap)):
+            bucket = groups[dimension].setdefault(key, [])
+            bucket.append(float(t.pnl))
+
+    for dimension, buckets in groups.items():
+        result[dimension] = {
+            k: dict(trades=len(v), net=round(math.fsum(v), 2),
+                    mean_net=round(math.fsum(v)/len(v), 2), small_sample=len(v)<30)
+            for k, v in buckets.items()
+        }
+        summary = ", ".join(
+            f"{k} {v['mean_net']:+,.2f} ({v['trades']} trades)"
+            for k, v in sorted(result[dimension].items()))
+        label = ("Price path at signal (20-bar net move ÷ total movement, absolute, "
+                 "choppy ≤20%, directional ≥40%)" if dimension == "market_path" else
+                 "Next open vs signal close (better or worse by ≥10% of stop distance)")
+        notes.append(f"{label}. Mean net per trade in account units — {summary}.")
+    notes.append("Development only. Groups under 30 trades are small. These comparisons "
+                 "describe closed trades and do not establish why a trade lost.")
+    return result, notes
+
+
 def diagnosis(segment):
     metrics = segment["metrics"]
     counts = metrics.get("signal_diagnostics", {})
@@ -344,6 +400,9 @@ def investigate(idea, prices, validation, changes, costs, build, features=None, 
                     f"{side.title()} zones · {counts[0]} formed, {counts[1]} bars touched, "
                     f"{counts[2]} bars rejected. Other entry conditions still apply.")
     cut = validation["development"]["period"][2]
+    context, notes = development_context(validation["development"], prices.iloc[:cut])
+    report["development_context"] = context
+    report["diagnosis"].extend(notes)
     weeks = week_count(prices.iloc[:cut])
     target = getattr(idea, "min_weekly", 0)
     minimum = target * (weeks or 0)
@@ -440,3 +499,4 @@ def investigate(idea, prices, validation, changes, costs, build, features=None, 
         return finish("The selected change failed the later-period check at double costs.")
     report["patch"] = patch
     return finish(research_check(report, prices, metrics, hold, captured[0] if captured else None))
+
