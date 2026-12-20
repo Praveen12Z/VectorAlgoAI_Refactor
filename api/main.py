@@ -18,6 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
+from api import statistical_audit
 from api.repair import proposals, investigate
 from api.price_action import scan
 from core.execution_profile import configure, prepare, MissingInputs
@@ -181,7 +182,7 @@ def base_idea(idea):
 def digest(idea, contract, user, slots):
     payload = [idea.model_dump(), contract, user.user_id, slots]
     if idea.repair:
-        payload.append(["repair-v6", list(proposals(idea, contract))])
+        payload.append(["repair-v6", statistical_audit.VERSION, list(proposals(idea, contract))])
     return sha256(
         json.dumps(
             payload, sort_keys=True
@@ -191,7 +192,7 @@ def digest(idea, contract, user, slots):
 
 @app.get("/health")
 def health(db=db_dependency):
-    return {"status": "ready", "repair_version": 6}
+    return {"status": "ready", "repair_version": 6, "diagnostics": statistical_audit.VERSION}
 
 
 @app.get("/markets")
@@ -259,6 +260,14 @@ def simulate(idea, d):
             import logging
             logging.getLogger(__name__).exception("Repair unavailable")
             repair = dict(version=6, trials=[], conclusion="Repair unavailable. Original result preserved.")
+        try:
+            stats = statistical_audit.audit(prices, validation)
+            json.dumps(stats, allow_nan=False)
+            repair["statistics"] = stats
+        except Exception:
+            import logging
+            logging.getLogger(__name__).exception("Statistics unavailable")
+            repair.setdefault("diagnosis", []).append("Statistical check unavailable. No model result inferred.")
         validation["regime_analysis"]["repair_v1"] = repair
     record = build_research_record(
         strategy_name=idea.name,
@@ -528,3 +537,4 @@ def sandbox(body: Sandbox):
         raise HTTPException(422, "Daily history unavailable for this example.") from exc
     finally:
         capacity.release()
+
