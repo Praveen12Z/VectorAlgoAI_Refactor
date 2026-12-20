@@ -17,7 +17,7 @@ export function usePlan(db?: SupabaseClient, uid?: string) {
     tick((i) => i + 1);
   }
   useEffect(() => {
-    save(undefined);
+    save(previous => previous?.uid === uid ? previous : undefined);
     fail(false);
     if (!db || !uid) return;
     const c = new AbortController();
@@ -50,7 +50,7 @@ export function usePlan(db?: SupabaseClient, uid?: string) {
         });
     }
     read(db, uid).catch(() => {
-      if (!c.signal.aborted) fail(true);
+      if (!c.signal.aborted) { save(undefined); fail(true); }
     });
     window.addEventListener("focus", refresh);
     window.addEventListener("pageshow", refresh);
@@ -73,34 +73,55 @@ export function Plan({
 }) {
   const { tier, failed, refresh } = plan;
   const [busy, set] = useState(false),
-    [error, warn] = useState(false);
+    [error, warn] = useState("");
   const [back, returned] = useState("");
+  const [delayed, delay] = useState(false);
   useEffect(() => {
-    const url = new URL(location.href),
-      state = url.searchParams.get("billing");
+    const url = new URL(location.href);
+    const state = url.searchParams.get("billing");
     if (state) {
       returned(state);
       url.searchParams.delete("billing");
-      history.replaceState(null, "", url);
+      history.replaceState(history.state, "", url);
     }
-    if (state !== "success") return;
-    const timers = [2500, 8000, 20000].map((time) => setTimeout(refresh, time));
-    return () => timers.forEach(clearTimeout);
+    function resume() { set(false); }
+    window.addEventListener("pageshow", resume);
+    return () => window.removeEventListener("pageshow", resume);
   }, []);
+  const waiting = back === "success" && !tier?.paid;
+  useEffect(() => {
+    if (!waiting && back !== "return") return;
+    const timers = [2500, 8000, 20000, 45000].map(time => setTimeout(refresh, time));
+    timers.push(setTimeout(() => delay(true), 46000));
+    return () => timers.forEach(clearTimeout);
+  }, [waiting, back]);
+  useEffect(() => {
+    if (tier?.paid && back === "success") returned("confirmed");
+  }, [tier?.paid, back]);
   async function open() {
-    if (!tier || busy) return;
+    if (!tier || busy || (waiting && !tier.manage)) return;
     set(true);
-    warn(false);
+    warn("");
     try {
       const {
         data: { session },
       } = await db.auth.getSession();
-      if (!session || session.user.id !== tier.uid) throw Error();
+      if (!session || session.user.id !== tier.uid) { warn("Your session changed. Sign in again before opening billing."); set(false); return; }
       const { data, error } = await db.functions.invoke("lab-billing", {
         body: { action: tier.manage ? "portal" : "checkout" },
       });
+      if (error) {
+        const response = error.context as Response | undefined;
+        const reason = await response?.clone?.().json().catch(() => null);
+        warn(response?.status === 401 ? "Your session expired. Sign in again."
+          : reason?.code === "checkout_pending" ? "Another checkout is open. Return to that tab or wait for it to expire."
+          : response?.status === 409 ? "Checkout is paused. Refresh access and check your current plan before trying again."
+          : "Billing is temporarily unavailable. Try again shortly.");
+        set(false);
+        refresh();
+        return;
+      }
       if (
-        error ||
         typeof data?.url !== "string" ||
         new URL(data.url).origin !==
           (tier.manage
@@ -110,7 +131,7 @@ export function Plan({
         throw Error();
       location.assign(data.url);
     } catch {
-      warn(true);
+      warn("Stripe could not open. Check your connection and try again.");
       set(false);
       refresh();
     }
@@ -148,13 +169,13 @@ export function Plan({
         <strong>
           <ShieldCheck size={18} />
           {tier.paid
-            ? "Strategy Lab · Active"
-            : tier.left
-              ? tier.left + " of 2 free backtests left"
-              : "Free tests used"}
+            ? (tier.cancelling ? "Trader · Renewal off" : "Trader · Active")
+            : tier.manage ? "Trader · Check billing"
+            : tier.left ? "Explorer · " + tier.left + " of 2 free tests left"
+            : "Explorer · Both free tests used"}
         </strong>
         {identity}
-        {!tier.paid && (
+        {!tier.paid && !tier.manage && (
           <div className="slots">
             {[0, 1].map((i) => (
               <i
@@ -167,47 +188,45 @@ export function Plan({
         <small>
           {tier.paid
             ? tier.cancelling
-              ? "Cancels at period end"
-              : "Subscription includes saved strategy tests."
-            : tier.left
+              ? "Access continues until the end of this billing period. Check the end date in Stripe."
+              : "Keep testing and saving strategies. Update payment details or cancel in Manage billing."
+            : tier.manage ? "Access is pending. Check payment details in Manage billing." : tier.left
               ? "Each new saved test counts, including zero-trade runs. Reviewing rules is free."
               : "Subscribe to run more tests. Your saved results and Indicator Lab stay available."}
         </small>
-        {back === "success" && !tier.paid && (
-          <p role="status">
-            Waiting for Stripe confirmation.{" "}
-            <button className="textbtn" onClick={refresh}>
-              Check again
-            </button>
-          </p>
-        )}
-        {back === "cancelled" && <p>Checkout cancelled.</p>}
-        {error && (
-          <p role="alert">
-            Stripe couldn’t open.{" "}
-            <a href="mailto:info@vectoralgoai.com">Contact billing support</a>
-          </p>
-        )}
+        {!tier.manage && !waiting && <details>
+          <summary>What does Trader add?</summary>
+          <p>Run and save more backtests after your two free tests. Compare changes to your rules, inspect trades and check results on later data.</p>
+          <p>€18.99 per month until you cancel in Plan &amp; billing → Manage billing. Explorer stays free unless you subscribe.</p>
+        </details>}
+        {waiting && <p role="status">{delayed
+          ? "Access is still pending. If you have a receipt, contact support with its reference. Please do not pay twice."
+          : "Confirming your payment with Stripe. Access will refresh automatically."}</p>}
+        {back === "confirmed" && tier.paid && <p role="status">Trader access confirmed. You can run your next test.</p>}
+        {back === "cancelled" && <p role="status">Checkout cancelled. Your saved results are still available.</p>}
+        {error && <p role="alert">{error}</p>}
+        {(error || delayed || tier.manage) && <p><a href="mailto:info@vectoralgoai.com?subject=Billing%20support">Contact billing support</a></p>}
       </div>
       <div>
         <button
           className="btn primary"
-          disabled={busy || (back === "success" && !tier.manage)}
-          onClick={open}
+          disabled={busy}
+          onClick={waiting && !tier.manage ? refresh : open}
         >
           <CreditCard size={16} />
           {busy
             ? "Opening Stripe…"
-            : tier.manage
+            : waiting && !tier.manage ? "Check access again" : tier.manage
               ? "Manage billing"
-              : "Subscribe · €18.99/month"}
+              : "Get Trader · €18.99/month"}
         </button>
         <small>
           {tier.manage
             ? "Stripe billing portal"
-            : "Recurring via Stripe · Cancel anytime"}
+            : waiting ? "Awaiting confirmation" : "Monthly via Stripe · Cancel in Manage billing"}
         </small>
       </div>
     </div>
   );
 }
+
