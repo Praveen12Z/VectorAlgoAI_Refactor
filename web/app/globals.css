@@ -1074,3 +1074,44 @@ main {
 .fCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:8px}.fCards div{padding:14px;background:#f2f6fc;border-radius:12px;color:#445878;font-size:13px}.fCards b{display:block;color:#11294b;font-size:24px;margin-top:8px;font-variant-numeric:tabular-nums}
 .fBody input{border:1px solid #c6d6ee;padding:9px;border-radius:8px;max-width:100%;min-width:0;font-size:16px}
 .fLink{display:grid;grid-template-columns:75px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:13px;margin:6px 0}.fBody table{white-space:nowrap;width:100%}.fBody td,.fBody th{padding:10px;text-align:left}
+
+
+.entryDesk {
+  display:grid; grid-template-columns:1fr 1fr; max-width:980px;
+  margin:clamp(12px,5vh,58px) auto; padding:0; overflow:hidden;
+  border-radius:20px; box-shadow:0 18px 56px #1026480c;
+}
+.entryIntro {
+  display:flex; flex-direction:column; justify-content:center; align-items:flex-start;
+  padding:clamp(24px,4vw,48px); color:white;
+  background:radial-gradient(ellipse at 100% 100%,#146376,transparent 65%),#10264a;
+}
+.entryIntro b {font-size:11px;letter-spacing:.16em;color:#78f3da}
+.entryIntro h1 {font-size:clamp(28px,3vw,40px);line-height:1.13;color:white;margin:20px 0 0;letter-spacing:-.04em}
+.entryIntro p {color:#dae9fc;font-size:15px;line-height:1.65;margin:16px 0 28px}
+.entryIntro .btn {background:#a6f6e5;color:#092944;border:0;min-height:46px}
+.entryIntro small {color:#daebff;margin-top:12px}
+.entryDesk .signin {margin:auto;width:100%;min-width:0;background:white}
+.entryDesk .signin h2 {font-size:21px}
+.entryDesk .signin input {font-size:16px}
+.entryDesk .signin .textbtn {margin:0}
+.entryDesk .entryTerms {border-top:1px solid #dfe7ef;padding-top:16px;margin-top:18px;font-size:13px}
+.entryDesk .signin a {font-size:13px;color:var(--blue)}
+.tier > div:first-child {flex:1 1 320px;min-width:0}
+.tier details {margin-top:12px;font-size:13px;color:white;max-width:560px}
+.tier summary {cursor:pointer;font-weight:600}
+.tier p,.tier small {font-size:13px;line-height:1.5}
+.tier a {color:#bcfff2;text-decoration:underline}
+.tier p[role=alert] {color:#ffe0ad}
+.guestNext {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;background:#eff6ff;margin-top:22px;border-radius:12px;padding:18px}
+.guestNext p {margin:4px 0 0}
+.guest fieldset[hidden] {display:none}
+@media(max-width:800px){
+  .entryDesk {grid-template-columns:100%;margin:0 auto}
+  .entryIntro {padding:22px}
+  .entryIntro h1 {margin:10px 0 16px;font-size:26px}
+  .entryIntro p {display:none}
+  .entryIntro .btn,.guestNext .btn,.tier > div:last-child,.tier .primary {width:100%}
+  .tier {padding:18px}
+  .entryDesk .authIcon {display:none}
+}
