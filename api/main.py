@@ -66,7 +66,7 @@ class Idea(BaseModel):
     name: str = Field(min_length=1, max_length=90)
     text: str = Field(min_length=8, max_length=1500)
     market: str
-    timeframe: Literal["15m", "1h", "4h", "1d"]
+    timeframe: Literal["5m", "15m", "1h", "4h", "1d"]
     years: Literal[1, 2, 5, 10]
     spread: float = Field(ge=0, le=10000)
     slippage: float = Field(ge=0, le=10000)
@@ -180,7 +180,7 @@ def base_idea(idea):
 def digest(idea, contract, user, slots):
     payload = [idea.model_dump(), contract, user.user_id, slots]
     if idea.repair:
-        payload.append(["repair-v5", list(proposals(idea, contract))])
+        payload.append(["repair-v6", list(proposals(idea, contract))])
     return sha256(
         json.dumps(
             payload, sort_keys=True
@@ -257,7 +257,7 @@ def simulate(idea, d):
         except Exception:
             import logging
             logging.getLogger(__name__).exception("Repair unavailable")
-            repair = dict(version=1, trials=[], conclusion="Repair unavailable. Original result preserved.")
+            repair = dict(version=6, trials=[], conclusion="Repair unavailable. Original result preserved.")
         validation["regime_analysis"]["repair_v1"] = repair
     record = build_research_record(
         strategy_name=idea.name,
@@ -433,7 +433,7 @@ def replay(body: Replay, user=user_dependency, db=db_dependency):
 
 class History(BaseModel):
     market: str = Field(max_length=30)
-    timeframe: Literal["15m", "1h", "4h", "1d"]
+    timeframe: Literal["5m", "15m", "1h", "4h", "1d"]
     years: int = Field(ge=1, le=15)
     zones: Literal["strict","standard","early"] = "strict"
 

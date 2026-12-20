@@ -4,7 +4,7 @@
 #
 # Research instruments are defined in core.market_catalog.
 # Supported timeframes:
-#   15m, 1h, 4h, 1d
+#   5m, 15m, 1h, 4h, 1d
 #
 # Notes:
 #   - 4h candles are built by resampling 1h candles.
@@ -36,6 +36,7 @@ def _normalize_timeframe(timeframe: str) -> str:
     tf = (timeframe or "1h").strip().lower()
 
     aliases = {
+        "5min": "5m",
         "15min": "15m",
         "15": "15m",
         "1hr": "1h",
@@ -58,8 +59,8 @@ def _yf_interval_for_timeframe(timeframe: str) -> str:
     """
     timeframe = _normalize_timeframe(timeframe)
 
-    if timeframe == "15m":
-        return "15m"
+    if timeframe in ("5m", "15m"):
+        return timeframe
     if timeframe == "1h":
         return "1h"
     if timeframe == "4h":
@@ -67,13 +68,13 @@ def _yf_interval_for_timeframe(timeframe: str) -> str:
     if timeframe == "1d":
         return "1d"
 
-    raise ValueError(f"Unsupported timeframe: {timeframe}. This data source supports 15m, 1h, 4h and 1d; no substitute will be used.")
+    raise ValueError(f"Unsupported timeframe: {timeframe}. This data source supports 5m, 15m, 1h, 4h and 1d; no substitute will be used.")
 
 
 def history_year_limit(timeframe: str) -> int:
     timeframe = _normalize_timeframe(timeframe)
     _yf_interval_for_timeframe(timeframe)
-    return {"15m": 1, "1h": 2, "4h": 2, "1d": 15}[timeframe]
+    return {"5m": 1, "15m": 1, "1h": 2, "4h": 2, "1d": 15}[timeframe]
 
 
 def _safe_period(timeframe: str, years: int) -> str:
@@ -85,8 +86,7 @@ def _safe_period(timeframe: str, years: int) -> str:
     _yf_interval_for_timeframe(timeframe)
     years = max(1, int(years or 1))
 
-    if timeframe == "15m":
-        # Yahoo generally limits 15m intraday history.
+    if timeframe in ("5m", "15m"):
         return "60d"
 
     if timeframe in ("1h", "4h"):

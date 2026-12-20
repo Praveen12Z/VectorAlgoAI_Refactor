@@ -1,4 +1,5 @@
 """Small, opt-in, deterministic search. Never retry after inspecting the holdout."""
+from api.repair_evidence import attribution, research_check
 from api.pairs import confirmations, schedule
 from hashlib import sha256
 import math
@@ -9,7 +10,9 @@ from core.backtester_adapter import ExecutionCostModel, run_backtest_v2
 from core.evidence_policy import baseline_edge_is_demonstrated, MIN_SCORABLE_TRADES
 from core.validation_engine import _comparison_status
 
+MAX_BARS = 18000
 KEYS = ("num_trades", "total_return_pct", "profit_factor", "max_drawdown_pct")
+ATR_STOP = re.compile(r"(?im)(^|;)[ \t]*stop[ \t]*:[ \t]*(\d+(?:\.\d+)?)(?=[ \t]*x?[ \t]*atr\d{1,3}[ \t]*(?:;|$))")
 TARGET = re.compile(r"(?im)(^|;)\s*target\s*:\s*(\d+(?:\.\d+)?)\s*r(?=\s*(;|$))")
 
 
@@ -64,6 +67,15 @@ def _options(idea, raw):
     spec = raw.get("flex_v1")
     if not spec:
         return
+    # Only explicit ATR multiples. Preserve the percentage risk and account.
+    stop = ATR_STOP.search(idea.text)
+    if stop and getattr(idea, "paired", False):
+        before = float(stop[2])
+        for scale in (.75, 1.25):
+            after = round(before * scale, 5)
+            text = idea.text[:stop.start(2)] + str(after) + idea.text[stop.end(2):]
+            if 0 < after <= 100 and after != before and len(text) <= 1500:
+                yield f"ATR stop multiplier {before:g} → {after:g} (same risk budget)", {"text": text}
     match = TARGET.search(idea.text)
     if match:
         before = float(match[2])
@@ -75,8 +87,10 @@ def _options(idea, raw):
                     yield f"Change target from {before:g}R to {after:g}R", {"text": text}
 
 
-def score(frame, cfg, costs):
+def score(frame, cfg, costs, capture=None):
     metrics, _, _, trades = run_backtest_v2(frame.copy(), cfg, costs)
+    if capture is not None:
+        capture.append(trades)
     result = {key: metrics[key] for key in KEYS}
     result["without_best"] = (float(trades.pnl.sum() - trades.pnl.max())
                               if len(trades) else 0.0)
@@ -191,6 +205,13 @@ def prioritize(idea, segment, development, original, changes, build, minimum):
                 continue
             priority = 3 if immediate and not scarce else 1
             impact = immediate
+        elif "text" in patch and ATR_STOP.search(idea.text) and ATR_STOP.sub("", patch["text"]) == ATR_STOP.sub("", idea.text):
+            blocked = segment["metrics"].get("signal_diagnostics", {}).get("blocked_size", 0)
+            tighter = float(ATR_STOP.search(patch["text"])[2]) < float(ATR_STOP.search(idea.text)[2])
+            if not count and not (blocked and tighter):
+                skipped.append(label)
+                continue
+            priority, impact = (4, blocked) if blocked and tighter else (1, 0)
         elif "text" in patch and TARGET.sub("", patch["text"]) == TARGET.sub("", idea.text):
             if count == 0:
                 skipped.append(label)
@@ -293,7 +314,19 @@ def select(development, original, changes, costs, build, minimum=0, sparse=False
 
 def investigate(idea, prices, validation, changes, costs, build, features=None, trace=None):
     dev = validation["development"]["metrics"]
-    report = dict(version=5, trials=[], diagnosis=diagnosis(validation["development"]))
+    report = dict(version=6, trials=[], diagnosis=diagnosis(validation["development"]),
+                  research_status="unverified", automation_allowed=False)
+    breakdown = attribution(validation["development"].get("trades"))
+    report["development_breakdown"] = breakdown
+    hours = breakdown.get("hour_utc", {})
+    negative = [h for h, row in hours.items() if row["trades"] >= 10 and row["net"] < 0]
+    if negative:
+        worst = min(negative, key=lambda h: hours[h]["net"])
+        row = hours[worst]
+        report["diagnosis"].append(
+            f"Weakest development entry hour with at least 10 trades was {worst}:00 UTC. "
+            f"{row['losses']} losses across {row['trades']} trades, net {row['net']:+,.2f} account units.")
+
     report["data_sha256"] = sha256(prices.to_csv(float_format="%.17g", lineterminator="\n").encode()).hexdigest()
     if features is not None and re.search(r"\b(supply|demand)\b",idea.text,re.I):
         development = features.iloc[:validation["development"]["period"][2]]
@@ -337,15 +370,15 @@ def investigate(idea, prices, validation, changes, costs, build, features=None, 
     report["paired"] = bool(paired_text)
     sparse = dev["num_trades"] < MIN_SCORABLE_TRADES
     if sparse or not qualifies(dev) or dev["num_trades"] < minimum:
-        if cut > MIN_SCORABLE_TRADES and len(prices) <= 5000 and changes:
+        if cut > MIN_SCORABLE_TRADES and len(prices) <= MAX_BARS and changes:
             changes, notes = prioritize(idea, validation["development"], prices.iloc[:cut],
                                         features.iloc[:cut] if features is not None else None,
                                         changes, build, minimum)
             report["diagnosis"].extend(notes)
     if sparse:
         report["exploratory"] = True
-        if len(prices) > 5000:
-            return finish("Repair supports up to 5,000 bars. Original result preserved.")
+        if len(prices) > MAX_BARS:
+            return finish("Repair supports up to 18,000 bars. Original result preserved.")
         if cut <= MIN_SCORABLE_TRADES or not changes:
             return finish("Too few development trades for comparison. Check the history and supported changes.")
         report["trials"], _, _ = select(prices.iloc[:cut], dev, changes, costs, build, minimum, sparse=True, paired_text=paired_text)
@@ -358,11 +391,24 @@ def investigate(idea, prices, validation, changes, costs, build, features=None, 
             return finish("The original missed the weekly objective on later data. Reserve a fresh window.")
         if not validation.get("passed") or not qualifies(later):
             return finish("Original cleared development but failed later checks. Keep this period out of tuning and reserve a new test window.")
-        return finish("Original cleared both historical checks. Keep the rules frozen for forward testing.")
+        if len(prices) > MAX_BARS:
+            return finish("Stress replay supports up to 18,000 bars. Original result preserved.")
+        for part in ("development", "holdout"):
+            trades = validation[part].get("trades")
+            if trades is None or trades.empty or trades.pnl.sum() <= trades.pnl.max():
+                return finish(f"Original lacks independent gains after removing the best {part} trade.")
+        full, cfg = build({}, prices.copy())
+        report["original_stress"] = {}
+        for part, frame in (("development", full.iloc[:cut]), ("holdout", full.iloc[cut:])):
+            m = score(frame, cfg, double(costs))
+            report["original_stress"][part] = m
+            if not qualifies(m) or m["without_best"] <= 0:
+                return finish(f"Original failed {part} at double costs. Keep this holdout out of tuning.")
+        return finish(research_check(report, prices, dev, later, validation["holdout"]["trades"]))
     if not math.isfinite(dev["profit_factor"]):
         return finish("Development profit factor is undefined. Collect more evidence.")
-    if len(prices) > 5000:
-        return finish("The repair preview supports up to 5,000 bars. Original result preserved.")
+    if len(prices) > MAX_BARS:
+        return finish("The repair preview supports up to 18,000 bars. Original result preserved.")
     if not changes:
         return finish("No supported single change is available for this setup.")
     report["trials"], selected, report["windows"] = select(prices.iloc[:cut], dev, changes, costs, build, minimum, paired_text=paired_text)
@@ -374,7 +420,8 @@ def investigate(idea, prices, validation, changes, costs, build, features=None, 
     # Freeze before accessing later bars. Warm indicators on prior bars as in validation.
     full, cfg = build(patch, prices.copy())
     later = full.iloc[cut:]
-    hold = score(later, cfg, costs)
+    captured = []
+    hold = score(later, cfg, costs, capture=captured)
     report["holdout"] = hold
     if target and hold["num_trades"] < target * week_count(later):
         return finish("The change missed the weekly trade objective on later data. No second candidate tested.")
@@ -392,4 +439,4 @@ def investigate(idea, prices, validation, changes, costs, build, features=None, 
     if not qualifies(report["stress"]) or report["stress"]["without_best"] <= 0:
         return finish("The selected change failed the later-period check at double costs.")
     report["patch"] = patch
-    return finish("Candidate for a fresh forward test. Confirm the change and paper trade before considering automation.")
+    return finish(research_check(report, prices, metrics, hold, captured[0] if captured else None))
