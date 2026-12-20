@@ -40,7 +40,8 @@ TERMS = set(EVENTS + LEVELS)
 
 
 def analyze(df, mode="strict"):
-    standard = mode == "standard"
+    standard = mode in ("standard", "early")
+    breakout = {"early": .5, "standard": 1, "strict": 1.5}[mode]
     o, h, l, c = (df[k].astype(float) for k in ("open", "high", "low", "close"))
     if (
         not np.isfinite(np.array([o, h, l, c])).all()
@@ -100,6 +101,8 @@ def analyze(df, mode="strict"):
         df[["high", "low", "close"]].copy(), "a", {"length": 14}
     ).a.to_numpy()
     h, l, c = h.to_numpy(), l.to_numpy(), c.to_numpy()
+    out["_zone_ready"] = np.zeros(n, dtype=int)
+    out["_zone_base"] = np.zeros(n, dtype=int)
     active = {}
     previous = {}
     for i in range(n):
@@ -134,13 +137,15 @@ def analyze(df, mode="strict"):
                 del active[key]
         if i < 14 or not atr[i - 1] > 0:
             continue
+        out["_zone_ready"][i] = 1
         a = atr[i - 1]
         base_low, base_high = min(l[i - 3 : i]), max(h[i - 3 : i])
         new = {}
         if base_high - base_low <= (1.25 if standard else 1) * a:
-            if c[i] >= base_high + (1 if standard else 1.5) * a:
+            out["_zone_base"][i] = 1
+            if c[i] >= base_high + breakout * a:
                 new["demand"] = (base_low, base_high)
-            if c[i] <= base_low - (1 if standard else 1.5) * a:
+            if c[i] <= base_low - breakout * a:
                 new["supply"] = (base_low, base_high)
         for z, values, label in (("support", l, "low"), ("resistance", h, "high")):
             pivot = values[i - 2]

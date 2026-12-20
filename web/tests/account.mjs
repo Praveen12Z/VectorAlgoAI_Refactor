@@ -125,3 +125,36 @@ test("reopen the exact older result while preserving user isolation", async () =
     [hash, "recent"],
   );
 });
+test("repair reports reject compound or out-of-scope edits and malformed evidence",()=>{
+  const read=(patch,extra={})=>owned([{user_id:"a",record_hash:"x",repair:{
+    version:2,conclusion:"review",trials:[],patch,...extra}}],"a")[0].repair;
+  assert.equal(read({cooldown:1}).patch.cooldown,1);
+  assert.equal(read({market:"NQ"}),undefined);
+  assert.equal(read({cooldown:1,zones:"strict"}),undefined);
+  assert.equal(read({text:"example"},{windows:[{}]}),undefined);
+  assert.equal(read({text:"example"},{diagnosis:[{}]}),undefined);
+});
+test("v5 requires two prior single edits for a compound candidate",()=>{
+ const single={label:"wait",reason:"screened"};
+ const read=(parents,patch={cooldown:1,session:"London"},overrides={})=>owned([{user_id:"a",record_hash:"x",repair:{
+  version:5,paired:true,selected_index:2,selected:"pair",conclusion:"review",holdout:{},stress:{},
+  trials:[single,{...single,label:"session"},{label:"pair",reason:"eligible",parents}],patch,...overrides}}],"a")[0].repair;
+ assert.equal(read([0,1]).patch.session,"London");
+ for(const bad of [[0,0],[0,2],[0],[-1,1],null,undefined])assert.equal(read(bad),undefined);
+ assert.equal(read([0,1],{cooldown:3,market:"NQ"}),undefined);
+ assert.equal(read([0,1],{session:"Any"}),undefined);
+ for(const opts of [{paired:false},{version:4},{exploratory:true},{stress:null},{selected_index:0}])
+   assert.equal(read([0,1],undefined,opts),undefined);
+});
+
+
+test("V6 accepts eight trials and verifies paired edits",()=>{
+  const trials=Array.from({length:8},(_,i)=>({label:String(i),reason:"checked",...(i>=5?{parents:[0,i-4]}:{})}));
+  const read=(extra={})=>owned([{user_id:"a",record_hash:"x",repair:{
+    version:6,paired:true,selected_index:7,selected:"7",conclusion:"review",holdout:{},stress:{},
+    trials,patch:{text:"rules",cooldown:1},...extra}}],"a")[0].repair;
+  assert.equal(read().trials.length,8);
+  assert.equal(read({paired:false}),undefined);
+  assert.equal(read({stress:null}),undefined);
+  assert.equal(read({patch:{market:"NQ"}}),undefined);
+});

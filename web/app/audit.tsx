@@ -11,6 +11,29 @@ const fields = [
   ["Win rate", "win_rate_pct", "%"],
 ];
 type Scores = Record<string, unknown>;
+function RepairEvidence({report}:{report:NonNullable<Run["repair"]>}) {
+  if(report.version!==6) return null;
+  const stress=report.original_stress, shuffle=report.holdout_shuffle;
+  const breakdown=report.development_breakdown;
+  return <>
+    {stress?.development && <Table rows={[
+      ["Original development · 2× costs", stress.development],
+      ...(stress.holdout ? [["Original holdout · 2× costs", stress.holdout] as [string,Scores]] : [])
+    ]}/>}
+    {shuffle && [shuffle.runs,shuffle.trades,shuffle.p50,shuffle.p95].every(Number.isFinite) &&
+      <details><summary>Holdout drawdown across {shuffle.runs.toLocaleString("en-US")} trade shuffles</summary>
+        <p>Median drawdown <b>{shuffle.p50.toFixed(2)}</b> · 95th percentile <b>{shuffle.p95.toFixed(2)}</b> account units.</p>
+        <p>These simulations reorder the same {shuffle.trades} closed trades. They exclude losses inside open positions and cannot predict future losses.</p>
+      </details>}
+    {([["hour_utc","Entry hour (UTC)"],["exit_reason","Exit reason"],["direction","Direction"]] as const).map(([key,title])=>{
+      const rows=Object.entries(breakdown?.[key]??{}).filter(([,v])=>v && [v.net,v.trades,v.losses].every(Number.isFinite));
+      return rows.length ? <details key={key}><summary>Development results by {title.toLowerCase().replace("utc","UTC")}</summary>
+        <div className="scroll"><table><thead><tr><th>{title}</th><th>Trades</th><th>Losses</th><th>Net (account units)</th></tr></thead>
+        <tbody>{rows.sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=><tr key={k}><td>{key==="hour_utc"?k+":00":k}</td><td>{v.trades}</td><td>{v.losses}</td><td>{v.net.toFixed(2)}</td></tr>)}</tbody></table></div>
+      </details> : null;
+    })}
+  </>;
+}
 function label(s: string) {
   if (/TOO SMALL|INSUFFICIENT/.test(s)) return "Too few trades for a verdict";
   if (/COSTS REQUIRED/.test(s)) return "Include trading costs";
@@ -275,6 +298,37 @@ export function Audit({
           </p>
         )}
       </div>
+      {run.repair && <section>
+        <h2>Strategy repair{run.repair.version===6?" · V6":""}</h2>
+        <strong>{run.repair.conclusion}</strong>
+        <RepairEvidence report={run.repair}/>
+        {run.repair.diagnosis?.length ? <><h3>What happened during development</h3>
+          <ul>{run.repair.diagnosis.map((note,i)=><li key={i}>{note}</li>)}</ul></>:null}
+        <p>Original rules preserved · {run.repair.trials.length} variations reviewed on development data.</p>
+        {run.repair.paired===true && <p>A pair must earn more than either change alone with no deeper drawdown than either. Differences below are in percentage points (pp). Positive drawdown differences mean more risk.</p>}
+        {run.repair.trials.length>0 && <>
+          {run.repair.exploratory?<p>Compare trade counts only. No candidate can advance from this sample.</p>:<p>Requires 30 trades, positive net return, profit factor of at least 1.10 and drawdown within 25%. A change must raise return without deepening drawdown. {(run.repair.version??1)>=2?"We rank eligible changes by their median return improvement across three chronological windows.":"Highest eligible return wins."}</p>}
+          <div className="scroll"><table><thead><tr>{["Development","Net","Drawdown","Trades","Trades/week","Profit factor","Decision"].map(h=><th key={h}>{h}</th>)}</tr></thead>
+          <tbody>{run.repair.trials.map((t,i)=><tr key={i}><td>{i+1}. {t.label}
+          {t.parents && <div><b>Pair of {t.parents[0]+1} and {t.parents[1]+1}</b>
+            {typeof t.return_gain_pp==="number"&&typeof t.drawdown_change_pp==="number"&&<div>Return vs higher return {t.return_gain_pp.toFixed(2)} pp<br/>Drawdown vs smaller drawdown {t.drawdown_change_pp.toFixed(2)} pp</div>}</div>}
+          </td><td>{metric(t.metrics??{},"total_return_pct","%")}</td><td>{metric(t.metrics??{},"max_drawdown_pct","%")}</td><td>{metric(t.metrics??{},"num_trades","")}</td><td>{run.repair?.weeks && typeof t.metrics?.num_trades==="number"?(t.metrics.num_trades/run.repair.weeks).toFixed(2):"—"}</td><td>{metric(t.metrics??{},"profit_factor","")}</td><td>{run.repair?.selected===t.label?"Selected":t.reason}{typeof t.shortfall==="number"&&t.shortfall>0&&<div>{t.shortfall} trades short of target</div>}</td></tr>)}</tbody></table></div>
+        </>}
+        {(run.repair.version??1)>=2 && <details>
+          <summary>How the checks work</summary>
+          <p>We split development into three periods, starting each flat. Both strategies need ten trades per period. The change must earn a positive return and beat the original in at least two periods. We also check doubled costs and remove the best trade from net profit to see if the remaining trades still made money.</p>
+          <p>Only one candidate reaches the holdout. Both versions need 30 trades there. These are screening rules, not a guarantee of future performance.</p>
+          {run.repair.windows && <div className="scroll"><table>
+            <thead><tr><th>Net return</th><th>First third</th><th>Middle third</th><th>Last third</th><th>2× costs · full development</th></tr></thead>
+            <tbody>{[{label:"Original",windows:run.repair.windows,stress:undefined},...run.repair.trials].map(t=>t.windows && <tr key={t.label}><td>{t.label}</td>{t.windows.map((w,i)=><td key={i}>{metric(w,"total_return_pct","%")} · {metric(w,"num_trades","")} trades</td>)}<td>{metric(t.stress??{},"total_return_pct","%")}</td></tr>)}</tbody>
+          </table></div>}
+          {run.repair.data_sha256 && <small style={{overflowWrap:"anywhere"}}>Repair v{run.repair.version} · Price data SHA-256 · {run.repair.data_sha256}</small>}
+        </details>}
+        {run.repair.selected && <h3>{run.repair.selected}</h3>}
+        {run.repair.holdout && <Table rows={[["Original holdout",run.holdout_metrics],["Candidate holdout",run.repair.holdout],...(run.repair.stress?[["Candidate · 2× costs",run.repair.stress] as [string,Scores]]:[])]}/>}
+        {run.repair.patch && run.execution_assumptions?.input && <button className="btn" onClick={()=>copy({...run,execution_assumptions:{...run.execution_assumptions,input:{...run.execution_assumptions!.input!,...run.repair!.patch,repair:false,paired:false}}})}>Review candidate in builder</button>}
+        <p>Repeated experiments can fit historical noise. A fresh period is required for confirmation.</p>
+      </section>}
       <div className="between">
         {(run.execution_assumptions?.input || run.source_text) && (
           <button className="btn" onClick={() => copy(run)}>

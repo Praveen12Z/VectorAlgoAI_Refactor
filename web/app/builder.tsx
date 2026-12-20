@@ -33,7 +33,7 @@ const defaults = {
   spread: 1,
   slippage: 0.5,
   commission: 0,
-  holdout: 30, cooldown:0, session:"Any", zones:"standard",
+  holdout: 30, repair:false,paired:false,min_weekly:0, cooldown:0, session:"Any", zones:"standard",
 };
 export type Idea = typeof defaults;
 export function Builder({
@@ -66,7 +66,7 @@ export function Builder({
     if (restore && draftKey) {
       try {
         const restored = JSON.parse(sessionStorage.getItem(draftKey) || "null");
-        const saved = restored && {cooldown:0, session:"Any",zones:"strict", ...restored};
+        const saved = restored && {repair:false,paired:false,min_weekly:0,cooldown:0, session:"Any",zones:"strict", ...restored};
         if (saved && Object.entries(defaults).every(([k,v]) => typeof saved[k] === typeof v || (typeof v === "number" && saved[k] === null))
             && Object.values(groups).flat().includes(saved.market)) return Object.fromEntries(Object.entries(saved).map(([k,v])=>[k,v ?? NaN])) as Idea;
       } catch { /* Start fresh when storage is unavailable. */ }
@@ -246,7 +246,7 @@ export function Builder({
                     update({
                       timeframe: e.target.value, session:e.target.value==="1d"?"Any":idea.session,
                       years:
-                        e.target.value === "15m"
+                        ["5m","15m"].includes(e.target.value)
                           ? 1
                           : e.target.value === "1d"
                             ? idea.years
@@ -254,7 +254,7 @@ export function Builder({
                     })
                   }
                 >
-                  {["15m", "1h", "4h", "1d"].map((s) => (
+                  {["5m", "15m", "1h", "4h", "1d"].map((s) => (
                     <option key={s}>{s}</option>
                   ))}
                 </select>
@@ -262,11 +262,11 @@ export function Builder({
               <label>
                 History
                 <select
-                  disabled={idea.timeframe === "15m"}
-                  value={idea.timeframe === "15m" ? 0 : idea.years}
+                  disabled={["5m","15m"].includes(idea.timeframe)}
+                  value={["5m","15m"].includes(idea.timeframe) ? 0 : idea.years}
                   onChange={(e) => update({ years: +e.target.value })}
                 >
-                  {(idea.timeframe === "15m"
+                  {(["5m","15m"].includes(idea.timeframe)
                     ? [0]
                     : idea.timeframe === "1d"
                       ? [1, 2, 5, 10]
@@ -287,7 +287,7 @@ export function Builder({
               <p className="caution">
                 Intraday Yahoo bars can have session gaps, missing volume and
                 different prices from your broker.{" "}
-                {idea.timeframe === "15m"
+                {["5m","15m"].includes(idea.timeframe)
                   ? "Only up to 60 days are available."
                   : ""}
               </p>
@@ -306,6 +306,7 @@ export function Builder({
             <label>Supply and demand zones
               <select value={idea.zones} onChange={e=>update({zones:e.target.value})}>
                 <option value="standard">Standard · 3 zones per side · 50 bars</option>
+                <option value="early">Early · 0.5 ATR breakout · 50 bars</option>
                 <option value="strict">Strict · latest zone · 20 bars</option>
               </select>
             </label>
@@ -429,6 +430,23 @@ export function Builder({
           </section>
           <section id="confirm">
             <h2>4. Run &amp; audit</h2>
+            <label className="approve">
+              <input type="checkbox" checked={idea.repair} disabled={busy} onChange={e=>update({repair:e.target.checked,paired:false,min_weekly:e.target.checked?idea.min_weekly:0})}/>
+              Run Strategy Repair V6
+            </label>
+            {idea.repair && <>
+            <label>Minimum average closed trades per week
+              <input type="number" min={0} max={100} step={1} required disabled={busy}
+                value={Number.isFinite(idea.min_weekly)?idea.min_weekly:""}
+                onChange={e=>update({min_weekly:e.target.valueAsNumber})}/>
+            </label>
+            <p>Zero disables the frequency target. Partial calendar weeks and weeks without trades count. Below 30 original development trades, changes are exploratory only.</p>
+            <label className="approve">
+              <input type="checkbox" checked={idea.paired} disabled={busy} onChange={e=>update({paired:e.target.checked})}/>
+              Test pairs of changes
+            </label>
+            {idea.paired && <p>We can also test EMA50 confirmation, weekday sessions and changes to explicit ATR stops. We compare up to three pairs against their individual changes. The risk percentage stays fixed. A different stop can change position size.</p>}
+            <p>We screen the reviewed changes against development signals and backtest up to five individual changes on histories of up to 18,000 bars. Only the strongest eligible change reaches the holdout. Your original stays saved. These checks are included in this run.</p><p>The stricter research screen needs two years of prices, 500 closed trades and a profit factor above 1.30 in both periods. A 60-day sample can only support exploration.</p></>}
             {!review && (
               <p>
                 Review how the engine interpreted your rules before using a

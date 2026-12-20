@@ -95,19 +95,19 @@ export function Market({
           <label>
             Timeframe
             <select value={tf} onChange={(e) => time(e.target.value)}>
-              {["15m", "1h", "4h", "1d"].map((f) => (
+              {["5m", "15m", "1h", "4h", "1d"].map((f) => (
                 <option key={f}>{f}</option>
               ))}
             </select>
           </label>
           <label>
             History
-            <select key={tf} name="years" defaultValue={tf === "15m" ? 1 : 2}>
+            <select key={tf} name="years" defaultValue={["5m","15m"].includes(tf) ? 1 : 2}>
               {Array.from(
-                { length: tf === "15m" ? 1 : tf === "1d" ? 15 : 2 },
+                { length: ["5m","15m"].includes(tf) ? 1 : tf === "1d" ? 15 : 2 },
                 (_, i) => (
                   <option key={i} value={i + 1}>
-                    {tf === "15m" ? "60 days" : i + 1 + "y"}
+                    {["5m","15m"].includes(tf) ? "60 days" : i + 1 + "y"}
                   </option>
                 ),
               )}

@@ -146,7 +146,7 @@ def _build_exits(row: pd.Series, cfg: StrategyConfig, side: str) -> Tuple[float 
         if rule.get("type") in ("atr_sl", "atr_tp"):
             atr_col = rule.get("atr_col")
             mult = float(rule.get("multiple", 2.0))
-            if atr_col in row.index:
+            if atr_col in row:
                 atr_val = float(row[atr_col])
             else:
                 continue
@@ -377,13 +377,16 @@ def run_backtest_v2(
     can_enter = allowed(df.index,policy.get("session","Any"))
     blocked_through = -1
     diagnostics.update(blocked_cooldown=0, blocked_session=0, blocked_size=0)
-    for row_index, (ts, row) in enumerate(df.iterrows()):
-        previous_row = df.iloc[row_index - 1] if row_index > 0 else None
+    # Keep only closed bars in the history. Advance even on a skipped order.
+    previous_row = row = None
+    columns = tuple(df.columns)
+    for row_index, values in enumerate(df.itertuples(index=False, name=None)):
+        ts = df.index[row_index]
+        before_signal, previous_row, row = previous_row, row, dict(zip(columns, values))
         # Evaluate the signal at the preceding close, never using this bar's
         # close/high/low/indicators to decide or size the entry at its open.
         side = None
         if previous_row is not None:
-            before_signal = df.iloc[row_index - 2] if row_index > 1 else None
             side = audit_signal(previous_row, before_signal)
             if side:
                 diagnostics["qualifying_signal_bars"] += 1
