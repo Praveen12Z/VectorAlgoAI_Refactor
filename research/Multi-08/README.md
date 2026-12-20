@@ -1,0 +1,13 @@
+# Experiment 08 • Shared $100 daily boundaries
+
+Five-minute historical simulation, October 12 through December 18, 2026. Reused the Experiment 07 breakout with VWAP, Bollinger Bands and EMA50. One position at a time across eligible markets. On 48 days the shared replay closed 116 trades, earned $100 once, lost $100 three times and lost $195 overall. Doubling the assumed round-trip cost from $3 to $6 produced −$549. No trading after either cutoff. Daily-close drawdown was $477 at baseline costs.
+
+## Assumptions
+
+- Yahoo Finance continuous futures chart snapshots, interval 5m and range 60d. Each file in the input directory is named by its code in sources.csv, e.g. 6E for 6E=F. Raw feeds excluded. Symbols can roll and the results are sensitive to source precision. Rounding input prices to quoted decimal precision changed the shared result from −$515 to −$195. These results have no independent validation.
+- Seven major USD FX exposures plus 19 commodities. Yen, franc and Canadian dollar futures are quoted in USD per foreign currency, the reverse of their conventional pair labels. Signals and trade directions use the futures feed directly. These are proxies. No spot fills, broker spreads, actual futures lot sizing or margin model.
+- Synthetic units. One price step in sources.csv equals $1 of P&L. Gross stop $50 and target $35 preserve the previous 50:35 ratio. Tighten exits to remaining net room after fee. These research units can represent fractional contracts. Trading stops for the day once a boundary is hit or there is insufficient loss room to pay the fee. Adverse gaps can exceed the loss threshold. Assume stop first on ambiguous candles.
+- Windows in sources.csv are New York minutes after midnight, end exclusive. Only complete windows with positive volume on at least 80% of bars qualify. Full-day quality screening is retrospective. Session indicators reset daily. Grain windows skip the scheduled break, no entry across the break. Positions can carry through that break. Some short windows provide very few bars after warm-up.
+- Enter at next open after a qualifying close with volume. Simultaneous signals use alphabetical code order. Skip signals during positions and on exit bars. Flat by each market's window end. No count cap. Shared, FX, Commodities and each instrument are separate simulations. Portfolio totals cannot be added. In the shared run 20 markets received fills. All 26 were individually evaluated.
+
+Run `python run.py <snapshot-directory>` with the sibling MNQ-07 and MNQ-VWAP-06D-v1 folders and pandas and NumPy installed. Run `python -m unittest test_limits` for reset and ledger checks. See results.csv for the full comparison and days.csv and trades.csv for the baseline shared account.
