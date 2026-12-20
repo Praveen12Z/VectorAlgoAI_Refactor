@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "node dev.mjs",
     "build": "next build --webpack",
+    "postbuild": "node verify-export.mjs",
     "test": "node --experimental-strip-types --test tests/*.mjs"
   },
   "dependencies": {
