@@ -11,11 +11,52 @@ const fields = [
   ["Win rate", "win_rate_pct", "%"],
 ];
 type Scores = Record<string, unknown>;
+type SampleStats = {n:number;mean?:number;without_best?:number|null;low?:number;high?:number;block?:number};
+type Statistics = {
+  version:string; development:SampleStats; holdout:SampleStats; reason?:string;
+  models?:{train:number;test:number;brier:number;base_brier:number;rmse:number;base_rmse:number};
+};
+function StatisticalAudit({report}:{report:NonNullable<Run["repair"]>}) {
+  const s = (report as {statistics?:Statistics}).statistics;
+  if(s?.version!=="risk-models-1" || !Number.isInteger(s.development?.n) || !Number.isInteger(s.holdout?.n)) return null;
+  const h=s.holdout, m=s.models;
+  const format=(x?:number|null)=>typeof x==="number"&&Number.isFinite(x)?x.toFixed(3):"—";
+  const interval=(row:SampleStats)=>row.low!=null&&row.high!=null
+    ? format(row.low)+" to "+format(row.high) : "Too few trades";
+  const verdict=h.low==null || h.high==null ? "Fewer than 30 later trades. The sample is too small to estimate a range."
+    : h.high<0 ? "The estimated range is entirely negative on later trades."
+    : h.low<=0 ? "The range includes zero. A positive average is uncertain."
+    : "The estimated range is positive on later trades. Check fresh data before relying on it.";
+  return <div className="audit">
+    <h3>Original strategy · Net result per trade</h3>
+    <p>{verdict}</p>
+    <div className="scroll"><table>
+      <thead><tr><th>Period</th><th>Trades</th><th>Mean R</th><th>Mean R without best trade</th><th>95% bootstrap range (R)</th></tr></thead>
+      <tbody>{[s.development,h].map((row,i)=><tr key={i}>
+        <td>{i?"Holdout":"Development"}</td><td>{row.n}</td><td>{format(row.mean)}</td>
+        <td>{format(row.without_best)}</td><td>{interval(row)}</td>
+      </tr>)}</tbody>
+    </table></div>
+    <p>1R is the initial risk on each trade. Results include modeled costs. The range estimates uncertainty in the average, not the next trade.</p>
+    <details><summary>How the range is calculated</summary>
+      <p>For each period with at least 30 trades we resample consecutive blocks of trades 2,000 times, wrapping at the end. Block length is the rounded cube root of the trade count. The middle 95% of averages is shown. This cannot account for new market conditions or repeated rule changes.</p>
+    </details>
+    <h3>Machine learning · Holdout check</h3>
+    {m && [m.train,m.test,m.brier,m.base_brier,m.rmse,m.base_rmse].every(Number.isFinite) ? <>
+      <p>Trained on {m.train} earlier trades and scored on {m.test} later trades. Lower error is better.</p>
+      <div className="scroll"><table><thead><tr><th>Prediction</th><th>Model error</th><th>Baseline error</th><th>Lower error</th></tr></thead>
+      <tbody>{([["Win probability · Brier",m.brier,m.base_brier],["Net R · RMSE",m.rmse,m.base_rmse]] as const).map(([name,a,b])=>
+        <tr key={name}><td>{name}</td><td>{format(a)}</td><td>{format(b)}</td><td>{format(a)===format(b)?"Similar":a<b?"Model":"Baseline"}</td></tr>)}</tbody></table></div>
+      <p>Logistic and ridge regression use direction, price changes, volatility and candle range at the signal. Baselines use the earlier win rate and mean R. A lower error alone does not establish profitability. These checks never change trades.</p>
+    </> : <p>{typeof s.reason==="string"?s.reason:"Model scores unavailable."}</p>}
+  </div>;
+}
 function RepairEvidence({report}:{report:NonNullable<Run["repair"]>}) {
   if(report.version!==6) return null;
   const stress=report.original_stress, shuffle=report.holdout_shuffle;
   const breakdown=report.development_breakdown;
   return <>
+    <StatisticalAudit report={report}/>
     {stress?.development && <Table rows={[
       ["Original development · 2× costs", stress.development],
       ...(stress.holdout ? [["Original holdout · 2× costs", stress.holdout] as [string,Scores]] : [])
