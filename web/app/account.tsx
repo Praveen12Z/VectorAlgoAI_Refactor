@@ -134,15 +134,18 @@ export function Account({
       />
     );
   return (
-    <section className="signin">
-      <div className="authIcon">
-        <LockKeyhole size={23} />
+    <section className="entryDesk">
+      <div className="entryIntro">
+        <b>STRATEGY LAB</b>
+        <h1>Would your rules hold up after costs?</h1>
+        <p>Test your trading idea against historical prices. Inspect simulated trades and see how the same rules performed on data held back from the first test.</p>
+        <button className="btn" onClick={examples}>Try a free guest backtest <ArrowRight size={16}/></button>
+        <small>Two example runs per browser · No sign-in</small>
       </div>
-      <h1>Your trading workspace</h1>
-      <p>
-        Sign in to run two free backtests. No card required. After that, a
-        subscription is €18.99/month.
-      </p>
+      <div className="signin">
+        <div className="authIcon"><LockKeyhole size={21}/></div>
+        <h2>Sign in or create an account</h2>
+        <p>Test your own rules with two free saved backtests. No card required.</p>
       {fault && (
         <p role="alert">
           Your session could not be verified. Please sign in again.
@@ -156,9 +159,9 @@ export function Account({
           info@vectoralgoai.com.
         </p>
       )}
-      <button className="textbtn" onClick={examples}>
-        Try a free guest backtest
-      </button>
+        <p className="entryTerms">Explorer stays free. Upgrade to Trader for €18.99/month when you need more tests.</p>
+        <a href="mailto:info@vectoralgoai.com?subject=Sign-in%20help">Need help signing in?</a>
+      </div>
     </section>
   );
 }
@@ -513,3 +516,4 @@ function Saved({
     </div>
   );
 }
+
