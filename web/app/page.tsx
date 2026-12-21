@@ -40,6 +40,8 @@ const {starters}=catalog;
 import { Guest } from "./audit";
 import type { Run } from "./research";
 import { Builder } from "./builder";
+import {PriceWorkspace} from "./price-action";
+import {ChartCandlestick} from "lucide-react";
 import {Founders} from "./founders";
 import Script from "next/script";
 import { Account, useAccount } from "./account";
@@ -54,6 +56,7 @@ const pages = [
   "Example trades",
   "My dashboard",
   "Strategy builder",
+  "Price Action",
 ];
 const icons = [
   LayoutDashboard,
@@ -62,6 +65,7 @@ const icons = [
   ClipboardList,
   CircleUserRound,
   Plus,
+  ChartCandlestick,
 ];
 const names = ["RSI2 Pullback", "EMA Reclaim"];
 const reasons: Record<string, string> = {
@@ -128,13 +132,14 @@ export default function Page() {
     window.scrollTo(0, 0);
   };
   const account = useAccount((uid) => {
-    const resume = uid && sessionStorage.getItem("va-view:" + uid) === "builder";
-    navigate(resume && !new URLSearchParams(location.search).has("billing") ? 5 : 4);
+    const resume = uid && sessionStorage.getItem("va-view:" + uid);
+    navigate(new URLSearchParams(location.search).has("billing") ? 4 : resume==="price" ? 6 : resume==="builder" ? 5 : 4);
   });
   useEffect(() => {
     if (!account.user) return;
     const key = "va-view:" + account.user.id;
     if (page === 5) sessionStorage.setItem(key, "builder");
+    else if(page===6) sessionStorage.setItem(key,"price");
     else sessionStorage.removeItem(key);
   }, [page, account.user?.id]);
   const plan = usePlan(account.db, account.user?.id);
@@ -263,7 +268,7 @@ export default function Page() {
           </div>
         </div>
         <div className="navTitle">Workspace</div>
-        {[4, 5, 1].map((i) => {
+        {[4, 5, 6, 1].map((i) => {
           const n = pages[i];
           const Icon = icons[i];
           return (
@@ -374,7 +379,7 @@ export default function Page() {
               }}
             />
           </div>
-          {page === 5 ? (
+          {page === 6 ? <PriceWorkspace key={account.user?.id || "guest"} db={account.db} uid={account.user?.id} login={()=>navigate(4)}/> : page === 5 ? (
             account.user || account.checking ? null : (
               <Guest initial={starter.i}
               login={() => navigate(4)} />
@@ -830,3 +835,4 @@ export default function Page() {
     </div>
   );
 }
+

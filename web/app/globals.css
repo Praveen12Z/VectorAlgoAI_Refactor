@@ -1046,14 +1046,11 @@ main {
 .build .pricePanel{background:#f4fbfb;border-color:#b9dfdc}
 .build .pricePanel summary{color:#08685e}
 .paChart{padding:12px;border:1px solid #d5e0eb;background:white;border-radius:12px;margin:12px 0}
-.paChart svg{display:block;width:100%;max-height:420px;touch-action:pan-y}
-.paLegend,.paBar{display:flex;align-items:center;gap:8px;justify-content:space-between}
-.paLegend{flex-wrap:wrap;font-size:13px;font-weight:600;text-transform:capitalize;margin:12px 0}
-.paLegend span{border-left:4px solid;padding-left:6px}
+.paPlot svg{display:block;touch-action:pan-y}.paBar{display:flex;align-items:center;gap:8px}
 .paInfo{font-size:14px;line-height:1.6;background:#f1f6fc;padding:12px;border-radius:10px;margin-top:12px;overflow-wrap:anywhere}
 .paInfo div{text-transform:capitalize}
 .build .paBar input{min-width:0;accent-color:#225be9}
-@media(max-width:600px){.build .pricePanel{padding:10px}.build .paChart{padding:6px}.build .paBar button{width:44px;min-width:44px}.paLegend span{width:46%}.build .pricePanel select{width:100%;min-width:0}}
+@media(max-width:600px){.build .pricePanel{padding:10px}.build .paChart{padding:6px}.build .paBar button{width:44px;min-width:44px}.build .pricePanel select{width:100%;min-width:0}}
 .vaDiagnosis h3{margin:20px 0 12px;font-size:16px}
 .vaDiagnosis ul{padding:14px 18px 14px 32px;background:#f0f5ff;border-left:3px solid #3265ce;border-radius:8px;line-height:1.6}
 .vaDiagnosis li+li{margin-top:5px}
@@ -1114,4 +1111,30 @@ main {
   .entryIntro .btn,.guestNext .btn,.tier > div:last-child,.tier .primary {width:100%}
   .tier {padding:18px}
   .entryDesk .authIcon {display:none}
+}
+.paWorkspace h1,.paTools,.paActions,.paBands,.paQuote,.paBands button,.paActions button{display:flex;align-items:center;gap:10px}
+.paWorkspace h1 svg{color:#2357d8}
+.paFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.paTools,.paQuote,.paBands{flex-wrap:wrap}
+.paTools{justify-content:space-between;margin-bottom:12px}
+.build .paTools label{flex:1 1 235px;margin:0}
+.paBands,.paActions{gap:6px}
+.paBands button,.paActions button{background:white;border:1px solid #cbd9eb;border-radius:8px;color:#183459;min-height:38px;font-weight:600;padding:7px 10px;font-size:13px;text-transform:capitalize}
+.paBands button[aria-pressed=true],.paActions button:hover{background:#edf4fe}
+.paBands button[aria-pressed=false]{text-decoration:line-through;color:#66758a}
+.paBands i{width:9px;height:9px;border-radius:2px}
+.paQuote{font-size:13px;font-variant-numeric:tabular-nums;padding:12px 0;color:#415676}
+.paQuote b{color:#152d51}
+.paDialog{width:98vw;max-width:98vw;max-height:97dvh;overflow:auto;padding:16px;border:0;border-radius:12px}
+.paWorkspace details{margin:18px 0}
+.paWorkspace summary{cursor:pointer;font-weight:650}
+.paWorkspace .paChart{margin-top:16px}
+@media(max-width:600px){
+.paFields{grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.build .paFields label{margin:0}
+.paFields label:last-child{grid-column:span 2}
+.paBands button{font-size:12px;gap:6px;padding:6px;flex:1 1 44%;justify-content:center}
+.paQuote strong{width:100%}
+.paDialog{padding:9px}
+.paActions button,.paBands button{min-height:42px}
 }
