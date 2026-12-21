@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import {Attachment,info} from "./archive";
 import catalog from "./starters.json";
 const {groups}=catalog;
 type Prices = {
@@ -21,8 +22,12 @@ export function Market({
     [bars, show] = useState<Prices>(),
     [busy, set] = useState(false),
     [error, warn] = useState("");
+  const [symbol,choose]=useState("NAS100"),[arch,mode]=useState(false),[years,windowSize]=useState(2),[file,attach]=useState("");
+  const pack=info(symbol,tf);
+  function reset(){mode(false);windowSize(2);attach("");show(undefined);warn("")}
   async function fetchBars(form: HTMLFormElement) {
     if (!uid || !db) return login();
+    if(arch&&pack?.file_required&&!file){warn("Attach the verified research archive.");return}
     set(true);
     warn("");
     const fields = new FormData(form);
@@ -40,7 +45,7 @@ export function Market({
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            market: fields.get("market"),
+            archive:arch,attachment:arch&&file?file:undefined,market: fields.get("market"),
             timeframe: tf,
             years: Number(fields.get("years")),
           }),
@@ -79,7 +84,7 @@ export function Market({
               name="market"
               list="symbols"
               required
-              defaultValue="NAS100"
+              value={symbol} disabled={busy} onChange={e=>{choose(e.target.value.toUpperCase());reset()}}
               maxLength={30}
             />
           </label>
@@ -94,7 +99,7 @@ export function Market({
           </datalist>
           <label>
             Timeframe
-            <select value={tf} onChange={(e) => time(e.target.value)}>
+            <select value={tf} disabled={busy} onChange={(e) => {time(e.target.value);reset()}}>
               {["5m", "15m", "1h", "4h", "1d"].map((f) => (
                 <option key={f}>{f}</option>
               ))}
@@ -102,15 +107,8 @@ export function Market({
           </label>
           <label>
             History
-            <select key={tf} name="years" defaultValue={["5m","15m"].includes(tf) ? 1 : 2}>
-              {Array.from(
-                { length: ["5m","15m"].includes(tf) ? 1 : tf === "1d" ? 15 : 2 },
-                (_, i) => (
-                  <option key={i} value={i + 1}>
-                    {["5m","15m"].includes(tf) ? "60 days" : i + 1 + "y"}
-                  </option>
-                ),
-              )}
+            <select disabled={busy} name="years" value={arch?years:["5m","15m"].includes(tf)?1:years} onChange={e=>windowSize(+e.target.value)}>
+            {(arch&&pack?Object.keys(pack.windows).map(Number):Array.from({length:["5m","15m"].includes(tf)?1:tf==="1d"?15:2},(_,i)=>i+1)).map(y=><option key={y} value={y}>{!arch&&["5m","15m"].includes(tf)?"60d + cache":y+"y"}</option>)}
             </select>
           </label>
           <button className="btn primary" disabled={busy}>
@@ -121,6 +119,8 @@ export function Market({
                 : "Sign in for market data"}
           </button>
         </form>
+        {pack&&<label className="approve"><input type="checkbox" disabled={busy} checked={arch} onChange={e=>{reset();mode(e.target.checked)}}/> Use multi-year archive</label>}
+        {arch&&pack&&<Attachment market={symbol} tf={tf} years={years} attach={attach}/>}
         {error && <p role="alert">{error}</p>}
         {bars && last && prev && (
           <div>

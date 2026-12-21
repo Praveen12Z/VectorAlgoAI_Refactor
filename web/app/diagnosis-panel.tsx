@@ -1,3 +1,4 @@
+import {EvidencePanel} from "./evidence-panel";
 import {diagnose,units} from "./diagnosis";
 export function Diagnosis({metrics,period}:{metrics:Record<string,unknown>;period:string}){
  const {net,average,months,blocked,findings}=diagnose(metrics);
@@ -19,6 +20,7 @@ export function Diagnosis({metrics,period}:{metrics:Record<string,unknown>;perio
  <p>Signals count completed bars with a following bar available. Several bars can describe the same setup.</p>
  {blocked.length>0&&<div className="vaBlocks">{blocked.map(x=><span key={x.label}>{x.label} <b>{x.count}</b></span>)}</div>}
  </>:<p>Signal counts were not saved for this period.</p>}
+ <EvidencePanel data={metrics} months={months}/>
  <details><summary>Monthly activity · {months.length?months.length+(months.length===1?" month":" months"):"unavailable"}</summary>
  {months.length?<><p>First and last months may be partial. A month without bars has no price evidence.</p>
  <div className="scroll"><table><thead><tr>{["Month","Bars","Entries","Closed","Net P&L"].map(s=><th key={s}>{s}</th>)}</tr></thead>

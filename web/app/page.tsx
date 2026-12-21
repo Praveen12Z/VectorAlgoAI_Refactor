@@ -1,4 +1,5 @@
 "use client";
+import {ExampleEvidence} from "./evidence-panel";
 import { useDashboardRelease } from "./release";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -641,6 +642,7 @@ export default function Page() {
                   </div>
                 </>
               )}
+              {page===0 && <ExampleEvidence key={String(ema)+period+threshold+cost} trades={rows}/>}
               {(page === 0 || page === 3) && (
                 <section className="journal">
                   <div className="between">

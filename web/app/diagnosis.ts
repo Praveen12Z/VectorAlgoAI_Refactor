@@ -7,6 +7,7 @@ type Evidence = {
 const valid=(v:unknown): v is number=>typeof v==="number"&&Number.isFinite(v);
 export const units=(v:unknown)=>valid(v)?v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"—";
 const blocks=[
+ ["blocked_conflicting_signals","Conflicting directions"],
  ["blocked_open_position","Already in a trade"],["blocked_cooldown","Cooldown after a stop"],
  ["blocked_session","Outside session"],["blocked_size","Below one contract"],
  ["blocked_invalid_entry_stop","Invalid stop"],["blocked_daily_trade_limit","Daily entry limit"],

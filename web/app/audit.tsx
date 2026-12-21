@@ -1,3 +1,4 @@
+import {SampleMeters,RepairBars} from "./evidence-panel";
 import { useEffect, useState } from "react";
 import catalog from "./starters.json";
 const {starters,groups}=catalog;
@@ -323,6 +324,7 @@ export function Audit({
             ? reason
             : "Check the trade count and net return in each period before drawing conclusions."}
         </p>
+        <SampleMeters run={run}/>
         <Table rows={[["Full",run.full_metrics],["Development",run.development_metrics],["Holdout",run.holdout_metrics]]}/>
         <strong>
           Run #{older} on this{" "}
@@ -342,6 +344,7 @@ export function Audit({
         <h2>Strategy repair{run.repair.version===6?" · V6":""}</h2>
         <strong>{run.repair.conclusion}</strong>
         <RepairEvidence report={run.repair}/>
+        <RepairBars run={run}/>
         {run.repair.diagnosis?.length ? <><h3>What happened during development</h3>
           <ul>{run.repair.diagnosis.map((note,i)=><li key={i}>{note}</li>)}</ul></>:null}
         <p>Original rules preserved · {run.repair.trials.length} variations reviewed on development data.</p>

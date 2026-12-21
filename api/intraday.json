@@ -1,0 +1,349 @@
+{
+  "EURUSD_5m": {
+    "source": "Yllvar · FX historical data · CC BY 4.0",
+    "notice": "Dukascopy via Forex Software Ltd. Tick volume. Historical quote series, not an execution feed.",
+    "start": "2024-05-28",
+    "end": "2026-05-28",
+    "rows": 149342,
+    "sha256": "5254d13913d8693ddf37ccabcf1cc2ea8d8c92f58af9eee989ced2abf88ddcd0",
+    "bytes": 1859202,
+    "duration": 729,
+    "gaps": 150,
+    "windows": {
+      "1": 74672,
+      "2": 149342
+    },
+    "remote": "EURUSD/EURUSD_M5.parquet",
+    "upstream": "a3442664ff75272be823c7c240e49fb71b78b98143efad9bca7ed808aad221d9"
+  },
+  "EURUSD_15m": {
+    "source": "Yllvar · FX historical data · CC BY 4.0",
+    "notice": "Dukascopy via Forex Software Ltd. Tick volume. Historical quote series, not an execution feed.",
+    "start": "2021-05-28",
+    "end": "2026-05-28",
+    "rows": 124704,
+    "sha256": "deec966b25d27e60e609624ec5f0d174a9d328f3401f6a2a29ed3866ad902861",
+    "bytes": 1701309,
+    "duration": 1825,
+    "gaps": 277,
+    "windows": {
+      "1": 24899,
+      "2": 49798,
+      "5": 124704
+    },
+    "remote": "EURUSD/EURUSD_M15.parquet",
+    "upstream": "5476639dcf49027d9f7a3cf321c2cd1e4415a76bf8d0fbde6f68b4e587bdb233"
+  },
+  "EURUSD_1h": {
+    "source": "Yllvar · FX historical data · CC BY 4.0",
+    "notice": "Dukascopy via Forex Software Ltd. Tick volume. Historical quote series, not an execution feed.",
+    "start": "2016-05-29",
+    "end": "2026-05-28",
+    "rows": 62334,
+    "sha256": "4b3d9a7c4f155cbd0ed09eb55022bac8d023ba40870af3a2500c1f024654c616",
+    "bytes": 948748,
+    "duration": 3650,
+    "gaps": 533,
+    "windows": {
+      "1": 6226,
+      "2": 12452,
+      "5": 31180,
+      "10": 62334
+    },
+    "remote": "EURUSD/EURUSD_H1.parquet",
+    "upstream": "8fb293c3d8f5613ffd0f781abf3da796352d2fb82e0006cb4ba493f5e9d46edb"
+  },
+  "EURUSD_4h": {
+    "source": "Yllvar · FX historical data · CC BY 4.0",
+    "notice": "UTC four-hour groups of available hourly bars. Tick volume. Short sessions can be partial.",
+    "start": "2016-05-30",
+    "end": "2026-05-28",
+    "rows": 16111,
+    "sha256": "f831477c47b4fdd6a708539d3bd9f91d3afaac3ec63044da5654c159c02848bc",
+    "bytes": 265094,
+    "duration": 3650,
+    "gaps": 531,
+    "windows": {
+      "1": 1610,
+      "2": 3220,
+      "5": 8060,
+      "10": 16111
+    },
+    "remote": "EURUSD/EURUSD_H1.parquet",
+    "upstream": "8fb293c3d8f5613ffd0f781abf3da796352d2fb82e0006cb4ba493f5e9d46edb"
+  },
+  "GBPUSD_5m": {
+    "source": "Yllvar · FX historical data · CC BY 4.0",
+    "notice": "Dukascopy via Forex Software Ltd. Tick volume. Historical quote series, not an execution feed.",
+    "start": "2024-05-28",
+    "end": "2026-05-28",
+    "rows": 149211,
+    "sha256": "e087075bd769ed5989d068c84058d833d0c534f06ca3da0ab795d2aa46e04e7a",
+    "bytes": 1882990,
+    "duration": 729,
+    "gaps": 149,
+    "windows": {
+      "1": 74561,
+      "2": 149211
+    },
+    "remote": "GBPUSD/GBPUSD_M5.parquet",
+    "upstream": "97b44aa041d1cea91cbb4006c4f2f867652fb9a0341a9568b6227e80fa3adbc3"
+  },
+  "GBPUSD_15m": {
+    "source": "Yllvar · FX historical data · CC BY 4.0",
+    "notice": "Dukascopy via Forex Software Ltd. Tick volume. Historical quote series, not an execution feed.",
+    "start": "2021-05-28",
+    "end": "2026-05-28",
+    "rows": 124657,
+    "sha256": "be83565899f68c4cb56a0c4b21d292baf2544d67356cf5641a51099d68be4aef",
+    "bytes": 1725111,
+    "duration": 1825,
+    "gaps": 276,
+    "windows": {
+      "1": 24863,
+      "2": 49760,
+      "5": 124657
+    },
+    "remote": "GBPUSD/GBPUSD_M15.parquet",
+    "upstream": "259172139aa8a5b867cf1d429f63cbcf1f7bd325ae9a1c2b0d15da8be5d2208b"
+  },
+  "GBPUSD_1h": {
+    "source": "Yllvar · FX historical data · CC BY 4.0",
+    "notice": "Dukascopy via Forex Software Ltd. Tick volume. Historical quote series, not an execution feed.",
+    "start": "2016-05-29",
+    "end": "2026-05-28",
+    "rows": 62320,
+    "sha256": "0368190a96860444460dfc523f6952910d1043fdf7b4e00b877eb254cd58d28c",
+    "bytes": 962994,
+    "duration": 3650,
+    "gaps": 534,
+    "windows": {
+      "1": 6217,
+      "2": 12443,
+      "5": 31169,
+      "10": 62320
+    },
+    "remote": "GBPUSD/GBPUSD_H1.parquet",
+    "upstream": "46ea84fbee0b89b7ec0b8f8701efe21c241f0debbe64c42e2ec452d88cb6ca70"
+  },
+  "GBPUSD_4h": {
+    "source": "Yllvar · FX historical data · CC BY 4.0",
+    "notice": "UTC four-hour groups of available hourly bars. Tick volume. Short sessions can be partial.",
+    "start": "2016-05-30",
+    "end": "2026-05-28",
+    "rows": 16108,
+    "sha256": "2bc9d8ce5fb2045abb1ad51682c080b2309e7371f649e1ad156bea60c1744081",
+    "bytes": 268892,
+    "duration": 3650,
+    "gaps": 532,
+    "windows": {
+      "1": 1609,
+      "2": 3219,
+      "5": 8058,
+      "10": 16108
+    },
+    "remote": "GBPUSD/GBPUSD_H1.parquet",
+    "upstream": "46ea84fbee0b89b7ec0b8f8701efe21c241f0debbe64c42e2ec452d88cb6ca70"
+  },
+  "XAUUSD_5m": {
+    "source": "Yllvar · FX historical data · CC BY 4.0",
+    "notice": "Dukascopy via Forex Software Ltd. Tick volume. Historical quote series, not an execution feed.",
+    "start": "2024-05-28",
+    "end": "2026-05-28",
+    "rows": 141748,
+    "sha256": "19b69dc7ebc2ede7583e572d94e76f0f9ae94077471e25c99d48459db6c92a7a",
+    "bytes": 1965222,
+    "duration": 729,
+    "gaps": 522,
+    "windows": {
+      "1": 70908,
+      "2": 141748
+    },
+    "remote": "XAUUSD/XAUUSD_M5.parquet",
+    "upstream": "0dc36223e9e9d8e9a35571f20dd6e61658abf78394a3e99b37ade6f083409f99"
+  },
+  "XAUUSD_15m": {
+    "source": "Yllvar · FX historical data · CC BY 4.0",
+    "notice": "Dukascopy via Forex Software Ltd. Tick volume. Historical quote series, not an execution feed.",
+    "start": "2021-05-28",
+    "end": "2026-05-28",
+    "rows": 118160,
+    "sha256": "0f82063bb7479dd8b6e7033a23981499d2216df0f73fcfeb617a4036a7add4f5",
+    "bytes": 1681034,
+    "duration": 1825,
+    "gaps": 1293,
+    "windows": {
+      "1": 23638,
+      "2": 47255,
+      "5": 118160
+    },
+    "remote": "XAUUSD/XAUUSD_M15.parquet",
+    "upstream": "252a193f6cc509cb92f13edfc49e48c0ad99a18597f94c7c81dd0cf16813446f"
+  },
+  "XAUUSD_1h": {
+    "source": "Yllvar · FX historical data · CC BY 4.0",
+    "notice": "Dukascopy via Forex Software Ltd. Tick volume. Historical quote series, not an execution feed.",
+    "start": "2016-05-29",
+    "end": "2026-05-28",
+    "rows": 59126,
+    "sha256": "e05ebf1a298417b9935beb478c42f917b18743c62eccd6dcca24e3f492367e0b",
+    "bytes": 886671,
+    "duration": 3650,
+    "gaps": 2541,
+    "windows": {
+      "1": 5913,
+      "2": 11822,
+      "5": 29558,
+      "10": 59126
+    },
+    "remote": "XAUUSD/XAUUSD_H1.parquet",
+    "upstream": "e0910713c057cbc69c9313dd839553ac77807084662034ba68d158a90e450053"
+  },
+  "XAUUSD_4h": {
+    "source": "Yllvar · FX historical data · CC BY 4.0",
+    "notice": "UTC four-hour groups of available hourly bars. Tick volume. Short sessions can be partial.",
+    "start": "2016-05-30",
+    "end": "2026-05-28",
+    "rows": 15986,
+    "sha256": "7bb89e5066018a56dba9a2482904a89238a8995c43669c418fe3242f57285cf5",
+    "bytes": 258142,
+    "duration": 3650,
+    "gaps": 529,
+    "windows": {
+      "1": 1599,
+      "2": 3197,
+      "5": 7995,
+      "10": 15986
+    },
+    "remote": "XAUUSD/XAUUSD_H1.parquet",
+    "upstream": "e0910713c057cbc69c9313dd839553ac77807084662034ba68d158a90e450053"
+  },
+  "MNQ_5m": {
+    "source": "Branden Morris · Kaggle · CC BY 4.0",
+    "notice": "Previous observed session volume leader, unadjusted. Roll gaps can distort returns.",
+    "start": "2022-11-16",
+    "end": "2025-11-12",
+    "rows": 211576,
+    "sha256": "f42ed85cd6d083c0f8b9d8c64f37d942977d966b9e303065812810576c0fe84e",
+    "bytes": 2921517,
+    "duration": 1092,
+    "gaps": 772,
+    "windows": {
+      "1": 70647,
+      "2": 141705
+    },
+    "file_required": true
+  },
+  "MNQ_15m": {
+    "source": "Branden Morris · Kaggle · CC BY 4.0",
+    "notice": "Previous observed session volume leader, unadjusted. Roll gaps can distort returns.",
+    "start": "2022-11-16",
+    "end": "2025-11-12",
+    "rows": 70524,
+    "sha256": "6689460aba04719b233921ef8f463cdc27a675df6ab4dd13120699ec2a1648e7",
+    "bytes": 1056549,
+    "duration": 1092,
+    "gaps": 772,
+    "windows": {
+      "1": 23549,
+      "2": 47235
+    },
+    "file_required": true
+  },
+  "MNQ_1h": {
+    "source": "Branden Morris · Kaggle · CC BY 4.0",
+    "notice": "Previous observed session volume leader, unadjusted. Roll gaps can distort returns.",
+    "start": "2022-11-17",
+    "end": "2025-11-12",
+    "rows": 17636,
+    "sha256": "17d9ccb800e64f97dc340089c81f855c3ddc990711bf2cc0a2ce7bf06b1ed485",
+    "bytes": 288776,
+    "duration": 1091,
+    "gaps": 771,
+    "windows": {
+      "1": 5890,
+      "2": 11813
+    },
+    "file_required": true
+  },
+  "MNQ_4h": {
+    "source": "Branden Morris · Kaggle · CC BY 4.0",
+    "notice": "Previous observed session volume leader, unadjusted. Roll gaps can distort returns.",
+    "start": "2022-11-17",
+    "end": "2025-11-12",
+    "rows": 4769,
+    "sha256": "1c4da534c506f4be490b349748b7c8e69b64e23fc86526299b89dfddf02d3b02",
+    "bytes": 84458,
+    "duration": 1091,
+    "gaps": 171,
+    "windows": {
+      "1": 1594,
+      "2": 3195
+    },
+    "file_required": true
+  },
+  "NQ_5m": {
+    "source": "TGT Analytics · Kaggle · CC0",
+    "notice": "ET minute endings inferred from 18:01 opens. Vendor roll and price adjustments unverified.",
+    "start": "2022-12-26",
+    "end": "2025-12-12",
+    "rows": 209750,
+    "sha256": "7e518cad1ea2d8efd6fec64867b61beb977b52d573c55e6f21a9d202bc6b91d1",
+    "bytes": 2844063,
+    "duration": 1081,
+    "gaps": 771,
+    "windows": {
+      "1": 70516,
+      "2": 141571
+    },
+    "file_required": true
+  },
+  "NQ_15m": {
+    "source": "TGT Analytics · Kaggle · CC0",
+    "notice": "ET minute endings inferred from 18:01 opens. Vendor roll and price adjustments unverified.",
+    "start": "2022-12-26",
+    "end": "2025-12-12",
+    "rows": 69918,
+    "sha256": "aec296d967981401454af9cb03e4f0ee18381aecd471ac38af5f95ec0c8c5c6c",
+    "bytes": 1028635,
+    "duration": 1081,
+    "gaps": 767,
+    "windows": {
+      "1": 23506,
+      "2": 47192
+    },
+    "file_required": true
+  },
+  "NQ_1h": {
+    "source": "TGT Analytics · Kaggle · CC0",
+    "notice": "ET minute endings inferred from 18:01 opens. Vendor roll and price adjustments unverified.",
+    "start": "2022-12-27",
+    "end": "2025-12-12",
+    "rows": 17486,
+    "sha256": "5f95f3aac5ee863015e72c1bbfc3d9e9dcafa7f3d5d51d541fce862fc39f950d",
+    "bytes": 283053,
+    "duration": 1081,
+    "gaps": 767,
+    "windows": {
+      "1": 5880,
+      "2": 11803
+    },
+    "file_required": true
+  },
+  "NQ_4h": {
+    "source": "TGT Analytics · Kaggle · CC0",
+    "notice": "ET minute endings inferred from 18:01 opens. Vendor roll and price adjustments unverified.",
+    "start": "2022-12-27",
+    "end": "2025-12-11",
+    "rows": 4741,
+    "sha256": "ea114963bd4902e24fa5450bf66575805cc5f33e959754d0dde4406953cdc57b",
+    "bytes": 82317,
+    "duration": 1080,
+    "gaps": 159,
+    "windows": {
+      "1": 1596,
+      "2": 3201
+    },
+    "file_required": true
+  }
+}

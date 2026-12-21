@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { ArrowRight, Copy } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import {Attachment,info} from "./archive";
 import { defaultsFor } from "./audit";
 import { PriceAction } from "./price-action";
 import { Custom } from "./custom";
@@ -25,6 +26,7 @@ type Review = {
   risk: { capital: number; risk_per_trade_pct: number };
 };
 const defaults = {
+  archive:false,
   name: starters[0].name,
   text: starters[0].prompt.replace("NAS100 ", "").replace("on 1h ", ""),
   market: "NAS100",
@@ -66,7 +68,7 @@ export function Builder({
     if (restore && draftKey) {
       try {
         const restored = JSON.parse(sessionStorage.getItem(draftKey) || "null");
-        const saved = restored && {repair:false,paired:false,min_weekly:0,cooldown:0, session:"Any",zones:"strict", ...restored};
+        const saved = restored && {archive:false,repair:false,paired:false,min_weekly:0,cooldown:0, session:"Any",zones:"strict", ...restored};
         if (saved && Object.entries(defaults).every(([k,v]) => typeof saved[k] === typeof v || (typeof v === "number" && saved[k] === null))
             && Object.values(groups).flat().includes(saved.market)) return Object.fromEntries(Object.entries(saved).map(([k,v])=>[k,v ?? NaN])) as Idea;
       } catch { /* Start fresh when storage is unavailable. */ }
@@ -116,8 +118,20 @@ export function Builder({
     group, symbols: symbols.filter(symbol => (!category || category === group) &&
       [group, symbol, terms[symbol] || "", group === "Forex" ? "fx" : group === "Commodities" ? "commodity" : ""].some(term => clean(term).includes(clean(search))))
   })).filter(group => group.symbols.length);
+  const [file,attach]=useState("");
+  const archive=info(idea.market,idea.timeframe);
+  const large=!!(idea.archive && archive && archive.windows[idea.years]>18000);
   function update(change: Partial<typeof defaults>) {
-    setIdea({ ...idea, ...change });
+    const next={ ...idea, ...change };
+    if(next.market!==idea.market||next.timeframe!==idea.timeframe||idea.archive!==next.archive){
+      attach("");
+      if(next.market!==idea.market||next.timeframe!==idea.timeframe)next.archive=false;
+      if(next.timeframe!=="1d")next.years=next.archive?2:["5m","15m"].includes(next.timeframe)?1:Math.min(2,next.years);
+    }
+    if(next.archive&&(info(next.market,next.timeframe)?.windows[next.years]||0)>18000){
+      next.repair=false;next.paired=false;next.min_weekly=0;
+    }
+    setIdea(next);
     setReview(undefined);
     setAccepted(false);
     setError("");
@@ -131,6 +145,9 @@ export function Builder({
   }
   async function request() {
     if (editing || locked || busy || !db || !uid || !enabled) return;
+    if(idea.archive&&(!archive||!archive.windows[idea.years]||(archive.file_required&&!file))){
+      setError("Attach the verified archive for this instrument or choose provider history.");return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -151,7 +168,7 @@ export function Builder({
         cache: "no-store",
         signal: AbortSignal.timeout(105000),
         body: JSON.stringify(
-          review ? { idea, review: review.review, approved: accepted } : idea,
+          review ? { idea, ...(idea.archive&&file?{attachment:file}:{}), review: review.review, approved: accepted } : idea,
         ),
       });
       const data = await res.json();
@@ -263,36 +280,27 @@ export function Builder({
               <label>
                 History
                 <select
-                  disabled={["5m","15m"].includes(idea.timeframe)}
-                  value={["5m","15m"].includes(idea.timeframe) ? 0 : idea.years}
+                  disabled={!idea.archive&&["5m","15m"].includes(idea.timeframe)}
+                  value={!idea.archive&&["5m","15m"].includes(idea.timeframe) ? 0 : idea.years}
                   onChange={(e) => update({ years: +e.target.value })}
                 >
-                  {(["5m","15m"].includes(idea.timeframe)
+                  {(idea.archive&&archive ? Object.keys(archive.windows).map(Number) : ["5m","15m"].includes(idea.timeframe)
                     ? [0]
                     : idea.timeframe === "1d"
                       ? [1, 2, 5, 10]
                       : [1, 2]
                   ).map((y) => (
                     <option key={y} value={y}>
-                      {y ? y + "y" : "60 days"}
+                      {y ? y + "y" : "60d + cache"}
                     </option>
                   ))}
                 </select>
               </label>
             </div>
-            <p>
-              Yahoo Finance historical data. Availability varies. Index and
-              futures series can differ from broker prices.
-            </p>
-            {idea.timeframe !== "1d" && (
-              <p className="caution">
-                Intraday Yahoo bars can have session gaps, missing volume and
-                different prices from your broker.{" "}
-                {["5m","15m"].includes(idea.timeframe)
-                  ? "Only up to 60 days are available."
-                  : ""}
-              </p>
-            )}
+            {archive&&<label className="approve"><input type="checkbox" checked={idea.archive} onChange={e=>update({archive:e.target.checked})}/> Use multi-year archive · ends {archive.end}</label>}
+            {idea.archive&&archive?<Attachment key={idea.market+idea.timeframe} market={idea.market} tf={idea.timeframe} years={idea.years}
+                attach={v=>{attach(v);setReview(undefined);setAccepted(false);setError("")}}/>:
+              <p>Provider history varies by symbol. For multi-year intraday archives select EURUSD, GBPUSD or XAUUSD. NQ and MNQ require the private research pack. Intraday gaps and broker price differences are possible.</p>}
           </section>
           <section>
             <h2>2. Strategy rules</h2>
@@ -311,7 +319,7 @@ export function Builder({
                 <option value="strict">Strict · latest zone · 20 bars</option>
               </select>
             </label>
-            <PriceAction key={[uid,idea.zones,idea.market,idea.timeframe,idea.years].join("|")} db={db} uid={uid} idea={idea} editing={editing} apply={(name,text)=>update({text,name:name+" · "+idea.market})}/>
+            <PriceAction attachment={file} key={[uid,idea.zones,idea.market,idea.timeframe,idea.years,idea.archive,!!file].join("|")} db={db} uid={uid} idea={idea} editing={editing} apply={(name,text)=>update({text,name:name+" · "+idea.market})}/>
             <Custom toggle={composing} apply={text=>update({text,name:"Custom strategy · "+idea.market})}/>
             </fieldset>
             <details><summary style={{cursor:"pointer",fontWeight:600}}>Starter examples &amp; blank strategy</summary>
@@ -432,9 +440,10 @@ export function Builder({
           <section id="confirm">
             <h2>4. Run &amp; audit</h2>
             <label className="approve">
-              <input type="checkbox" checked={idea.repair} disabled={busy} onChange={e=>update({repair:e.target.checked,paired:false,min_weekly:e.target.checked?idea.min_weekly:0})}/>
+              <input type="checkbox" checked={idea.repair} disabled={busy||large} onChange={e=>update({repair:e.target.checked,paired:false,min_weekly:e.target.checked?idea.min_weekly:0})}/>
               Run Strategy Repair V6
             </label>
+            {large&&<p>Repair supports up to 18,000 bars. Use a one- or two-year hourly archive for repair. Full backtests and diagnostics remain available.</p>}
             {idea.repair && <>
             <label>Minimum average closed trades per week
               <input type="number" min={0} max={100} step={1} required disabled={busy}

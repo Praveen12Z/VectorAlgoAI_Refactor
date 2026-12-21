@@ -79,12 +79,12 @@ function Exchange({market,timeframe,mode}:{market:string;timeframe:string;mode:s
  {rows?<Chart groups={eventGroups} rows={rows}/>:<details><summary>Try an interactive simulated example while waiting</summary><Chart groups={eventGroups} rows={example as unknown as Candle[]}/></details>}
  <p>Streaming prices with a 10-second refresh fallback while visible. Patterns confirm when the next candle arrives. The newest bar remains provisional.</p></>
 }
-export function PriceAction({db,uid,idea,apply,editing}:{db?:SupabaseClient;uid?:string;idea:Idea;apply:(name:string,text:string)=>void;editing:boolean}){
+export function PriceAction({db,uid,idea,apply,editing,attachment}:{attachment?:string;db?:SupabaseClient;uid?:string;idea:Idea;apply:(name:string,text:string)=>void;editing:boolean}){
  const [choice,pick]=useState(0);
  const [name,long,short]=pairs[choice];
  const text="Long: "+long+"\nShort: "+short+"\nStop: 1.5 ATR14\nTarget: 2R\nRisk: 0.5%\nAccount: 25000";
  return <details className="compose pricePanel"><summary>Price action · Zones &amp; candles</summary>
- <Scanner db={db} uid={uid} idea={idea}/>
+ <Scanner db={db} uid={uid} idea={idea} attachment={attachment}/>
  <label>Use a price-action example<select value={choice} onChange={e=>pick(+e.target.value)}>{pairs.map(([label],i)=><option value={i} key={label}>{label}</option>)}</select></label>
  <pre>{text}</pre>
  <button className="btn" type="button" disabled={editing} onClick={e=>{apply(name,text);e.currentTarget.closest("details")?.removeAttribute("open");document.querySelector<HTMLTextAreaElement>(".build textarea")?.focus()}}>Replace description with these rules</button>
@@ -93,9 +93,9 @@ export function PriceAction({db,uid,idea,apply,editing}:{db?:SupabaseClient;uid?
 }
 
 
-type ScanIdea=Pick<Idea,"market"|"timeframe"|"years"|"zones">;
+type ScanIdea=Pick<Idea,"market"|"timeframe"|"years"|"zones">&{archive?:boolean};
 type Access={db?:SupabaseClient;uid?:string};
-function Scanner({db,uid,idea}:{idea:ScanIdea}&Access){
+function Scanner({db,uid,idea,attachment}:{idea:ScanIdea;attachment?:string}&Access){
  const [result,show]=useState<Result>(),[busy,wait]=useState(false),[error,warn]=useState("");
  async function scan(){
   if(!db||!uid||busy)return;
@@ -103,7 +103,7 @@ function Scanner({db,uid,idea}:{idea:ScanIdea}&Access){
   try{
    const {data:{session}}=await db.auth.getSession();
    if(session?.user.id!==uid)throw Error();
-   const res=await fetch(process.env.NEXT_PUBLIC_BACKTEST_API+"/indicator-history?price_action=true",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({market:idea.market,timeframe:idea.timeframe,years:idea.years,zones:idea.zones}),signal:AbortSignal.timeout(90000),redirect:"error"});
+   const res=await fetch(process.env.NEXT_PUBLIC_BACKTEST_API+"/indicator-history?price_action=true",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({archive:idea.archive,attachment:attachment||undefined,market:idea.market,timeframe:idea.timeframe,years:idea.years,zones:idea.zones}),signal:AbortSignal.timeout(90000),redirect:"error"});
    if(!res.ok)throw Error();
    const data:Result=await res.json();
    if(!data.rows?.[0]?.ohlc)throw Error();

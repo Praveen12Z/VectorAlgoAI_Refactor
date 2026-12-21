@@ -1,5 +1,8 @@
 """Authenticated adapter around the same contract and evidence engine used by Streamlit."""
 
+import base64
+import gzip
+import io
 import json
 from itertools import accumulate
 import os
@@ -19,6 +22,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
 from api import statistical_audit
+from api.intraday import catalog, load_snapshot, INDEX
 from core.history_store import archive_path
 from core.evidence_policy import RESEARCH_ENGINE_VERSION
 from api.repair import proposals, investigate
@@ -64,6 +68,7 @@ capacity = BoundedSemaphore(1)
 
 
 class Idea(BaseModel):
+    archive: bool = False
     model_config = ConfigDict(
         extra="forbid", str_strip_whitespace=True, allow_inf_nan=False
     )
@@ -89,6 +94,7 @@ class Run(BaseModel):
     idea: Idea
     review: str = Field(pattern=r"^[a-f0-9]{64}$")
     approved: Literal[True]
+    attachment: str | None = Field(default=None, max_length=4100000)
 
 
 def client():
@@ -156,7 +162,9 @@ def compile_idea(idea):
 def base_idea(idea):
     if idea.market not in SYMBOLS:
         raise HTTPException(422, "Choose a supported market.")
-    if idea.timeframe != "1d" and idea.years > 2 and not archive_path(idea.market, idea.timeframe):
+    if idea.archive:
+        catalog(idea.market,idea.timeframe,idea.years)
+    elif idea.timeframe != "1d" and idea.years > 2 and not archive_path(idea.market, idea.timeframe):
         raise HTTPException(422, "Use daily bars for longer periods.")
     if re.search(r"(?:^|[;\n])\s*(?:long|short)\s*:", idea.text, re.I):
         try:
@@ -183,7 +191,7 @@ def base_idea(idea):
 
 def digest(idea, contract, user, slots):
     archive = archive_path(idea.market,idea.timeframe)
-    payload = [idea.model_dump(), contract, user.user_id, slots, RESEARCH_ENGINE_VERSION,
+    payload = [catalog(idea.market,idea.timeframe,idea.years)["sha256"] if idea.archive else None, idea.model_dump(), contract, user.user_id, slots, RESEARCH_ENGINE_VERSION,
                archive.stat().st_mtime_ns if archive else None]
     if idea.repair:
         payload.append(["repair-v6", statistical_audit.VERSION, list(proposals(idea, contract))])
@@ -196,7 +204,7 @@ def digest(idea, contract, user, slots):
 
 @app.get("/health")
 def health(db=db_dependency):
-    return {"engine": RESEARCH_ENGINE_VERSION, "status": "ready", "repair_version": 6, "diagnostics": statistical_audit.VERSION}
+    return {"archive_series": len(INDEX), "engine": RESEARCH_ENGINE_VERSION, "status": "ready", "repair_version": 6, "diagnostics": statistical_audit.VERSION}
 
 
 @app.get("/markets")
@@ -210,6 +218,7 @@ def review(idea: Idea, user=user_dependency, db=db_dependency):
     slots = allowance(db, user)
     c = d["strategy_contract"]
     archive = archive_path(idea.market, idea.timeframe)
+    pack = catalog(idea.market,idea.timeframe,idea.years) if idea.archive else None
     options = [label for label, _ in proposals(idea, d)] if idea.repair else []
     if idea.repair and idea.paired:
         options.append("Test up to three compatible pairs of the listed changes after testing each modification separately.")
@@ -220,19 +229,20 @@ def review(idea: Idea, user=user_dependency, db=db_dependency):
         "risk": d["risk"],
         "assumptions": c["source"].get("assumptions", []),
         "direction": c["identity"]["direction"],
-        "source": f"Historical archive {archive.name}" if archive else source_note(idea.market),
-        "period": (f"{idea.years}y archive" if archive else
+        "source": (pack["source"] + " · " + pack["notice"]) if pack else f"Historical archive {archive.name}" if archive else source_note(idea.market),
+        "period": (f"{idea.years}y archive ending {pack['end']}" if pack else f"{idea.years}y archive" if archive else
                    f"60d download + available overlapping history up to {idea.years}y"
                    if idea.timeframe in ("5m","15m") else _safe_period(idea.timeframe, idea.years)),
     }
 
 
-def simulate(idea, d):
+def simulate(idea, d, attachment=None):
     approved = approve_strategy_contract(d, assumptions_accepted=True)
     require_approved_strategy_contract(approved)
     raw = yaml.safe_dump(approved, sort_keys=False)
     cfg = parse_strategy_yaml(raw)
-    prices = load_ohlcv(cfg.market, cfg.timeframe, idea.years)
+    prices = (load_snapshot(cfg.market,cfg.timeframe,idea.years,attachment) if idea.archive
+              else load_ohlcv(cfg.market, cfg.timeframe, idea.years))
     if (
         prices.empty
         or not prices.index.is_monotonic_increasing
@@ -240,7 +250,7 @@ def simulate(idea, d):
     ):
         raise ValueError("Invalid price history")
     prices = prepare(prices,cfg,idea.years,load_ohlcv)
-    if len(prices) > 100000:
+    if len(prices) > 100000 and not idea.archive:
         raise MissingInputs("More than 100,000 bars. Select a shorter window.")
     trace = [] if idea.repair else None
     features = apply_flexible(apply_all_indicators(prices, cfg), cfg, trace)
@@ -252,6 +262,9 @@ def simulate(idea, d):
     validation["full"]["metrics"]["data_coverage"] = describe_coverage(
         prices, cfg.market, cfg.timeframe, idea.years
     )
+    if idea.archive:
+        coverage = validation["full"]["metrics"]["data_coverage"]
+        coverage.update(symbol=cfg.market,archive_id=catalog(cfg.market,cfg.timeframe,idea.years)["sha256"])
     if idea.repair:
         def build(patch, frame):
             variant = Idea.model_validate({**idea.model_dump(), **patch, "repair": False})
@@ -293,9 +306,11 @@ def simulate(idea, d):
     )
     record["execution_assumptions"]["input"] = idea.model_dump()
     if record["trade_records"]:
-        record["regime_analysis"]["replay_v1"] = snapshot(
-            features, cfg, record["trade_records"]
-        )
+        saved = snapshot(features, cfg, record["trade_records"])
+        if idea.archive and len(features) > 18000:
+            record["regime_analysis"]["archive_replay_gz"] = pack_replay(saved)
+        else:
+            record["regime_analysis"]["replay_v1"] = saved
     return record
 
 
@@ -377,7 +392,9 @@ def run(body: Run, user=user_dependency, db=db_dependency):
         raise HTTPException(429, "Engine is busy. Please retry shortly.")
     try:
         try:
-            record = simulate(body.idea, d)
+            if body.attachment and not body.idea.archive:
+                raise MissingInputs("Choose archive mode before attaching candles.")
+            record = simulate(body.idea, d, body.attachment) if body.idea.archive else simulate(body.idea, d)
         except MissingInputs as exc:
             raise HTTPException(422, str(exc)+" No test saved.") from exc
         except Exception as exc:
@@ -402,6 +419,24 @@ def run(body: Run, user=user_dependency, db=db_dependency):
         capacity.release()
 
 
+def pack_replay(saved):
+    raw = json.dumps(saved, separators=(",", ":"), allow_nan=False).encode()
+    if len(raw) > 32_000_000:
+        raise MissingInputs("Replay too large. Select a shorter window.")
+    return base64.b64encode(gzip.compress(raw, compresslevel=2, mtime=0)).decode()
+
+
+def unpack_replay(encoded):
+    try:
+        with gzip.GzipFile(fileobj=io.BytesIO(base64.b64decode(encoded, validate=True))) as f:
+            raw = f.read(32_000_001)
+        if len(raw) > 32_000_000:
+            raise ValueError()
+        return json.loads(raw)
+    except Exception as exc:
+        raise HTTPException(422, "Invalid archive replay.") from exc
+
+
 class Replay(BaseModel):
     record_hash: str = Field(pattern=r"^[a-f0-9]{64}$")
 
@@ -414,9 +449,13 @@ def replay(body: Replay, user=user_dependency, db=db_dependency):
         raise HTTPException(404, "Saved test unavailable.")
     if row.get("user_id") != user.user_id or row.get("record_hash") != body.record_hash:
         raise HTTPException(404, "Saved test unavailable.")
-    saved = (row.get("regime_analysis") or {}).get("replay_v1")
+    analysis = row.get("regime_analysis") or {}
+    saved = (unpack_replay(analysis["archive_replay_gz"])
+             if "archive_replay_gz" in analysis else analysis.get("replay_v1"))
     if saved:
         return {"snapshot": saved, "original": True}
+    if (row.get("execution_assumptions") or {}).get("input",{}).get("archive"):
+        raise HTTPException(422, "Archive snapshot unavailable. No replacement data used.")
     if not capacity.acquire(blocking=False):
         raise HTTPException(429, "Research service busy.")
     try:
@@ -454,6 +493,8 @@ def replay(body: Replay, user=user_dependency, db=db_dependency):
 
 
 class History(BaseModel):
+    archive: bool = False
+    attachment: str | None = Field(default=None,max_length=4100000)
     market: str = Field(max_length=30)
     timeframe: Literal["5m", "15m", "1h", "4h", "1d"]
     years: int = Field(ge=1, le=15)
@@ -464,19 +505,22 @@ class History(BaseModel):
 def history(body: History, user=user_dependency, price_action: bool = False):
     try:
         symbol = normalize_market(body.market)
-        if body.years > history_year_limit(body.timeframe) and not archive_path(symbol,body.timeframe):
+        if body.archive:
+            catalog(symbol,body.timeframe,body.years)
+        elif body.years > history_year_limit(body.timeframe) and not archive_path(symbol,body.timeframe):
             raise ValueError()
     except ValueError:
         raise HTTPException(422, "Check ticker and history window.")
     if not capacity.acquire(blocking=False):
         raise HTTPException(429, "Research service busy. Retry shortly.")
     try:
-        frame = load_ohlcv(symbol, body.timeframe, body.years)
+        frame = (load_snapshot(symbol,body.timeframe,body.years,body.attachment) if body.archive
+                 else load_ohlcv(symbol, body.timeframe, body.years))
         origin = str(frame.attrs.get("price_source", "Yahoo Finance"))
-        if not archive_path(symbol,body.timeframe):
+        if not body.archive and not archive_path(symbol,body.timeframe):
             origin += " · " + source_note(symbol)
         if price_action:
-            return {"rows": scan(frame, body.zones), "source": origin}
+            return {"rows": scan(frame.tail(2000) if body.archive else frame, body.zones), "source": origin}
         bars = frame[["close", "open", "high", "low", "volume"]].copy()
         if len(bars) < 10 or bars.close.isna().any() or (bars.close <= 0).any():
             raise ValueError()
