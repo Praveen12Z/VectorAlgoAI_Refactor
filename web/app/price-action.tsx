@@ -126,7 +126,7 @@ function Scanner({db,uid,idea}:{idea:ScanIdea}&Access){
 }
 export function PriceWorkspace({db,uid,login}:{login:()=>void}&Access){
  const [market,setMarket]=useState("NAS100"),[timeframe,setFrame]=useState("5m"),[mode,setMode]=useState("standard");
- const [view,setView]=useState("stream");
+ const [view,setView]=useState("venue");
  const live=view==="venue",stream=view==="stream";
  const [pair,setPair]=useState("BTCUSD"),[period,setPeriod]=useState("5m");
  const group=Object.entries(catalog.groups).find(([,symbols])=>symbols.includes(market))?.[0]??"";
@@ -134,9 +134,9 @@ export function PriceWorkspace({db,uid,login}:{login:()=>void}&Access){
  return <div className="build paWorkspace">
  <h1><ChartCandlestick aria-hidden size={32}/>Price Action</h1>
  <div className="vaSwitch">
+ <button type="button" aria-pressed={live} onClick={()=>setView("venue")}>TradingView</button>
  <button type="button" aria-pressed={stream} onClick={()=>setView("stream")}>Live zones</button>
  <button type="button" aria-pressed={view==="scan"} onClick={()=>setView("scan")}>Zone scanner</button>
- <button type="button" aria-pressed={live} onClick={()=>setView("venue")}>TradingView</button>
  </div>
  {(uid||live||stream)&&<div className={live?"vaMarket":"paFields"}>
  {stream?<label>Market<select value={pair} onChange={e=>setPair(e.target.value)}>{["BTCUSD","ETHUSD","SOLUSD"].map(s=><option key={s}>{s}</option>)}</select></label>:<label>Market<select value={market} onChange={e=>setMarket(e.target.value)}>
