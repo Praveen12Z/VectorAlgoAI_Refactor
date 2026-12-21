@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import MutableMapping
 from typing import Any
 
 
 MIN_SCORABLE_TRADES = 30
 MIN_DEMONSTRATED_PROFIT_FACTOR = 1.10
-RESEARCH_ENGINE_VERSION = "strategy-contract-1.2-next-open-4"
+RESEARCH_ENGINE_VERSION = "strategy-contract-1.2-next-open-5"
 
 _STALE_RESEARCH_KEYS = (
     "blueprint_yaml",
@@ -42,7 +43,8 @@ def baseline_edge_is_demonstrated(metrics: dict[str, Any] | None) -> bool:
         total_return = float((metrics or {}).get("total_return_pct", 0))
     except (TypeError, ValueError):
         return False
-    return profit_factor >= MIN_DEMONSTRATED_PROFIT_FACTOR and total_return > 0
+    return (math.isfinite(profit_factor) and math.isfinite(total_return)
+            and profit_factor >= MIN_DEMONSTRATED_PROFIT_FACTOR and total_return > 0)
 
 
 def robustness_is_verified(metrics: dict[str, Any] | None) -> bool:

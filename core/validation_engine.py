@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from typing import Any
+import math
 
 import pandas as pd
 
 from core.backtester_adapter import ExecutionCostModel, run_backtest_v2
 from core.evidence_policy import MIN_SCORABLE_TRADES, baseline_edge_is_demonstrated
+from core.research_diagnostics import explain, sample_plan
 from core.monthly_activity import monthly_activity
 from core.session_rejection import session_index
 
@@ -72,6 +74,8 @@ def _comparison_status(development: dict, holdout: dict, costs_included: bool) -
     development_pf = float(development.get("profit_factor", 0))
     retention = holdout_pf / development_pf if development_pf > 0 else 0.0
     holdout_drawdown = abs(float(holdout.get("max_drawdown_pct", 0)))
+    if not math.isfinite(holdout_drawdown):
+        return {"passed": False, "status": "INVALID RISK", "reason": "Non-finite drawdown."}
     if retention < 0.70:
         return {
             "status": "HOLD-OUT DEGRADATION",
@@ -122,12 +126,18 @@ def run_chronological_validation(
                                   (development_df, development_metrics, development_trades),
                                   (holdout_df, holdout_metrics, holdout_trades)):
         metrics['monthly_activity'] = monthly_activity(frame.index, ledger)
+        metrics["diagnosis"] = explain(metrics, ledger)
+    plan = sample_plan(development_metrics["num_trades"], holdout_metrics["num_trades"],
+                       len(development_df), len(holdout_df))
+    full_metrics["sample_plan"] = plan
     outcome = _comparison_status(
         development_metrics,
         holdout_metrics,
         bool(full_metrics.get("costs_included")),
     )
 
+    if plan["development_shortfall"] or plan["holdout_shortfall"]:
+        outcome["reason"] += " " + plan["message"]
     full_metrics["oos_passed"] = bool(outcome["passed"])
     full_metrics["validation_status"] = outcome["status"]
     full_metrics["validation_reason"] = outcome["reason"]

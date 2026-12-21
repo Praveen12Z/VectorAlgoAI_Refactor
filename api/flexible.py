@@ -312,5 +312,6 @@ def features(df, cfg, trace=None):
         )
         df["exit_" + side] = mask(spec.get("exit_" + side, [])).astype(int)
     conflict = (df.trigger_long + df.trigger_short) > 1
+    df["entry_conflict"] = conflict
     df.loc[conflict, ["trigger_long", "trigger_short"]] = 0
     return df

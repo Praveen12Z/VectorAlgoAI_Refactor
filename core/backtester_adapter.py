@@ -11,6 +11,7 @@ import pandas as pd
 from .session_rejection import BAR, rejection_features, session_index
 from .strategy_config import StrategyConfig
 from .execution_profile import allowed
+from .ledger_audit import reconcile
 
 
 @dataclass
@@ -234,6 +235,10 @@ def _open_position(
         raise ValueError("risk.point_value must be a positive number.")
 
     policy = cfg.raw.get("execution_v2", {})
+    if tp is not None:
+        reward = (tp - float(row["close"])) * (1 if side == "long" else -1)
+        if not np.isfinite(reward) or reward <= 0:
+            raise ValueError("Invalid target price")
     if policy.get("model") == "contracts":
         tick = policy["tick"]
         point_value = policy["multiplier"]
@@ -346,6 +351,7 @@ def run_backtest_v2(
     if session_setup:
         diagnostics["blocked_daily_trade_limit"] = 0
 
+    diagnostics["blocked_conflicting_signals"] = 0
     next_open_exits = {
         side: rule for side in ("long", "short")
         for rule in (raw.get("exit", {}) or {}).get(side, [])
@@ -371,6 +377,8 @@ def run_backtest_v2(
                 counter["passed_cumulatively"] += int(cumulative)
             offset += len(rules)
             outcomes[side] = cumulative
+        if row.get("entry_conflict", False) or (outcomes["long"] and outcomes["short"]):
+            return "conflict"
         return "long" if outcomes["long"] else ("short" if outcomes["short"] else None)
 
     policy = raw.get("execution_v2", {})
@@ -390,7 +398,10 @@ def run_backtest_v2(
             side = audit_signal(previous_row, before_signal)
             if side:
                 diagnostics["qualifying_signal_bars"] += 1
-                if position is not None:
+                if side == "conflict":
+                    diagnostics["blocked_conflicting_signals"] += 1
+                    side = None
+                elif position is not None:
                     diagnostics["blocked_open_position"] += 1
                 elif current_equity <= 0:
                     diagnostics["blocked_nonpositive_equity"] += 1
@@ -512,6 +523,9 @@ def run_backtest_v2(
         diagnostics["final_bar_signal_without_next_open"] = int(
             _check_conditions(df.iloc[-1], long_conds, before_final)
             or _check_conditions(df.iloc[-1], short_conds, before_final))
+    blocked = sum(v for k,v in diagnostics.items() if k.startswith("blocked_"))
+    if diagnostics["qualifying_signal_bars"] != blocked + len(trades):
+        raise ValueError("Unreconciled signal counts")
     trades_df = pd.DataFrame(trades)
     if trades_df.empty:
         metrics = {
@@ -531,6 +545,7 @@ def run_backtest_v2(
             "total_trading_cost": 0.0,
             "oos_passed": False,
         }
+        metrics["ledger_audit"] = reconcile(df, trades_df, cost_model, metrics, capital)
         weaknesses = ["No executed trades. Inspect signal diagnostics before changing the strategy."]
         suggestions = ["Check data coverage, rule pass counts and execution blockers."]
         return metrics, weaknesses, suggestions, trades_df
@@ -574,6 +589,7 @@ def run_backtest_v2(
         "oos_passed": False,
     }
 
+    metrics["ledger_audit"] = reconcile(df, trades_df, cost_model, metrics, capital)
     weaknesses: List[str] = []
     suggestions: List[str] = []
 

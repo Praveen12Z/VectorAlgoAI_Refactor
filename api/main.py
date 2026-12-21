@@ -19,6 +19,8 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
 from api import statistical_audit
+from core.history_store import archive_path
+from core.evidence_policy import RESEARCH_ENGINE_VERSION
 from api.repair import proposals, investigate
 from api.price_action import scan
 from core.execution_profile import configure, prepare, MissingInputs
@@ -154,7 +156,7 @@ def compile_idea(idea):
 def base_idea(idea):
     if idea.market not in SYMBOLS:
         raise HTTPException(422, "Choose a supported market.")
-    if idea.timeframe != "1d" and idea.years > 2:
+    if idea.timeframe != "1d" and idea.years > 2 and not archive_path(idea.market, idea.timeframe):
         raise HTTPException(422, "Use daily bars for longer periods.")
     if re.search(r"(?:^|[;\n])\s*(?:long|short)\s*:", idea.text, re.I):
         try:
@@ -180,7 +182,9 @@ def base_idea(idea):
 
 
 def digest(idea, contract, user, slots):
-    payload = [idea.model_dump(), contract, user.user_id, slots]
+    archive = archive_path(idea.market,idea.timeframe)
+    payload = [idea.model_dump(), contract, user.user_id, slots, RESEARCH_ENGINE_VERSION,
+               archive.stat().st_mtime_ns if archive else None]
     if idea.repair:
         payload.append(["repair-v6", statistical_audit.VERSION, list(proposals(idea, contract))])
     return sha256(
@@ -192,7 +196,7 @@ def digest(idea, contract, user, slots):
 
 @app.get("/health")
 def health(db=db_dependency):
-    return {"status": "ready", "repair_version": 6, "diagnostics": statistical_audit.VERSION}
+    return {"engine": RESEARCH_ENGINE_VERSION, "status": "ready", "repair_version": 6, "diagnostics": statistical_audit.VERSION}
 
 
 @app.get("/markets")
@@ -205,6 +209,7 @@ def review(idea: Idea, user=user_dependency, db=db_dependency):
     d = compile_idea(idea)
     slots = allowance(db, user)
     c = d["strategy_contract"]
+    archive = archive_path(idea.market, idea.timeframe)
     options = [label for label, _ in proposals(idea, d)] if idea.repair else []
     if idea.repair and idea.paired:
         options.append("Test up to three compatible pairs of the listed changes after testing each modification separately.")
@@ -215,8 +220,10 @@ def review(idea: Idea, user=user_dependency, db=db_dependency):
         "risk": d["risk"],
         "assumptions": c["source"].get("assumptions", []),
         "direction": c["identity"]["direction"],
-        "source": source_note(idea.market),
-        "period": _safe_period(idea.timeframe, idea.years),
+        "source": f"Historical archive {archive.name}" if archive else source_note(idea.market),
+        "period": (f"{idea.years}y archive" if archive else
+                   f"60d download + available overlapping history up to {idea.years}y"
+                   if idea.timeframe in ("5m","15m") else _safe_period(idea.timeframe, idea.years)),
     }
 
 
@@ -233,6 +240,8 @@ def simulate(idea, d):
     ):
         raise ValueError("Invalid price history")
     prices = prepare(prices,cfg,idea.years,load_ohlcv)
+    if len(prices) > 100000:
+        raise MissingInputs("More than 100,000 bars. Select a shorter window.")
     trace = [] if idea.repair else None
     features = apply_flexible(apply_all_indicators(prices, cfg), cfg, trace)
     costs = ExecutionCostModel(idea.spread, idea.slippage, idea.commission)
@@ -268,6 +277,9 @@ def simulate(idea, d):
             import logging
             logging.getLogger(__name__).exception("Statistics unavailable")
             repair.setdefault("diagnosis", []).append("Statistical check unavailable. No model result inferred.")
+        plan = validation["full"]["metrics"]["sample_plan"]
+        if plan["holdout_shortfall"] or plan["development_shortfall"]:
+            repair.setdefault("diagnosis", []).append(plan["message"])
         validation["regime_analysis"]["repair_v1"] = repair
     record = build_research_record(
         strategy_name=idea.name,
@@ -452,7 +464,7 @@ class History(BaseModel):
 def history(body: History, user=user_dependency, price_action: bool = False):
     try:
         symbol = normalize_market(body.market)
-        if body.years > history_year_limit(body.timeframe):
+        if body.years > history_year_limit(body.timeframe) and not archive_path(symbol,body.timeframe):
             raise ValueError()
     except ValueError:
         raise HTTPException(422, "Check ticker and history window.")
@@ -460,8 +472,11 @@ def history(body: History, user=user_dependency, price_action: bool = False):
         raise HTTPException(429, "Research service busy. Retry shortly.")
     try:
         frame = load_ohlcv(symbol, body.timeframe, body.years)
+        origin = str(frame.attrs.get("price_source", "Yahoo Finance"))
+        if not archive_path(symbol,body.timeframe):
+            origin += " · " + source_note(symbol)
         if price_action:
-            return {"rows": scan(frame, body.zones), "source": str(frame.attrs.get("price_source", "Yahoo Finance")) + " · " + source_note(symbol)}
+            return {"rows": scan(frame, body.zones), "source": origin}
         bars = frame[["close", "open", "high", "low", "volume"]].copy()
         if len(bars) < 10 or bars.close.isna().any() or (bars.close <= 0).any():
             raise ValueError()
@@ -471,9 +486,7 @@ def history(body: History, user=user_dependency, price_action: bool = False):
         return {
             "label": f"{symbol} · {body.timeframe}",
             "rows": json.loads(bars.to_json(orient="values", double_precision=14)),
-            "source": str(frame.attrs.get("price_source", "Yahoo Finance"))
-            + " · "
-            + source_note(symbol),
+            "source": origin,
         }
     except Exception as e:
         raise HTTPException(422, "History unavailable. Try daily bars or a CSV.") from e
@@ -512,11 +525,12 @@ def guest_summary(starter, market, costs, hour):
         "win_rate_pct",
     ]
     return {
-        "source": source_note(market),
+        "source": (record["full_metrics"]["data_coverage"]["source"] if archive_path(market,"1d") else source_note(market)),
         "equity": list(accumulate((float(t["pnl"]) for t in record["trade_records"]), initial=0.0)),
         "dates": [record["data_start"], record["data_end"]],
         "status": record["validation_status"],
-        "reason": record["full_metrics"].get("validation_reason"),
+        "reason": " ".join([record["full_metrics"].get("validation_reason",""),
+                             *record["development_metrics"].get("diagnosis",{}).get("notes",[])[:2]]).strip(),
         "metrics": [
             {k: record[segment + "_metrics"].get(k) for k in keys}
             for segment in ["full", "development", "holdout"]

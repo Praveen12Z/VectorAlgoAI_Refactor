@@ -166,7 +166,7 @@ def development_context(segment, bars):
 def diagnosis(segment):
     metrics = segment["metrics"]
     counts = metrics.get("signal_diagnostics", {})
-    notes = []
+    notes = list(metrics.get("diagnosis", {}).get("notes", []))
     for key, text in [("blocked_size", "entries were too large for the risk budget"),
                       ("blocked_session", "signals fell outside the entry session")]:
         if counts.get(key):
@@ -422,6 +422,12 @@ def investigate(idea, prices, validation, changes, costs, build, features=None, 
             f"{label} · {int(passed.iloc[:n].sum())} of {n} bars passed alone, "
             f"{int(matches.iloc[:n].sum())} passed with preceding conditions in this branch.")
     def finish(message):
+        report["attempted_variants"] = len(report["trials"])
+        report["holdout_candidates"] = int("holdout" in report)
+        report["validation_scope"] = "within_run_only"
+        report["diagnosis"].append(
+            f"{len(report['trials'])} variants considered. A reused holdout is exploratory. "
+            "Confirm any selected change on a fresh period before drawing conclusions.")
         return dict(report, conclusion=message)
     if not costs.enabled:
         return finish("Include trading costs before testing changes.")
@@ -478,6 +484,13 @@ def investigate(idea, prices, validation, changes, costs, build, features=None, 
     report["selected_index"] = next(i for i,t in enumerate(report["trials"]) if t["label"] == label)
     # Freeze before accessing later bars. Warm indicators on prior bars as in validation.
     full, cfg = build(patch, prices.copy())
+    # Rebuild without future bars. Reject features that depend on the held-out suffix.
+    prefix, prefix_cfg = build(patch, prices.iloc[:cut].copy())
+    if (not full.index.equals(prices.index) or not prefix.index.equals(prices.index[:cut])
+            or not prefix.equals(full.iloc[:cut])
+            or getattr(prefix_cfg,"raw",None) != getattr(cfg,"raw",None)):
+        return finish("Candidate changed on historical bars after adding later data. Check for look-ahead.")
+    report["prefix_verified"] = True
     later = full.iloc[cut:]
     captured = []
     hold = score(later, cfg, costs, capture=captured)
@@ -485,6 +498,8 @@ def investigate(idea, prices, validation, changes, costs, build, features=None, 
     if target and hold["num_trades"] < target * week_count(later):
         return finish("The change missed the weekly trade objective on later data. No second candidate tested.")
     verdict = _comparison_status(metrics, hold, True)
+    if verdict["passed"] and not qualifies(hold):
+        return finish("Holdout failed the absolute risk or finite-metric check. No second candidate tested.")
     if not verdict["passed"]:
         return finish(verdict["reason"] + " No second candidate was tried on this period.")
     if validation["holdout"]["metrics"]["num_trades"] < MIN_SCORABLE_TRADES:

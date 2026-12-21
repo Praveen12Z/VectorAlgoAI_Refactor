@@ -39,15 +39,21 @@ def snapshot(df, cfg, fills):
 
     def match(t):
         try:
-            s, i, j = [
-                int(df.index.get_loc(pd.Timestamp(t[k])))
-                for k in ("signal_time", "entry_time", "exit_time")
-            ]
+            s = int(df.index.get_loc(pd.Timestamp(t["signal_time"])))
+            i = int(df.index.get_loc(pd.Timestamp(t["entry_time"])))
+            exit_bar = pd.Timestamp(t["exit_time"])
+            if t.get("exit_reason") == "session_close":
+                exit_bar -= pd.Timedelta(minutes=15)
+            j = int(df.index.get_loc(exit_bar))
+            # Target gaps are capped at the limit for conservative accounting.
+            capped = (t.get("exit_reason") == "TP" and t.get("initial_target") == t["exit_price"]
+                      and (bars[j][1] > t["exit_price"] if t["direction"] == "long"
+                           else bars[j][1] < t["exit_price"]))
             if (
                 s + 1 != i
                 or j < i
                 or abs(bars[i][1] - t["entry_price"]) > 1e-7
-                or not bars[j][3] - 1e-7 <= t["exit_price"] <= bars[j][2] + 1e-7
+                or (not capped and not bars[j][3] - 1e-7 <= t["exit_price"] <= bars[j][2] + 1e-7)
             ):
                 return None
             rules = cfg.raw["entry"][t["direction"]]
@@ -62,6 +68,7 @@ def snapshot(df, cfg, fills):
                             bands.append([z,float(row[z+" low"]),float(row[z+" high"])])
                             details.append(f"{z.title()} · {row[z+' low']:.8g} to {row[z+' high']:.8g}")
                 return {
+                    "capped_target_gap": capped,
                     "zones": bands,
                     "entry": i,
                     "exit": j,

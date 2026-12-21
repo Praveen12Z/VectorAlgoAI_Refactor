@@ -14,13 +14,15 @@
 from __future__ import annotations
 
 import os
+import time
+from core.history_store import extend_intraday, requested_window, archive_path, read_archive, validate, atomic_csv, fingerprint
 from datetime import datetime, timedelta
 from typing import Tuple
 
 import pandas as pd
 
 
-DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data")
+DATA_DIR = os.getenv("VA_CACHE_DIR") or os.path.join(os.path.dirname(os.path.dirname(__file__)), "data")
 
 
 # -----------------------------------------------------------
@@ -150,8 +152,10 @@ def _standardize_ohlcv(df: pd.DataFrame) -> pd.DataFrame:
     # Ensure datetime index, sorted and clean
     df.index = pd.to_datetime(df.index)
     df = df.sort_index()
-    df = df.dropna(subset=["open", "high", "low", "close"])
-    df = df[~df.index.duplicated(keep="last")]
+    if df[required].isna().any().any():
+        raise ValueError("Missing price in historical candles")
+    if df.index.has_duplicates:
+        raise ValueError("Duplicate market timestamps")
     df.index.name = "timestamp"
 
     return df
@@ -182,7 +186,7 @@ def _resample_4h(df_1h: pd.DataFrame) -> pd.DataFrame:
 def _cache_path(symbol: str, timeframe: str, period: str) -> str:
     safe_symbol = (symbol or "UNKNOWN").upper().replace("/", "_").replace("=", "_eq_")
     safe_tf = _normalize_timeframe(timeframe)
-    return os.path.join(DATA_DIR, f"{safe_symbol}_{safe_tf}_{period}_yf.csv")
+    return os.path.join(DATA_DIR, f"{safe_symbol}_{safe_tf}_{period}_closed_v2_yf.csv")
 
 
 def _read_cache(path: str) -> pd.DataFrame:
@@ -190,8 +194,13 @@ def _read_cache(path: str) -> pd.DataFrame:
         return pd.DataFrame()
 
     try:
-        df = pd.read_csv(path, parse_dates=["timestamp"], index_col="timestamp")
-        df = _standardize_ohlcv(df)
+        df = pd.read_csv(path, float_precision="round_trip")
+        timestamps = df.pop("timestamp")
+        aware = timestamps.astype(str).str.contains(r"(?:Z|[+-]\d\d:\d\d)$")
+        if aware.any() and not aware.all():
+            raise ValueError("Mixed timestamp types")
+        df.index = pd.to_datetime(timestamps, utc=bool(aware.all()))
+        df = validate(_standardize_ohlcv(df))
         return df
     except Exception:
         return pd.DataFrame()
@@ -200,11 +209,10 @@ def _read_cache(path: str) -> pd.DataFrame:
 def _write_cache(path: str, df: pd.DataFrame) -> None:
     try:
         os.makedirs(DATA_DIR, exist_ok=True)
-        out = df.copy()
-        out.index.name = "timestamp"
-        out.to_csv(path)
-    except Exception:
-        pass
+        atomic_csv(path, df)
+    except OSError:
+        import logging
+        logging.getLogger(__name__).warning("Could not persist price cache")
 
 
 # -----------------------------------------------------------
@@ -242,21 +250,21 @@ def load_ohlcv(symbol: str, timeframe: str, years: int = 2) -> pd.DataFrame:
     """
     Load OHLCV candles for the selected market and timeframe.
 
-    This function is intentionally simple for MVP:
-    - Check local cache first
-    - Fetch from Yahoo Finance if no cache
-    - Return clean DataFrame with open/high/low/close/volume
+    Prefer configured archives, then unexpired provider cache. Expired data
+    requires a successful refresh. Only overlapping intraday downloads accumulate.
     """
-    os.makedirs(DATA_DIR, exist_ok=True)
-
     timeframe = _normalize_timeframe(timeframe)
     period = _safe_period(timeframe, years)
     path = _cache_path(symbol, timeframe, period)
 
+    archive = archive_path(symbol,timeframe)
+    if archive:
+        return read_archive(archive,timeframe,years)
+    ttl = min(3600,int(pd.Timedelta(timeframe).total_seconds()))
     cached = _read_cache(path)
-    if cached is not None and not cached.empty:
+    if not cached.empty and 0 <= time.time()-os.path.getmtime(path) < ttl:
         cached.attrs["price_source"] = "Local Yahoo Finance cache"
-        return cached
+        return requested_window(cached,timeframe,years)
 
     try:
         df = _fetch_yfinance(symbol, timeframe, years)
@@ -273,9 +281,20 @@ def load_ohlcv(symbol: str, timeframe: str, years: int = 2) -> pd.DataFrame:
             "Try another market or timeframe."
         )
 
+    # Do not let an unfinished candle become a historical signal or terminal fill.
+    if timeframe == "1d":
+        df = df[df.index.date < pd.Timestamp.now(tz="UTC").date()]
+    else:
+        if df.index.tz is None:
+            raise ValueError("Unknown intraday timezone")
+        df.index = df.index.tz_convert("UTC")
+        df = df[df.index + pd.Timedelta(timeframe) <= pd.Timestamp.now(tz="UTC")]
+    validate(df)
+    if timeframe in ("5m","15m"):
+        df = extend_intraday(cached,df)
     _write_cache(path, df)
     df.attrs["price_source"] = "Yahoo Finance download"
-    return df
+    return requested_window(df,timeframe,years)
 
 
 def supported_markets() -> Tuple[str, ...]:
@@ -300,7 +319,9 @@ def describe_coverage(df: pd.DataFrame, symbol: str, timeframe: str, years: int)
         "source": df.attrs.get("price_source", "Unknown"),
         "symbol": get_symbol(symbol),
         "requested_years": years,
-        "configured_download_period": _safe_period(timeframe, years),
+        "configured_download_period": (f"{years}y archive" if df.attrs.get("price_source","").startswith("Historical archive") else _safe_period(timeframe, years)),
+        "history_sha256": fingerprint(df),
+        "requested_start_reached": bool(len(index) and index[0] <= index[-1]-pd.DateOffset(years=years)+interval),
         "bar_interval": timeframe,
         "timezone": str(index.tz) if index.tz is not None else "Unknown",
         "first_bar": index[0].isoformat() if len(index) else None,
