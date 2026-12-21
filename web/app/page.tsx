@@ -356,9 +356,9 @@ export default function Page() {
         </header>
         <div className="wrap">
           <Script src="/visits.js" strategy="afterInteractive"/>
-          {page===4&&plan.tier?.owner&&account.db&&<Founders key={account.user?.id} db={account.db}/>}
+          {page===4&&plan.tier?.owner&&account.db&&account.user&&<Founders key={"founders:"+account.user.id} db={account.db}/>}
           {account.db && account.user && (page === 4 || page === 5) && (
-            <Plan key={account.user.id} db={account.db} plan={plan} email={account.user.email} />
+            <Plan key={"plan:"+account.user.id} db={account.db} plan={plan} email={account.user.email} />
           )}
           <div hidden={page !== 5 || !account.user}>
             <Builder
@@ -379,7 +379,7 @@ export default function Page() {
               }}
             />
           </div>
-          {page === 6 ? <PriceWorkspace key={account.user?.id || "guest"} db={account.db} uid={account.user?.id} login={()=>navigate(4)}/> : page === 5 ? (
+          {page === 6 ? <PriceWorkspace key={"price:"+(account.user?.id || "guest")} db={account.db} uid={account.user?.id} login={()=>navigate(4)}/> : page === 5 ? (
             account.user || account.checking ? null : (
               <Guest initial={starter.i}
               login={() => navigate(4)} />

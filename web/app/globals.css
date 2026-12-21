@@ -1165,3 +1165,11 @@ main {
  .vaFrames button,.vaTools :is(a,button){min-height:42px;min-width:32px}
  .vaSwitch button{padding:0 11px}
 }
+
+.paCanvas{width:100%;height:clamp(410px,65dvh,900px);min-width:0}
+.paCanvas table,.paCanvas td,.paCanvas tr{padding:0;border:0;background:transparent;min-width:0}
+.build .paChart.paFocus{position:fixed;inset:0;z-index:9999;margin:0;border:0;overflow:auto;border-radius:0;overscroll-behavior:contain}
+.paFocus .paCanvas{height:max(330px,calc(100dvh - 260px))}
+.paChart small{display:block;color:#475f7f;margin:10px 0}
+.paChart .paBar input{min-width:0}
+@media(max-width:600px){.paFocus .paCanvas{height:max(320px,calc(100dvh - 345px))}.paChart .paTools select{width:100%;min-width:0}}

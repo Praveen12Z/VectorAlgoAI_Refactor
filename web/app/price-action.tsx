@@ -1,6 +1,8 @@
 "use client";
-import {ChartCandlestick, Maximize2, Minimize2, Minus, Plus} from "lucide-react";
+import {ChartCandlestick} from "lucide-react";
 import {LiveChart} from "./live-chart";
+import {Chart} from "./interactive-candles";
+import {analyzeFeed,updateTick,seconds,type Candle} from "./stream-analysis";
 import catalog from "./starters.json";
 import example from "./pa-example.json";
 import {useState,useRef,useEffect} from "react";
@@ -25,70 +27,57 @@ const pairs=[
  ["Structure breaks","break up","break down"],
  ["Zone + wick","support rejection AND bullish pin","resistance rejection AND bearish pin"],
 ];
-type Candle={time:string;ohlc:[number,number,number,number];events:string[];zones:Record<string,[number,number]>};
 type Result={source:string;rows:Candle[]};
-const fmt=(n:number)=>Number(n.toPrecision(7)).toString();
-function Chart({rows}:{rows:Candle[]}){
- const [i,select]=useState(rows.length-1),[filter,setFilter]=useState("");
- const [hidden,hide]=useState<string[]>([]),[zoom,setZoom]=useState(1);
- const [width,resize]=useState(640);
- const plot=useRef<HTMLDivElement>(null);
- const dialog=useRef<HTMLDialogElement>(null);
- const [expanded,expand]=useState(false);
+function Exchange({market,timeframe,mode}:{market:string;timeframe:string;mode:string}){
+ const [rows,show]=useState<Candle[]>(),[status,note]=useState("Connecting to Coinbase…");
  useEffect(()=>{
-   const observer=new ResizeObserver(([entry])=>{if(entry.contentRect.width)resize(Math.floor(entry.contentRect.width))});
-   observer.observe(plot.current!);
-   return ()=>observer.disconnect();
- },[expanded]);
- const hits=rows.flatMap((r,j)=>r.events.includes(filter)?[j]:[]);
- const axis=width<500?78:94, w=Math.max(50,width-axis-6);
- const count=Math.min(rows.length,Math.max(6,Math.floor(w/(16*zoom))));
- const start=Math.max(0,Math.min(i-Math.floor(count*.62),rows.length-count));
- const part=rows.slice(start,start+count);
- const candles=part.flatMap(r=>[...r.ohlc,...zones.flatMap(z=>hidden.includes(z)?[]:r.zones[z]??[])]);
- const high=Math.max(...candles),low=Math.min(...candles),dy=high-low||1;
- const height=expanded?Math.max(310,Math.min(850,window.innerHeight-275)):width<500?395:530;
- const y=(n:number)=>24+(height-83)*(high-n)/dy,step=w/count;
- const r=rows[i];
- const move=(j:number)=>select(Math.max(0,Math.min(j,rows.length-1)));
- const content=<>
- <div className="paTools">
- <label>Highlight a setup<select value={filter} onChange={e=>{
- const key=e.target.value;setFilter(key);
- const last=rows.map(r=>r.events.includes(key)).lastIndexOf(true);
- select(last>=0?last:rows.length-1);
- }}><option value="">All detected events</option>
- {Object.entries(eventGroups).map(([k,ev])=><optgroup key={k} label={k}>{ev.map(e=><option key={e} value={e}>{e} · {rows.filter(r=>r.events.includes(e)).length}</option>)}</optgroup>)}</select></label>
- <div className="paActions">
- <button type="button" aria-label="Zoom out" disabled={zoom<=.5} onClick={()=>setZoom(zoom-.25)}><Minus size={18}/></button>
- <button type="button" aria-label="Zoom in" disabled={zoom>=3 || count<=6} onClick={()=>setZoom(zoom+.25)}><Plus size={18}/></button>
- <button type="button" onClick={()=>{setZoom(1);move(rows.length-1)}}>Latest</button>
- <button type="button" aria-label={expanded?"Close expanded chart":"Expand chart"} onClick={()=>{if(expanded)dialog.current?.close();else{expand(true);dialog.current?.showModal()}}}>{expanded?<Minimize2 size={18}/>:<Maximize2 size={18}/>}</button>
- </div></div>
- <div className="paBands">{zones.map((z,j)=><button type="button" key={z} aria-pressed={!hidden.includes(z)} onClick={()=>hide(hidden.includes(z)?hidden.filter(h=>h!==z):[...hidden,z])}><i style={{background:colors[j]}}/>{z}</button>)}</div>
- <div className="paQuote"><strong>{r.time.replace("T"," ")}</strong>{r.ohlc.map((v,j)=><span key={j}>{'OHLC'[j]} <b>{fmt(v)}</b></span>)}</div>
- <div ref={plot} className="paPlot">
- <svg width="100%" height={height} role="img" aria-label="Price candles, known zones and event markers. Select a candle or use the slider below.">
- {Array.from({length:7},(_,k)=>{
- const line=24+(height-83)*k/6;
- return <g key={k}><path d={`M6 ${line}h${w}`} stroke="#dce4ef"/><text x={w+12} y={line+4} fontSize={width<500?11:13} fill="#435675">{(high-dy*k/6).toFixed(Math.min(8,Math.max(2,Math.ceil(-Math.log10(dy/6))+1)))}</text></g>})}
- {part.map(({ohlc:[o,h,l,c],zones:bands,events,time},j)=>{
- const x=6+(j+.5)*step,color=c>=o?"#008475":"#cb334d",active=j+start===i;
- return <g key={time}>
- {zones.map((z,k)=>{const a=bands[z];return a&&!hidden.includes(z)?<rect key={z} x={x-step/2} y={y(a[1])} width={step+.3} height={Math.max(2,y(a[0])-y(a[1]))} fill={colors[k]} opacity=".19"/>:null})}
- {active&&<><rect x={x-step/2} y="5" width={step} height={height-43} fill="#265bea" opacity=".10"/><path d={`M${x} 5V${height-40} M6 ${y(c)}h${w}`} stroke="#486191" strokeDasharray="4 4"/></>}
- <path d={'M'+x+' '+y(l)+'V'+y(h)} stroke={color} strokeWidth="1.7"/>
- <rect x={x-step*.35} width={step*.70} y={y(Math.max(o,c))} height={Math.max(2,Math.abs(y(c)-y(o)))} fill={color}/>
- {(filter?events.includes(filter):events.length>0)&&<circle cx={x} cy={height-35} r={active?4:3} fill={active?"#0d2243":"#4376de"}/>}
- {j%Math.ceil(90/step)===0&&x<w-30&&<text x={Math.max(6,x-15)} y={height-10} fontSize="12" fill="#435675">{part[0].time.slice(0,10)===part.at(-1)!.time.slice(0,10)?time.slice(11,16):time.slice(5,16).replace("T"," ")}</text>}
- <rect x={x-step/2} y="0" height={height} width={step} fill="transparent" style={{cursor:"pointer"}} onClick={()=>select(j+start)}/>
- </g>})}</svg></div>
- <div className="paBar"><button type="button" aria-label="Previous candle" className="btn" disabled={i===0} onClick={()=>move(i-1)}>←</button><input aria-label="Inspect candle" type="range" min={0} max={rows.length-1} value={i} onChange={e=>move(+e.target.value)}/><button type="button" aria-label="Next candle" className="btn" disabled={i===rows.length-1} onClick={()=>move(i+1)}>→</button></div>
- {filter&&<p>{hits.length} matches in {rows.length} bars. {hits.length>0&&<button type="button" className="textbtn" onClick={()=>select(hits.find(n=>n>i)??hits[0])}>Next match →</button>}</p>}
- <div className="paInfo" aria-live="polite"><strong>Bar {i+1}/{rows.length} · {r.events.join(" · ")||"No pattern detected"}</strong>
- {Object.entries(r.zones).map(([z,a])=><div key={z}>{z} · {fmt(a[0])} – {fmt(a[1])}</div>)}</div>
- </>;
- return <div className="paChart">{!expanded&&content}<dialog aria-label="Expanded price action chart" className="paDialog" ref={dialog} onClose={()=>expand(false)}>{expanded&&content}</dialog></div>
+  let stopped=false,timer:number,busy=false;
+  const controller=new AbortController();
+  const product=market.slice(0,-3)+"-USD";
+  let socket:WebSocket|undefined,reconnect:number,flush:number,tickTime=0,tickPrice=0;
+  let queue:[number,number][]=[];
+  function connect(){
+   if(stopped||document.hidden||socket)return;
+   try{socket=new WebSocket("wss://ws-feed.exchange.coinbase.com")}catch{return}
+   const ws=socket;
+   ws.onopen=()=>ws.send(JSON.stringify({type:"subscribe",product_ids:[product],channels:["ticker"]}));
+   ws.onmessage=e=>{
+    if(stopped||document.hidden)return;
+    try{
+     const msg=JSON.parse(e.data),ms=Date.parse(msg.time),price=Number(msg.price);
+     if(msg.type!=="ticker"||msg.product_id!==product||!Number.isFinite(ms)||ms<tickTime||ms>Date.now()+60000||!(price>0)||!Number.isFinite(price))return;
+     tickTime=ms;tickPrice=price;
+     queue.push([ms,price]);
+     if(queue.length===1)flush=window.setTimeout(()=>{
+      const batch=queue;queue=[];
+      show(old=>batch.reduce<Candle[]|undefined>((acc,[time,p])=>updateTick(acc,time,p,seconds[timeframe]),old));
+     },200);
+    }catch{return}
+   };
+   ws.onclose=()=>{socket=undefined;if(!stopped&&!document.hidden)reconnect=window.setTimeout(connect,10000)};
+  }
+  function visibility(){if(document.hidden)socket?.close();else{connect();pull()}}
+  async function pull(){
+   if(stopped||busy||document.hidden)return;
+   busy=true;clearTimeout(timer);
+   try{
+    const reply=await fetch("https://api.exchange.coinbase.com/products/"+market.slice(0,-3)+"-USD/candles?granularity="+seconds[timeframe],{cache:"no-store",credentials:"omit",signal:AbortSignal.any([controller.signal,AbortSignal.timeout(12000)])});
+    if(!reply.ok)throw Error();
+    const data=analyzeFeed(await reply.json(),mode);
+    if(stopped)return;
+    const age=Date.now()-Date.parse(data.at(-1)!.time);
+    if(age< -60000)throw Error();
+    show(tickTime>Date.now()-12000?updateTick(data,tickTime,tickPrice,seconds[timeframe]):data);
+    note((age>seconds[timeframe]*1000+15000?"Delayed · ":"")+"Checked "+new Date().toISOString().slice(11,19)+" UTC");
+   }catch{if(!stopped)note("Feed unavailable · any candles shown may be stale. Retrying…")}
+   finally{busy=false;if(!stopped)timer=window.setTimeout(pull,10000)}
+  }
+  visibility();document.addEventListener("visibilitychange",visibility);
+  return ()=>{stopped=true;socket?.close();clearTimeout(reconnect);clearTimeout(flush);controller.abort();clearTimeout(timer);document.removeEventListener("visibilitychange",visibility)};
+ },[market,timeframe,mode]);
+ return <><p role="status">Coinbase · {market} · {timeframe} · {status}</p>
+ {rows?<Chart groups={eventGroups} rows={rows}/>:<details><summary>Try an interactive simulated example while waiting</summary><Chart groups={eventGroups} rows={example as unknown as Candle[]}/></details>}
+ <p>Streaming prices with a 10-second refresh fallback while visible. Patterns confirm when the next candle arrives. The newest bar remains provisional.</p></>
 }
 export function PriceAction({db,uid,idea,apply,editing}:{db?:SupabaseClient;uid?:string;idea:Idea;apply:(name:string,text:string)=>void;editing:boolean}){
  const [choice,pick]=useState(0);
@@ -126,7 +115,7 @@ function Scanner({db,uid,idea}:{idea:ScanIdea}&Access){
  <p>Inspect {idea.market} on {idea.timeframe}. The scanner checks up to 100 recent bars, omitting the newest bar in case it is still forming. Scanning uses no saved test.</p>
  <button type="button" className="btn primary" disabled={!uid||busy} onClick={scan}>{busy?"Scanning candles…":"Scan "+idea.market+" · "+idea.timeframe}</button>
  {error&&<p role="alert">{error}</p>}
- {result?<><Chart rows={result.rows}/><p>{result.source} · Dots mark matching bars. Tap a candle to see its events and zone levels.</p></>:!busy&&<><p>Simulated example · Scan above to replace this chart with market data.</p><Chart rows={example as unknown as Candle[]}/></>}
+ {result?<><Chart groups={eventGroups} rows={result.rows}/><p>{result.source} · Tap a candle to see its events and zone levels.</p></>:!busy&&<><p>Simulated example · Scan above to replace this chart with market data.</p><Chart groups={eventGroups} rows={example as unknown as Candle[]}/></>}
  <details><summary>How the scanner defines each setup</summary>
  {idea.zones!=="strict"?<p>Track up to three zones per side for 50 bars. A three-bar base spans at most 1.25 prior ATR(14). A close {idea.zones==="early"?"0.5":"1"} ATR beyond it confirms a zone. First touch or a close through it retires the zone. Rejections take priority over touches, then newest zones.</p>:<p>Strict mode tracks the latest zone per side. Demand and supply start with three bars spanning at most one prior Wilder ATR(14). A close at least 1.5 ATR beyond that base confirms the zone. It expires on first touch, a close through it or after 20 bars.</p>}
  <p>Support and resistance use strict swing lows and highs with two bars on each side. The band extends inward by 0.25 prior ATR. A close through the outer edge breaks it. It expires after 50 bars.</p>
@@ -137,27 +126,31 @@ function Scanner({db,uid,idea}:{idea:ScanIdea}&Access){
 }
 export function PriceWorkspace({db,uid,login}:{login:()=>void}&Access){
  const [market,setMarket]=useState("NAS100"),[timeframe,setFrame]=useState("5m"),[mode,setMode]=useState("standard");
- const [live,setLive]=useState(false);
+ const [view,setView]=useState("stream");
+ const live=view==="venue",stream=view==="stream";
+ const [pair,setPair]=useState("BTCUSD"),[period,setPeriod]=useState("5m");
  const group=Object.entries(catalog.groups).find(([,symbols])=>symbols.includes(market))?.[0]??"";
  const idea={market,timeframe,zones:mode,years:1};
  return <div className="build paWorkspace">
  <h1><ChartCandlestick aria-hidden size={32}/>Price Action</h1>
  <div className="vaSwitch">
- <button type="button" aria-pressed={!live} onClick={()=>setLive(false)}>Zone scanner</button>
- <button type="button" aria-pressed={live} onClick={()=>setLive(true)}>Live chart</button>
+ <button type="button" aria-pressed={stream} onClick={()=>setView("stream")}>Live zones</button>
+ <button type="button" aria-pressed={view==="scan"} onClick={()=>setView("scan")}>Zone scanner</button>
+ <button type="button" aria-pressed={live} onClick={()=>setView("venue")}>TradingView</button>
  </div>
- {(uid||live)&&<div className={live?"vaMarket":"paFields"}>
- <label>Market<select value={market} onChange={e=>setMarket(e.target.value)}>
- {Object.entries(catalog.groups).map(([group,items])=><optgroup key={group} label={group}>{items.map(s=><option key={s}>{s}</option>)}</optgroup>)}</select></label>
- {!live&&<><label>Timeframe<select value={timeframe} onChange={e=>setFrame(e.target.value)}>{["5m","15m","1h","4h","1d"].map(t=><option key={t}>{t}</option>)}</select></label>
+ {(uid||live||stream)&&<div className={live?"vaMarket":"paFields"}>
+ {stream?<label>Market<select value={pair} onChange={e=>setPair(e.target.value)}>{["BTCUSD","ETHUSD","SOLUSD"].map(s=><option key={s}>{s}</option>)}</select></label>:<label>Market<select value={market} onChange={e=>setMarket(e.target.value)}>
+ {Object.entries(catalog.groups).map(([group,items])=><optgroup key={group} label={group}>{items.map(s=><option key={s}>{s}</option>)}</optgroup>)}</select></label>}
+ {!live&&<><label>Timeframe<select value={stream?period:timeframe} onChange={e=>(stream?setPeriod:setFrame)(e.target.value)}>{(stream?Object.keys(seconds):["5m","15m","1h","4h","1d"]).map(t=><option key={t}>{t}</option>)}</select></label>
  <label>Supply and demand<select value={mode} onChange={e=>setMode(e.target.value)}><option value="standard">Standard</option><option value="early">Early</option><option value="strict">Strict</option></select></label></>}
  </div>}
- {live&&<LiveChart market={market} group={group} onScan={()=>setLive(false)}/>}
- <div hidden={live}>
+ {live&&<LiveChart market={market} group={group} onScan={()=>setView("scan")}/>}
+ {stream&&<><Exchange key={pair+period+mode} market={pair} timeframe={period} mode={mode}/><p>For indices, futures, FX and other markets use TradingView for quotes or Zone scanner for historical overlays.</p></>}
+ {view==="scan"&&<div>
  {uid&&<Scanner key={[uid,market,timeframe,mode].join("|")} db={db} uid={uid} idea={idea}/>}
  {!uid&&<><p>Explore a simulated 5-minute chart. Tap a candle to see its patterns or toggle the shaded zones. Blue dots mark detected events.</p>
  <button type="button" className="btn primary" onClick={login}>Sign in to scan markets</button>
- <Chart rows={example as unknown as Candle[]}/></>}
- </div>
+ <Chart groups={eventGroups} rows={example as unknown as Candle[]}/></>}
+ </div>}
  </div>
 }
