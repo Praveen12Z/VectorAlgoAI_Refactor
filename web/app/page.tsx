@@ -1,4 +1,5 @@
 "use client";
+import { useDashboardRelease } from "./release";
 import { useEffect, useRef, useState } from "react";
 import {
   LayoutDashboard,
@@ -142,6 +143,7 @@ export default function Page() {
     else if(page===6) sessionStorage.setItem(key,"price");
     else sessionStorage.removeItem(key);
   }, [page, account.user?.id]);
+  useDashboardRelease(account.user?.id, page === 4 && !outcome && !modal && !detail);
   const plan = usePlan(account.db, account.user?.id);
   useEffect(()=>{
     const link=()=>window.dispatchEvent(new CustomEvent("va-member",{detail:account.user?account.db:null}));

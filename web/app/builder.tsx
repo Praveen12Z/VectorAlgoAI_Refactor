@@ -201,6 +201,7 @@ export function Builder({
         </div>
       </div>
       <form
+        aria-busy={busy}
         onSubmit={(e) => {
           e.preventDefault();
           void request();
@@ -579,3 +580,4 @@ function estimate(i:Idea) {
      +cost.toFixed(9)+" "+i.market.slice(3)+" converted to USD plus $"+i.commission+" commission per base unit.";
  return +(cost+i.commission).toFixed(9)+" per research unit. Assumes one unit per point without currency or contract adjustments.";
 }
+

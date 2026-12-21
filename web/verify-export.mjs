@@ -19,6 +19,7 @@ if (commit) {
     const value = process.env[name];
     if (!value || !js.includes(value)) throw Error('Missing public configuration: ' + name);
   }
+  if (!readFileSync("out/index.html","utf8").includes('name="va-release" content="' + commit.slice(0,12) + '"')) throw Error("Dashboard revision mismatch");
   writeFileSync('out/release.json', JSON.stringify({revision:commit.slice(0,12)}) + '\n');
 }
 console.log('Verified dashboard, forum, indicator lab, analytics and linked Next.js assets.');
