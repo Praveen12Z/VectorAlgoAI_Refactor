@@ -1138,3 +1138,30 @@ main {
 .paDialog{padding:9px}
 .paActions button,.paBands button{min-height:42px}
 }
+.vaSwitch,.vaTop,.vaFrames,.vaTools,.vaCredit{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vaSwitch{margin-top:16px;background:#e6edf9;padding:4px;width:fit-content;border-radius:12px}
+.vaSwitch button,.vaFrames button,.vaTools :is(a,button){border:0;display:inline-flex;align-items:center;justify-content:center;min-height:38px;min-width:36px;border-radius:8px;color:#213e65;background:transparent;font-size:13px;font-weight:650;cursor:pointer}
+.vaSwitch button{padding:0 16px}
+.vaSwitch button[aria-pressed=true],.vaFrames button[aria-pressed=true]{color:white;background:#2355ce}
+.vaMarket{max-width:330px}
+.build .vaLive{padding:14px;min-width:0;background:white;border:1px solid #d6e1f1;border-radius:16px}
+.vaTop{justify-content:space-between;margin-bottom:12px;gap:12px}
+.vaTop strong,.vaTop small{display:block}
+.vaTop small,.vaCredit{font-size:12px;color:#536783;line-height:1.55}
+.vaFrames,.vaTools{gap:2px;background:#f1f5fb;border-radius:9px}
+.vaFeed{height:clamp(470px,68dvh,980px);position:relative}
+.vaFeed iframe{border:0;width:100%;height:100%;display:block}
+.vaFeed [role=status]{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:#f7faff}
+.vaCredit{padding-top:10px;gap:4px 12px}
+.vaCredit a{color:#2355ce;font-weight:650}
+.build .vaFull{position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;height:100dvh;border-radius:0;overflow:auto}
+.vaFull .vaFeed{height:auto;flex:1;min-height:220px}
+@media(max-width:700px){
+ .build .vaLive{padding:8px}
+ .vaFrames{order:3;flex:1 0 100%;justify-content:space-between}
+ .vaTop{gap:7px}
+ .vaTop strong{font-size:13px}
+ .vaMarket{max-width:none}
+ .vaFrames button,.vaTools :is(a,button){min-height:42px;min-width:32px}
+ .vaSwitch button{padding:0 11px}
+}

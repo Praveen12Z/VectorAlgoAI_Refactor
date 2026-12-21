@@ -1,5 +1,6 @@
 "use client";
 import {ChartCandlestick, Maximize2, Minimize2, Minus, Plus} from "lucide-react";
+import {LiveChart} from "./live-chart";
 import catalog from "./starters.json";
 import example from "./pa-example.json";
 import {useState,useRef,useEffect} from "react";
@@ -136,18 +137,27 @@ function Scanner({db,uid,idea}:{idea:ScanIdea}&Access){
 }
 export function PriceWorkspace({db,uid,login}:{login:()=>void}&Access){
  const [market,setMarket]=useState("NAS100"),[timeframe,setFrame]=useState("5m"),[mode,setMode]=useState("standard");
+ const [live,setLive]=useState(false);
+ const group=Object.entries(catalog.groups).find(([,symbols])=>symbols.includes(market))?.[0]??"";
  const idea={market,timeframe,zones:mode,years:1};
  return <div className="build paWorkspace">
  <h1><ChartCandlestick aria-hidden size={32}/>Price Action</h1>
- {uid&&<div className="paFields">
+ <div className="vaSwitch">
+ <button type="button" aria-pressed={!live} onClick={()=>setLive(false)}>Zone scanner</button>
+ <button type="button" aria-pressed={live} onClick={()=>setLive(true)}>Live chart</button>
+ </div>
+ {(uid||live)&&<div className={live?"vaMarket":"paFields"}>
  <label>Market<select value={market} onChange={e=>setMarket(e.target.value)}>
  {Object.entries(catalog.groups).map(([group,items])=><optgroup key={group} label={group}>{items.map(s=><option key={s}>{s}</option>)}</optgroup>)}</select></label>
- <label>Timeframe<select value={timeframe} onChange={e=>setFrame(e.target.value)}>{["5m","15m","1h","4h","1d"].map(t=><option key={t}>{t}</option>)}</select></label>
- <label>Supply and demand<select value={mode} onChange={e=>setMode(e.target.value)}><option value="standard">Standard</option><option value="early">Early</option><option value="strict">Strict</option></select></label>
+ {!live&&<><label>Timeframe<select value={timeframe} onChange={e=>setFrame(e.target.value)}>{["5m","15m","1h","4h","1d"].map(t=><option key={t}>{t}</option>)}</select></label>
+ <label>Supply and demand<select value={mode} onChange={e=>setMode(e.target.value)}><option value="standard">Standard</option><option value="early">Early</option><option value="strict">Strict</option></select></label></>}
  </div>}
+ {live&&<LiveChart market={market} group={group} onScan={()=>setLive(false)}/>}
+ <div hidden={live}>
  {uid&&<Scanner key={[uid,market,timeframe,mode].join("|")} db={db} uid={uid} idea={idea}/>}
  {!uid&&<><p>Explore a simulated 5-minute chart. Tap a candle to see its patterns or toggle the shaded zones. Blue dots mark detected events.</p>
  <button type="button" className="btn primary" onClick={login}>Sign in to scan markets</button>
  <Chart rows={example as unknown as Candle[]}/></>}
+ </div>
  </div>
 }
