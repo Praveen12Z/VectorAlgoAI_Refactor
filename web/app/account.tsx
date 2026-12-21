@@ -1,4 +1,5 @@
 "use client";
+import { ValidationLab } from "./validation-lab";
 import { Diagnosis } from "./diagnosis-panel";
 import { Audit } from "./audit";
 import { Journal } from "./journal";
@@ -437,6 +438,7 @@ function Saved({
             </select>
           </label>
           <Audit key={run.id} runs={runs} run={run} copy={duplicate} />
+          <ValidationLab key={"lab:"+run.id} db={db} run={run} runs={runs} />
           <section>
             <h2>{run.strategy_name}</h2>
             <p>

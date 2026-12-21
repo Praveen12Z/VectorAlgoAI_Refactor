@@ -22,6 +22,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
 from api import statistical_audit
+from api.validation_lab import register as register_validation
 from api.intraday import catalog, load_snapshot, INDEX
 from core.history_store import archive_path
 from core.evidence_policy import RESEARCH_ENGINE_VERSION
@@ -204,7 +205,7 @@ def digest(idea, contract, user, slots):
 
 @app.get("/health")
 def health(db=db_dependency):
-    return {"archive_series": len(INDEX), "engine": RESEARCH_ENGINE_VERSION, "status": "ready", "repair_version": 6, "diagnostics": statistical_audit.VERSION}
+    return {"validation":"validation-1","archive_series": len(INDEX), "engine": RESEARCH_ENGINE_VERSION, "status": "ready", "repair_version": 6, "diagnostics": statistical_audit.VERSION}
 
 
 @app.get("/markets")
@@ -307,6 +308,10 @@ def simulate(idea, d, attachment=None):
     record["execution_assumptions"]["input"] = idea.model_dump()
     if record["trade_records"]:
         saved = snapshot(features, cfg, record["trade_records"])
+        if "quote_usd" in prices:
+            saved["quote_usd"] = prices.quote_usd.tolist()
+        if "vol" in json.dumps(cfg.raw.get("flex_v1",{})).lower():
+            saved["volume"] = prices.volume.tolist()
         if idea.archive and len(features) > 18000:
             record["regime_analysis"]["archive_replay_gz"] = pack_replay(saved)
         else:
@@ -596,3 +601,6 @@ def sandbox(body: Sandbox):
     finally:
         capacity.release()
 
+
+
+register_validation(app,user_dependency,db_dependency,capacity,unpack_replay)

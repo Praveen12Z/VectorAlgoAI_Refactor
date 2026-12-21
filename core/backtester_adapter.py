@@ -292,6 +292,7 @@ def run_backtest_v2(
     df: pd.DataFrame,
     cfg: StrategyConfig,
     cost_model: ExecutionCostModel | None = None,
+    *, marks=None,
 ):
     """
     Very simple bar-by-bar backtester using YAML conditions.
@@ -526,6 +527,8 @@ def run_backtest_v2(
     blocked = sum(v for k,v in diagnostics.items() if k.startswith("blocked_"))
     if diagnostics["qualifying_signal_bars"] != blocked + len(trades):
         raise ValueError("Unreconciled signal counts")
+    if marks is not None:
+        marks.extend(marked_equity[1:])
     trades_df = pd.DataFrame(trades)
     if trades_df.empty:
         metrics = {

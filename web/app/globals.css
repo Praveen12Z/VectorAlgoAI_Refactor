@@ -1199,3 +1199,27 @@ main {
 .archivePick p {font-size:13px;margin:8px 0}
 @media(max-width:850px){.ev .ev-calendar{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:630px){.ev .ev-row,.ev .ev-rule {grid-template-columns:1fr auto;gap:6px}.ev .ev-row div,.ev .ev-rule div{grid-column:1/-1;grid-row:2}.ev .ev-calendar b{font-size:12px}.ev .ev-calendar>div{padding:7px}}
+
+.vl{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.vl details{border-top:1px solid #d6e2e5;padding:16px 0}
+.vl summary{cursor:pointer;font-weight:650;font-size:16px;line-height:1.55}
+.vl article{margin-top:20px}
+.vl p{font-size:14px;line-height:1.6;color:#415767}
+.vl [role=alert]{color:#a53627;font-weight:600}
+.vl .btn{margin:5px 5px 5px 0}
+.vl label{font-size:14px}
+.vl input[type=number]{display:block;max-width:112px;padding:8px;margin:6px 0;border-radius:8px;border:1px solid #bdd0d4}
+.vl-leg{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vl-leg label{display:flex;align-items:center;gap:9px}
+.vl-leg input[type=checkbox]{width:17px;height:17px;flex-shrink:0}
+.vl-scroll{overflow:auto;max-width:100%;margin:16px 0}
+.vl-scroll table{width:100%;font-size:13px;border-collapse:collapse;white-space:nowrap}
+.vl-scroll :is(td,th){padding:11px 12px;text-align:right;border-bottom:1px solid #dbebed}
+.vl-scroll :is(td,th):first-child{text-align:left}
+.vl-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:10px}
+.vl-metrics span{display:grid;gap:6px;align-content:space-between;background:#eff7f7;padding:15px;border-radius:10px;font-size:13px;color:#395764}
+.vl-metrics b{color:#093d43;font-size:19px}
+.vl-heat{display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr));gap:6px;align-items:center;text-align:center;max-width:610px;margin:22px auto;font-size:13px}
+.vl-heat button{padding:15px 0;border:2px solid transparent;color:#142f3e;cursor:pointer;font-weight:650;border-radius:8px;font-size:clamp(12px,2vw,17px)}
+.vl-heat button[aria-pressed=true]{border-color:#143f52}
+.vl-heat small{display:block;font-size:11px;font-weight:500;margin-top:3px}
