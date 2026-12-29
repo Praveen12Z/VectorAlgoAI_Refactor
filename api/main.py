@@ -28,7 +28,7 @@ from api.intraday import catalog, load_snapshot, INDEX
 from core.history_store import archive_path
 from core.evidence_policy import RESEARCH_ENGINE_VERSION
 from api.repair import proposals, investigate
-from api.price_action import scan
+from api.price_action import scan, candle_quality
 from core.execution_profile import configure, prepare, MissingInputs
 from api.replay import snapshot
 from api.flexible import compile_rules, features as apply_flexible
@@ -279,6 +279,7 @@ def simulate(idea, d, attachment=None, *, pinned=None):
         coverage.update(symbol=cfg.market,archive_id=catalog(cfg.market,cfg.timeframe,idea.years)["sha256"])
     coverage = validation["full"]["metrics"]["data_coverage"]
     coverage["dataset"] = datasets.manifest(prices, cfg.market, cfg.timeframe)
+    coverage["candle_quality"] = candle_quality(prices)
     coverage["original_source"] = coverage["source"]
     coverage["source"] += " · Frozen dataset " + coverage["dataset"]["id"][:12]
     if pinned:
@@ -615,3 +616,32 @@ def sandbox(body: Sandbox):
 
 
 register_validation(app,user_dependency,db_dependency,capacity,unpack_replay)
+
+# Independent of the embedded chart. A delayed reference, never an execution input.
+daily_capacity = BoundedSemaphore(2)
+
+
+@lru_cache(maxsize=256)
+def daily_reference(market, minute):
+    import yfinance as yf
+    from core.history_store import validate
+    frame = yf.Ticker(SYMBOLS[market]).history(period="5d", interval="1d",
+                                               auto_adjust=False, timeout=8)
+    frame.columns = frame.columns.str.lower()
+    row = validate(frame).iloc[-1]
+    return dict(day=row.name.date().isoformat(), symbol=SYMBOLS[market],
+                high=float(row.high), low=float(row.low))
+
+
+@app.get("/daily-range")
+def daily_range(market: str):
+    if market not in SYMBOLS:
+        raise HTTPException(422, "Unsupported market.")
+    if not daily_capacity.acquire(blocking=False):
+        raise HTTPException(429, "Daily reference busy.")
+    try:
+        return daily_reference(market, int(monotonic() // 60))
+    except Exception as exc:
+        raise HTTPException(503, "Daily reference unavailable.") from exc
+    finally:
+        daily_capacity.release()

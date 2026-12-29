@@ -189,4 +189,25 @@ def scan(frame, mode="strict"):
                 },
             )
         )
+    # Include the unseen part of the first displayed UTC day, through bar one only.
+    start = signals.index[0]
+    midnight = (start.tz_convert("UTC") if start.tzinfo else start).normalize()
+    prior = df.loc[midnight:start]
+    warmup = df.loc[df.index < start].tail(20)
+    if len(warmup):
+        rows[0]["baseline"] = [(warmup.high - warmup.low).tolist(),float(warmup.close.iloc[-1])]
+    rows[0]["daySeed"] = [float(prior.high.max()), float(prior.low.min())]
     return rows
+
+
+def candle_quality(df):
+    """Descriptive alerts only. Never change prices or feed future ranges into a signal."""
+    span = df.high - df.low
+    typical = span.shift().rolling(20).median()
+    large = (typical > 0) & (span > 6 * typical)
+    gap = (typical > 0) & ((df.open - df.close.shift()).abs() > 6 * typical)
+    flat = span == 0
+    flags = df.index[flat | large | gap]
+    return dict(method="range-median-20x6-v1", checked=len(df), flagged=len(flags),
+                flat=int(flat.sum()), large_range=int(large.sum()), gap=int(gap.sum()),
+                latest=[t.isoformat() for t in flags[-10:]])

@@ -3,6 +3,29 @@ import {useEffect,useState} from "react";
 import {ExternalLink, Maximize2, Minimize2, RefreshCw} from "lucide-react";
 import {chartSymbol, intervals} from "./live-market";
 
+function DailyRange({market}:{market:string}){
+ const [range,set]=useState<{day:string;high:number;low:number;symbol:string}|null>();
+ useEffect(()=>{
+  const controller=new AbortController();
+  async function refresh(){
+   if(document.hidden)return;
+   try{
+    const r=await fetch(process.env.NEXT_PUBLIC_BACKTEST_API+"/daily-range?market="+encodeURIComponent(market),{credentials:"omit",cache:"no-store",signal:AbortSignal.any([controller.signal,AbortSignal.timeout(15000)])});
+    if(!r.ok)throw Error();
+    const data=await r.json();
+    if(!Number.isFinite(data.high)||!Number.isFinite(data.low))throw Error();
+    set(data);
+   }catch{if(!controller.signal.aborted)set(null)}
+  }
+  refresh();const timer=setInterval(refresh,60000);
+  document.addEventListener("visibilitychange",refresh);
+  return ()=>{clearInterval(timer);controller.abort();document.removeEventListener("visibilitychange",refresh)};
+ },[market]);
+ return <div className="paQuote">{range?<><b style={{color:"#00756a"}}>Day high {range.high.toLocaleString("en-US",{maximumSignificantDigits:9})}</b>
+ <b style={{color:"#ae355e"}}>Day low {range.low.toLocaleString("en-US",{maximumSignificantDigits:9})}</b>
+ <span>Yahoo Finance · {range.symbol} · {range.day} · provider day, may be delayed or use a different instrument</span></>:range===null?"Daily reference unavailable":"Loading daily range…"}</div>
+}
+
 function Feed({symbol,frame}:{symbol:string;frame:string}){
  const [slow,setSlow]=useState(false);
  const [loaded,setLoaded]=useState(false);
@@ -47,6 +70,7 @@ export function LiveChart({market,group,onScan}:{market:string;group:string;onSc
     <button type="button" aria-label={full?"Exit expanded view":"Expand live chart"} onClick={()=>setFull(!full)}>{full?<Minimize2 size={18}/>:<Maximize2 size={18}/>}</button>
    </div>
   </div>
+  <DailyRange key={market+attempt} market={market}/>
   {symbol?<Feed key={symbol+":"+frame+":"+attempt} symbol={symbol} frame={frame}/>:<p>No verified chart mapping for {market}. Try another market or open TradingView.</p>}
   <div className="vaCredit"><a href={link} target="_blank" rel="noopener noreferrer">Chart by TradingView</a><span>Quotes may be delayed or unavailable. Check the symbol and market status in the chart.</span></div>
   {!full&&<p>Prices may differ from your broker and scanner. For VectorAlgoAI zones and candle patterns, <button type="button" className="textbtn" onClick={onScan}>open the historical scanner</button>.</p>}

@@ -76,7 +76,7 @@ function Exchange({market,timeframe,mode}:{market:string;timeframe:string;mode:s
   return ()=>{stopped=true;socket?.close();clearTimeout(reconnect);clearTimeout(flush);controller.abort();clearTimeout(timer);document.removeEventListener("visibilitychange",visibility)};
  },[market,timeframe,mode]);
  return <><p role="status">Coinbase · {market} · {timeframe} · {status}</p>
- {rows?<Chart groups={eventGroups} rows={rows}/>:<details><summary>Try an interactive simulated example while waiting</summary><Chart groups={eventGroups} rows={example as unknown as Candle[]}/></details>}
+ {rows?<Chart live market={market} frame={timeframe} groups={eventGroups} rows={rows}/>:<details><summary>Try an interactive simulated example while waiting</summary><Chart groups={eventGroups} rows={example as unknown as Candle[]}/></details>}
  <p>Streaming prices with a 10-second refresh fallback while visible. Patterns confirm when the next candle arrives. The newest bar remains provisional.</p></>
 }
 export function PriceAction({db,uid,idea,apply,editing,attachment}:{attachment?:string;db?:SupabaseClient;uid?:string;idea:Idea;apply:(name:string,text:string)=>void;editing:boolean}){
@@ -115,7 +115,7 @@ function Scanner({db,uid,idea,attachment}:{idea:ScanIdea;attachment?:string}&Acc
  <p>Inspect {idea.market} on {idea.timeframe}. The scanner checks up to 100 recent bars, omitting the newest bar in case it is still forming. Scanning uses no saved test.</p>
  <button type="button" className="btn primary" disabled={!uid||busy} onClick={scan}>{busy?"Scanning candles…":"Scan "+idea.market+" · "+idea.timeframe}</button>
  {error&&<p role="alert">{error}</p>}
- {result?<><Chart groups={eventGroups} rows={result.rows}/><p>{result.source} · Tap a candle to see its events and zone levels.</p></>:!busy&&<><p>Simulated example · Scan above to replace this chart with market data.</p><Chart groups={eventGroups} rows={example as unknown as Candle[]}/></>}
+ {result?<><Chart market={idea.market} frame={idea.timeframe} groups={eventGroups} rows={result.rows}/><p>{result.source} · Tap a candle to see its events and zone levels.</p></>:!busy&&<><p>Simulated example · Scan above to replace this chart with market data.</p><Chart groups={eventGroups} rows={example as unknown as Candle[]}/></>}
  <details><summary>How the scanner defines each setup</summary>
  {idea.zones!=="strict"?<p>Track up to three zones per side for 50 bars. A three-bar base spans at most 1.25 prior ATR(14). A close {idea.zones==="early"?"0.5":"1"} ATR beyond it confirms a zone. First touch or a close through it retires the zone. Rejections take priority over touches, then newest zones.</p>:<p>Strict mode tracks the latest zone per side. Demand and supply start with three bars spanning at most one prior Wilder ATR(14). A close at least 1.5 ATR beyond that base confirms the zone. It expires on first touch, a close through it or after 20 bars.</p>}
  <p>Support and resistance use strict swing lows and highs with two bars on each side. The band extends inward by 0.25 prior ATR. A close through the outer edge breaks it. It expires after 50 bars.</p>

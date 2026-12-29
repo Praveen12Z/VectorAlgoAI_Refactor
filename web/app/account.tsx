@@ -451,6 +451,11 @@ function Saved({
               {run.full_metrics?.data_coverage?.source ?? "Source not recorded"}{" "}
               · {run.full_metrics?.data_coverage?.symbol ?? run.market}
             </p>
+            {run.full_metrics?.data_coverage?.candle_quality&&<details>
+              <summary>Price checks · {run.full_metrics.data_coverage.candle_quality.flagged} unusual candles across {run.full_metrics.data_coverage.candle_quality.checked} bars</summary>
+              <p>{run.full_metrics.data_coverage.candle_quality.large_range} extreme ranges · {run.full_metrics.data_coverage.candle_quality.gap} large opening gaps · {run.full_metrics.data_coverage.candle_quality.flat} flat candles. Categories may overlap. Range and gap alerts use six times the previous 20-bar median range. No bars removed.</p>
+              {run.full_metrics.data_coverage.candle_quality.latest.map(t=><div key={t}>{t}</div>)}
+            </details>}
           </section>
           <div className="switch">
             {(

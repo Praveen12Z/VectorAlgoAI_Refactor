@@ -35,7 +35,7 @@ export type Run = {
   created_at: string;
   data_bars: number;
   full_metrics: Metrics & {
-    data_coverage?: { source?: string; symbol?: string };
+    data_coverage?: { source?: string; symbol?: string; candle_quality?: {checked:number;flagged:number;large_range:number;gap:number;flat:number;latest:string[]} };
   };
   holdout_metrics: Metrics;
   development_metrics: Metrics;

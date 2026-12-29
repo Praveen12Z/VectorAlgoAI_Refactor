@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import {inspect} from "./price-quality";
+import {FeedCheck} from "./feed-check";
+import { useMemo, useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Fill } from "./history";
 import { matchesReplay } from "./replay-time";
@@ -159,7 +161,8 @@ export function Replay({
               ? "Candles saved with this backtest"
               : "Reconstructed from current historical data · values may differ from the original test"}
           </p>
-          <Candles key={index} bars={result.snapshot.bars} t={t} m={match} />
+          <Candles bars={result.snapshot.bars} t={t} m={match} key={index} />
+          <FeedCheck key={run.record_hash} bars={result.snapshot.bars} market={run.market} frame={run.timeframe}/>
           <div
             style={{
               background: "#f1f6ff",
@@ -196,6 +199,8 @@ export function Replay({
   );
 }
 export function Candles({ bars, t, m }: { bars: Bar[]; t: Fill; m: Match }) {
+  const range=useMemo(()=>inspect(bars),[bars]);
+  const [daily,toggle]=useState(true);
   const home = Math.min(bars.length, Math.max(42, m.exit - m.entry + 18));
   const start = Math.max(0, Math.min(m.entry - 10, bars.length - home));
   const [n, zoom] = useState(home),
@@ -208,6 +213,7 @@ export function Candles({ bars, t, m }: { bars: Bar[]; t: Fill; m: Match }) {
     ["IN", t.entry_price, blue],
   ];
   const prices = [
+    ...(daily?range.slice(pos,pos+n).flatMap(v=>[v.low,v.high]):[]),
     ...levels.flatMap(([, v]) => (typeof v === "number" ? [v] : [])),
     t.exit_price,...(m.zones??[]).flatMap(([,a,b])=>[a,b]),
   ];
@@ -261,6 +267,9 @@ export function Candles({ bars, t, m }: { bars: Bar[]; t: Fill; m: Match }) {
         <small>
           {date(b[0])} · O {fmt(b[1])} · H {fmt(b[2])} · L {fmt(b[3])} · C{" "}
           {fmt(b[4])}
+          <br/>UTC through this bar · <b style={{color:green}}>Day high {fmt(range[k].high)}</b> · <b style={{color:red}}>Day low {fmt(range[k].low)}</b> · {range[k].warning}
+          <button type="button" className="btn" aria-pressed={daily} onClick={()=>toggle(!daily)}>{daily?"Hide":"Show"} daily H/L</button>
+          <br/>Amber marks · flat bars or ranges and opening gaps over 6× the previous 20-bar median range. First day may be partial.
         </small>
         <div>
           <button
@@ -321,6 +330,10 @@ export function Candles({ bars, t, m }: { bars: Bar[]; t: Fill; m: Match }) {
           })}
           {levels.slice(0,2).map(([name,value,color])=>typeof value==="number"&&<rect key={name} fill={color} opacity=".10" x={Math.max(12,x(m.entry)-340/n)} width={Math.max(0,Math.min(692,x(m.exit)+340/n)-Math.max(12,x(m.entry)-340/n))} y={Math.min(y(value),y(t.entry_price))} height={Math.abs(y(value)-y(t.entry_price))}/>)}
           {m.entry-1>=pos&&m.entry-1<pos+n&&m.zones?.map(([name,a,b])=><rect key={name} x={x(m.entry-1)-340/n} y={y(b)} width={680/n} height={Math.max(2,y(a)-y(b))} fill="#8651d4" opacity=".55"/>)}
+          {range.slice(pos,pos+n).map((v,i)=><g key={i}>
+           {daily&&(["high","low"] as const).map(key=><line key={key} x1={x(pos+i)-340/n} x2={x(pos+i)+340/n} y1={y(v[key])} y2={y(v[key])} stroke={key==="high"?green:red} strokeWidth={2}/>)}
+           {v.warning&&<circle cx={x(pos+i)} cy={43} r={3} fill="#d97706"><title>{v.warning}</title></circle>}
+          </g>)}
           {slice.map(([s, o, h, l, c], i) => {
             const a = x(pos + i),
               w = Math.max(0.6, 450 / n),

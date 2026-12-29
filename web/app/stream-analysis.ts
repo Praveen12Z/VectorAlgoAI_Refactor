@@ -1,4 +1,4 @@
-export type Candle={time:string;ohlc:[number,number,number,number];events:string[];zones:Record<string,[number,number]>;forming?:boolean};
+export type Candle={baseline?:[number[],number];daySeed?:[number,number];time:string;ohlc:[number,number,number,number];events:string[];zones:Record<string,[number,number]>;forming?:boolean};
 type Zone={name:string;born:number;lo:number;hi:number};
 export const seconds:Record<string,number>={"1m":60,"5m":300,"15m":900,"1h":3600,"1d":86400};
 
