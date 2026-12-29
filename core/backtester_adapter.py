@@ -381,6 +381,9 @@ def run_backtest_v2(
         # Evaluate the signal at the preceding close, never using this bar's
         # close/high/low/indicators to decide or size the entry at its open.
         side = None
+        missing_bar = session_setup and row_index > 0 and ts - df.index[row_index - 1] != BAR
+        if missing_bar and position is not None:
+            raise ValueError("Missing 15-minute candle during an open session trade.")
         if previous_row is not None:
             side = audit_signal(previous_row, before_signal)
             if side:
@@ -395,7 +398,7 @@ def run_backtest_v2(
                 elif row_index <= blocked_through:
                     diagnostics["blocked_cooldown"] += 1
                     side = None
-                elif not can_enter[row_index]:
+                elif missing_bar or not can_enter[row_index]:
                     diagnostics["blocked_session"] += 1
                     side = None
                 elif session_setup and session_dates[row_index] == last_entry_date:

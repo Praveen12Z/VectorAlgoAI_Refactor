@@ -40,7 +40,7 @@ def build_rejection_schema(text):
         return None
     assumptions = [{
         "field": "Previous trading day",
-        "value": "Immediately preceding observed 09:30–16:00 New York session. Both sessions must be complete.",
+        "value": "Immediately preceding observed 09:30–16:00 New York session. Require a complete prior session and consecutive 15-minute bars through entry. A gap during an open trade invalidates the run.",
         "reason": "The brief does not specify whether the prior high includes overnight trading.",
     }]
     if match["buffer"] is None and buffer is not None:
@@ -90,7 +90,12 @@ def rejection_features(df, buffer_points):
 
     high = bars["high"].groupby(dates).max().where(complete).shift()
     level = pd.Series(high.reindex(local.normalize()).to_numpy(), index=df.index)
-    eligible = pd.Series(complete.reindex(local.normalize(), fill_value=False).to_numpy(), index=df.index)
+    # Current-session eligibility may only depend on candles observed so far.
+    # A missing morning bar disqualifies later signals, never earlier ones.
+    ordinal = bars.groupby(dates).cumcount()
+    expected = dates + pd.Timedelta(hours=9, minutes=30) + ordinal.to_numpy() * BAR
+    aligned = pd.Series(local[regular] == expected, index=bars.index)
+    eligible = aligned.groupby(dates).cummin().reindex(df.index, fill_value=False)
     next_open = local + BAR
     signal = regular & eligible & (next_open.time < ENTRY_CUTOFF) & df["high"].gt(level) & df["close"].lt(level)
     return df.assign(

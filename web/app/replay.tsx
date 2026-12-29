@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Fill } from "./history";
+import { matchesReplay } from "./replay-time";
 import type { Run } from "./research";
 import { signed } from "./model";
 type Bar = [string, number, number, number, number];
@@ -70,11 +71,7 @@ export function Replay({
             !x ||
             (Array.isArray(x.why) &&
               x.why.every((w) => typeof w === "string") &&
-              x.entry > 0 &&
-              x.exit >= x.entry &&
-              Date.parse(bars[x.entry][0]) ===
-                Date.parse(fills[i].entry_time) &&
-              Date.parse(bars[x.exit][0]) === Date.parse(fills[i].exit_time)),
+              matchesReplay(bars, x, fills[i], run.timeframe)),
         )
       )
         throw Error();
@@ -90,7 +87,7 @@ export function Replay({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [attempt, db, run.record_hash, run.user_id, fills]);
+  }, [attempt, db, run.record_hash, run.user_id, run.timeframe, fills]);
   const t = fills[index],
     match = result?.snapshot.trades[index];
   const long = t.direction === "long";
