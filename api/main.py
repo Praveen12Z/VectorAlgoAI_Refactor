@@ -31,10 +31,11 @@ from api.price_action import scan
 from core.execution_profile import configure, prepare, MissingInputs
 from api.replay import snapshot
 from api.flexible import compile_rules, features as apply_flexible
-from core.ai_strategy_builder import build_strategy_from_text
+from core.ai_strategy_builder import UnsupportedInstruction, build_strategy_from_text
 from core.auth import AccessServiceError, AuthSession, SupabaseAccessClient
 from core.backtester_adapter import ExecutionCostModel
 from core.data_loader import (
+    EUR_DAILY_SOURCE, hourly_daily,
     _safe_period,
     describe_coverage,
     history_year_limit,
@@ -186,6 +187,8 @@ def base_idea(idea):
         if problems:
             raise HTTPException(422, " ".join(problems)[:600])
         return d
+    except UnsupportedInstruction as exc:
+        raise HTTPException(422, str(exc)) from exc
     except (ValueError, TypeError, KeyError, OverflowError, yaml.YAMLError):
         raise HTTPException(422, "Clarify the entry, exit and risk settings.")
 
@@ -230,7 +233,7 @@ def review(idea: Idea, user=user_dependency, db=db_dependency):
         "risk": d["risk"],
         "assumptions": c["source"].get("assumptions", []),
         "direction": c["identity"]["direction"],
-        "source": (pack["source"] + " · " + pack["notice"]) if pack else f"Historical archive {archive.name}" if archive else source_note(idea.market),
+        "source": (pack["source"] + " · " + pack["notice"]) if pack else f"Historical archive {archive.name}" if archive else (EUR_DAILY_SOURCE if hourly_daily(idea.market, idea.timeframe, idea.years) else source_note(idea.market)),
         "period": (f"{idea.years}y archive ending {pack['end']}" if pack else f"{idea.years}y archive" if archive else
                    f"60d download + available overlapping history up to {idea.years}y"
                    if idea.timeframe in ("5m","15m") else _safe_period(idea.timeframe, idea.years)),
@@ -556,7 +559,7 @@ def guest_summary(starter, market, costs, hour):
     item = CATALOG[starter]
     idea = Idea(
         name=item["name"],
-        text=item["prompt"],
+        text=item["prompt"].replace("NAS100 long on 1h", f"{market} long on 1d"),
         market=market,
         timeframe="1d",
         years=1,
@@ -574,7 +577,7 @@ def guest_summary(starter, market, costs, hour):
         "win_rate_pct",
     ]
     return {
-        "source": (record["full_metrics"]["data_coverage"]["source"] if archive_path(market,"1d") else source_note(market)),
+        "source": (record["full_metrics"]["data_coverage"]["source"] if archive_path(market,"1d") or hourly_daily(market,"1d",1) else source_note(market)),
         "equity": list(accumulate((float(t["pnl"]) for t in record["trade_records"]), initial=0.0)),
         "dates": [record["data_start"], record["data_end"]],
         "status": record["validation_status"],
@@ -589,7 +592,7 @@ def guest_summary(starter, market, costs, hour):
 
 @app.post("/sandbox")
 def sandbox(body: Sandbox):
-    # Only sixteen bounded public scenarios. No user text, database access or ledger.
+    # Only bounded public scenarios. No user text, database access or ledger.
     if not capacity.acquire(blocking=False):
         raise HTTPException(429, "Research service busy. Retry shortly.")
     try:

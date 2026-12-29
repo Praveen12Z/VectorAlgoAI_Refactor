@@ -246,6 +246,36 @@ def _fetch_yfinance(symbol: str, timeframe: str, years: int = 2) -> pd.DataFrame
 # -----------------------------------------------------------
 # Public API used by MVP dashboard
 # -----------------------------------------------------------
+EUR_DAILY_SOURCE = ("Yahoo Finance EURUSD=X · London calendar days aggregated from "
+                    "observed hourly bars. Short sessions and missing hours are possible.")
+
+
+def hourly_daily(symbol, timeframe, years):
+    return symbol == "EURUSD" and timeframe == "1d" and years in (1, 2)
+
+
+def _eur_days(hours, now):
+    """Use one series throughout. Never repair malformed OHLC by moving its extremes."""
+    validate(hours)
+    if hours.index.tz is None or not hours.index.equals(hours.index.floor("h")):
+        raise ValueError("Expected timestamped hourly prices")
+    local = hours.tz_convert("Europe/London")
+    today = now.tz_convert("Europe/London").normalize()
+    start = local.index[0].normalize()
+    if local.index[0] != start:
+        start += pd.DateOffset(days=1)
+    complete = local.loc[(local.index >= start) & (local.index < today)]
+    grouped = complete.resample("1D")
+    days = grouped.agg(dict(open="first", high="max", low="min", close="last", volume="sum"))
+    counts = grouped.size()
+    days = days.loc[counts > 0].copy()
+    days.index = days.index.tz_localize(None)
+    days.index.name = "timestamp"
+    days.attrs["price_source"] = (EUR_DAILY_SOURCE +
+        f" {int(((counts > 0) & (counts < 24)).sum())} dates with fewer than 24 bars.")
+    return validate(days)
+
+
 def load_ohlcv(symbol: str, timeframe: str, years: int = 2) -> pd.DataFrame:
     """
     Load OHLCV candles for the selected market and timeframe.
@@ -260,6 +290,12 @@ def load_ohlcv(symbol: str, timeframe: str, years: int = 2) -> pd.DataFrame:
     archive = archive_path(symbol,timeframe)
     if archive:
         return read_archive(archive,timeframe,years)
+    if hourly_daily(symbol, timeframe, years):
+        # Yahoo daily quotes can have closes outside their high/low. Use
+        # reviewed hourly aggregation, never a server archive of another interval.
+        if archive_path(symbol, "1h"):
+            raise ValueError("Configure a matching daily archive for this instrument.")
+        return _eur_days(load_ohlcv(symbol, "1h", years), pd.Timestamp.now(tz="UTC"))
     ttl = min(3600,int(pd.Timedelta(timeframe).total_seconds()))
     cached = _read_cache(path)
     if not cached.empty and 0 <= time.time()-os.path.getmtime(path) < ttl:

@@ -1,5 +1,7 @@
 """Compile the reviewed interpretation without replacing extracted parameters."""
 
+from decimal import Decimal
+
 import yaml
 
 from core.strategy_contract import attach_strategy_contract, build_strategy_contract
@@ -66,7 +68,7 @@ def compile_schema_to_yaml(schema: dict, market="XAUUSD", timeframe="1h") -> str
         for period in ema_periods:
             indicators.append({"name": f"ema{period}", "type": "ema", "period": period, "source": "close"})
         for fast, slow in zip(ema_periods, ema_periods[1:]):
-            entry_long.append({"left": f"ema{fast}", "op": ">", "right": f"ema{slow}"})
+            entry_long.append({"left": f"ema{fast}", "op": ema["params"].get("op", ">"), "right": f"ema{slow}"})
 
     cross = _component(components, "ema_cross_entry")
     if cross and "ema_cross_entry" in executable_components:
@@ -139,7 +141,7 @@ def compile_schema_to_yaml(schema: dict, market="XAUUSD", timeframe="1h") -> str
             if params.get("anchor") == "signal_close":
                 exit_long.append({"type": "fill_rr_tp", "multiple": rr})
             else:
-                exit_long.append({"type": "atr_tp", "atr_col": atr_name, "multiple": multiple * rr})
+                exit_long.append({"type": "atr_tp", "atr_col": atr_name, "multiple": float(Decimal(str(multiple)) * Decimal(str(rr)))})
 
     risk = schema.get("risk", {})
     strategy = {

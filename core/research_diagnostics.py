@@ -21,6 +21,9 @@ def explain(metrics, trades):
                          f"removed {worst['removed']} of {worst['before']} eligible bars. "
                          "Order matters. Inspect warm-up and rule overlap before changing it.")
     blockers = {k[8:]:v for k,v in d.items() if k.startswith("blocked_") and v}
+    if blockers.get("size"):
+        notes.append(f"{blockers['size']} qualifying orders skipped because the stop risk "
+                     "and trading costs for one whole contract exceeded the risk budget.")
     if blockers:
         notes.append("Orders skipped after qualification: " + ", ".join(
             f"{k.replace('_',' ')} {v}" for k,v in blockers.items()) + ".")

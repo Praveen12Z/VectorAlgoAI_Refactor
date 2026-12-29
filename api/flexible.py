@@ -115,7 +115,10 @@ def compile_rules(text, market, timeframe, zones="strict"):
         )
 
     def number(key, unit, limit):
-        m = re.fullmatch("(" + NUMBER + r")\s*" + unit, fields.get(key, ""))
+        raw = fields.get(key, "")
+        if key == "risk":
+            raw = raw.replace(",", ".")
+        m = re.fullmatch("(" + NUMBER + r")\s*" + unit, raw)
         if not m or not 0 < float(m[1]) <= limit:
             raise ValueError(f"Enter {key} as a positive value up to {limit}{unit}.")
         return float(m[1])

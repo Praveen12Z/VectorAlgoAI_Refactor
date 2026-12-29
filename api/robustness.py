@@ -252,11 +252,11 @@ def portfolio(series, weights):
     combined = pd.concat(series, axis=1).sort_index()
     first = max(s.index[0] for s in series)
     last = min(s.index[-1] for s in series)
-    window = combined.loc[first:last]
+    # Exclude the potentially partial first date before counting common returns.
+    window = combined.loc[first:last].iloc[1:]
     if len(window.dropna()) < 30:
         raise ValueError("Need at least 30 common holdout dates.")
-    # Drop the first potentially partial date. Carry closed markets flat.
-    window = window.iloc[1:]
+    # Carry closed markets flat.
     paths = (1 + window.fillna(0)).cumprod()
     total = paths.to_numpy() @ np.array(weights)
     daily = total / np.r_[1.0, total[:-1]] - 1

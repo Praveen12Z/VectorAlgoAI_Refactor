@@ -7,8 +7,13 @@ from __future__ import annotations
 
 import re
 
+from core.market_catalog import SYMBOLS
 from core.session_rejection import build_rejection_schema
 from core.universal_schema import UniversalStrategy
+
+
+class UnsupportedInstruction(ValueError):
+    """Actionable feedback suitable for the strategy review form."""
 
 
 def _assume(items: list[dict], field: str, value, reason: str) -> None:
@@ -94,7 +99,22 @@ def build_strategy_from_text(text: str) -> dict:
     txt = text.lower().replace("stop-loss", "stop loss").replace("take-profit", "target")
     assumptions: list[dict] = []
 
-    short_requested = bool(re.search(r"\b(?:enter|go|trade)\s+short\b|\bshort[- ]only\b", txt))
+    # Do not let a leading decimal turn .5 ATR or .5R into five.
+    txt = re.sub(r"(?<![\d.,])([.,])(\d+)(?=\s*(?:[x×]\s*)?(?:atr\d*|r)\b)", r"0.\2", txt)
+    txt = re.sub(r"(\d),(\d+)(?=\s*(?:[x×]\s*)?(?:atr\d*|r)\b)", r"\1.\2", txt)
+    timing = (
+        r"\b(?:trail(?:ing)?|weekdays?|weekends?|(?:mon|tues|wednes|thurs|fri|satur|sun)days?"
+        r"|utc|gmt|cet|est|edt|[ap]m|time[- ]?stop|breakeven|break even"
+        r"|(?:close|exit|hold)\s+(?:the\s+(?:trade|position)\s+)?(?:after|within|at|before|for)"
+        r"|(?:after|before|within|hold)\s+\d+\s*(?:bars?|candles?|minutes?|hours?))\b"
+        r"|\b\d{1,2}:\d{2}\b"
+    )
+    if re.search(timing, txt):
+        raise UnsupportedInstruction(
+            "Unsupported timing or trailing rule. For a fixed bar limit, use Hold: 5 in explicit rules.")
+    if re.search(r"\b(?:cross(?:es|ed)?|closes?|closed)\s+(?:back\s+)?(?:under|below)\s+ema", txt):
+        raise UnsupportedInstruction("Use explicit Long: or Short: rules for a downward cross.")
+    short_requested = bool(re.search(r"\b(?:short(?:ing)?|sell)\b", txt))
     if short_requested:
         schema.add_component("entry", "unresolved_short_entry")
 
@@ -103,7 +123,17 @@ def build_strategy_from_text(text: str) -> dict:
         if len(ema_periods) < 2:
             ema_periods = [50, 200]
             _assume(assumptions, "EMA periods", "50 and 200", "Two EMA periods were not supplied.")
-        schema.add_component("trend", "ema_trend", {"periods": ema_periods})
+        relations = re.findall(
+            r"\bema\s*(\d+)\s*(?:is\s+)?(above|below|over|under|greater than|less than|>|<)\s*ema\s*(\d+)", txt)
+        if relations:
+            if len(relations) != 1 or len(ema_periods) != 2 or relations[0][0] == relations[0][2]:
+                raise UnsupportedInstruction("Use explicit rules for multiple EMA comparisons.")
+            left, relation, right = relations[0]
+            greater = relation in ("above", "over", "greater than", ">")
+            op = ">" if greater == (int(left) < int(right)) else "<"
+        else:
+            op = ">"
+        schema.add_component("trend", "ema_trend", {"periods": ema_periods, "op": op})
 
     crossover = re.search(r"\bema\s*(\d{1,3})\s*(?:crosses|crossed|cross)\s*(?:above|over)\s*ema\s*(\d{1,3})\b", txt)
     if crossover:
@@ -142,12 +172,16 @@ def build_strategy_from_text(text: str) -> dict:
         threshold_match = re.search(
             r"\brsi(?:\s*[-:]?\s*\d{1,2})?\s*(?:(?:is|remains|stays)\s*)?"
             r"(?:(?:must|should)\s+be\s*)?"
-            r"(above|over|greater than|below|under|less than|>|<)\s*(\d{1,3}(?:\.\d+)?)",
+            r"(at or below|at or above|<=|>=|above|over|greater than|below|under|less than|>|<)\s*(\d{1,3}(?:\.\d+)?)",
             txt,
         )
         threshold = float(threshold_match.group(2)) if threshold_match else 55.0
         below_words = {"below", "under", "less than", "<"}
         op = "<" if threshold_match and threshold_match.group(1) in below_words else ">"
+        if threshold_match and threshold_match.group(1) in ("at or below", "<=", "at or above", ">="):
+            op = "<=" if threshold_match.group(1) in ("at or below", "<=") else ">="
+        if not threshold_match and re.search(r"\brsi\s*\d*\s*(?:is\s+)?(?:at|not|[<>=]|between)", txt):
+            raise UnsupportedInstruction("Use a supported RSI comparison such as RSI14 <= 30.")
         if not threshold_match:
             _assume(assumptions, "RSI threshold", 55, "No RSI comparison was supplied.")
         schema.add_component("confirmation", "rsi_filter", {
@@ -231,7 +265,7 @@ def build_strategy_from_text(text: str) -> dict:
         rr_match = re.search(r"(?:rr|risk\s*reward)[^\d]{0,8}(?:1\s*[:/]\s*)?(\d+(?:\.\d+)?)", txt)
     target_mentioned = any(term in txt for term in ("target", "rr", "risk reward", "take profit", "take-profit"))
     if atr_target and rr_match:
-        raise ValueError("Specify either an ATR take-profit or an R-multiple target, not both.")
+        raise UnsupportedInstruction("Specify either an ATR take-profit or an R-multiple target, not both.")
     if atr_target:
         schema.add_component("risk", "atr_target", {"multiple": float(atr_target.group(1)), "period": atr_period})
     elif rr_match:
@@ -240,9 +274,19 @@ def build_strategy_from_text(text: str) -> dict:
         schema.add_component("risk", "rr_target", {"rr": 2.0})
         _assume(assumptions, "Profit target", "2R", "No executable reward/risk target was supplied.")
 
-    risk_match = re.search(r"(?:risk(?:ing)?|risk per trade)[^\d%]{0,12}(\d+(?:\.\d+)?)\s*%", txt)
-    risk_pct = float(risk_match.group(1)) if risk_match else 1.0
-    if not risk_match:
+    percentages = re.findall(
+        r"\brisk(?:ing)?\b(?:\s+per\s+trade)?(?:\s+(?:of|is|at))?\s*[:=]?\s*"
+        r"((?:\d+(?:[.,]\d+)?|[.,]\d+))\s*%", txt)
+    if "%" in txt and (len(percentages) != 1 or txt.count("%") != 1):
+        raise UnsupportedInstruction("Specify a single risk percentage, for example risk 0.5%.")
+    if percentages:
+        risk_pct = float(percentages[0].replace(",", "."))
+        if not 0 < risk_pct <= 100:
+            raise UnsupportedInstruction("Risk must be positive and at most 100%.")
+    else:
+        if re.search(r"\brisk(?:ing)?\s*(?:[:=]|per trade|\d)", txt):
+            raise UnsupportedInstruction("Include a percent sign for position risk.")
+        risk_pct = 1.0
         _assume(assumptions, "Risk per trade", "1%", "No position-risk percentage was supplied.")
 
     explicit_capital = _extract_research_capital(txt)
@@ -251,6 +295,20 @@ def build_strategy_from_text(text: str) -> dict:
         _assume(assumptions, "Research capital", 10000, "No account capital was supplied.")
 
     result = schema.to_dict()
+    tokens = re.findall(r"(?<!\w)[A-Za-z0-9]+(?:/[A-Za-z]{3}|[.-][A-Za-z]{1,3}\b)?(?!\w)", text)
+    markets = {t.upper().replace("/", "") for t in tokens
+               if (t.isupper() or len(t) >= 6 or t.upper() in {"MNQ","NQ","MES","ES","GOLD"}) and t.upper().replace("/", "") in SYMBOLS}
+    frames = {n + unit[0] for n, unit in re.findall(
+        r"\b(\d+)[ -]?(minutes?|mins?|m|hours?|hrs?|h|days?|d)\b", txt)}
+    frames.update(n + unit for unit,n in re.findall(r"\b([mhd])(\d{1,3})\b", txt))
+    if re.search(r"\bdaily(?:\s+(?:chart|bars?|candles?|timeframe))?\b", txt):
+        frames.add("1d")
+    if len(markets) > 1 or len(frames) > 1:
+        raise UnsupportedInstruction("Use one market and timeframe per test.")
+    if markets:
+        result["market"] = markets.pop()
+    if frames:
+        result["timeframe"] = frames.pop()
     result["risk"] = {"capital": capital, "risk_per_trade_pct": risk_pct}
     result["assumptions"] = assumptions
     result["source_text"] = text.strip()

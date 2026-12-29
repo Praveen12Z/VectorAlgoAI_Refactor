@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal, ROUND_CEILING
 from typing import Dict, List, Tuple
 
 import numpy as np
@@ -127,50 +128,30 @@ def _build_exits(row: pd.Series, cfg: StrategyConfig, side: str) -> Tuple[float 
     Return (sl, tp, risk_per_unit) for the given side based on ATR rules.
     """
     exit_rules = (cfg.raw.get("exit", {}) or {}).get(side, []) or []
-    atr_val = None
-    entry_price = row["close"]
+    # Keep quoted decimal levels exact through both the stop and R target.
+    # A global epsilon would turn genuine near misses into fills.
+    entry = Decimal(str(row["close"]))
+    direction = 1 if side == "long" else -1
     sl = tp = None
-
     for rule in exit_rules:
-        if rule.get("type") == "signal_price_sl":
-            sl = float(row[rule["column"]])
-            continue
-        if rule.get("type") == "signal_atr_sl":
-            distance = float(rule["multiple"]) * float(row[rule["atr_col"]])
-            sl = row["signal_close"] - distance if side == "long" else row["signal_close"] + distance
-            continue
-        if rule.get("type") == "fill_rr_tp":
+        kind = rule.get("type")
+        if kind == "signal_price_sl":
+            sl = Decimal(str(row[rule["column"]]))
+        elif kind == "fill_rr_tp":
             if sl is None:
                 raise ValueError("An R-multiple target requires a preceding stop rule.")
-            tp = entry_price + float(rule["multiple"]) * (entry_price - sl)
-            continue
-        if rule.get("type") in ("atr_sl", "atr_tp"):
-            atr_col = rule.get("atr_col")
-            mult = float(rule.get("multiple", 2.0))
-            if atr_col in row:
-                atr_val = float(row[atr_col])
+            tp = entry + Decimal(str(rule["multiple"])) * (entry - sl)
+        elif kind in ("atr_sl", "signal_atr_sl", "atr_tp"):
+            basis = Decimal(str(row[rule["atr_col"]]))
+            distance = direction * Decimal(str(rule.get("multiple", 2))) * basis
+            if kind == "atr_tp":
+                tp = entry + distance
             else:
-                continue
+                anchor = Decimal(str(row["signal_close"])) if kind == "signal_atr_sl" else entry
+                sl = anchor - distance
 
-            if rule["type"] == "atr_sl":
-                if side == "long":
-                    sl = entry_price - mult * atr_val
-                else:
-                    sl = entry_price + mult * atr_val
-            elif rule["type"] == "atr_tp":
-                if side == "long":
-                    tp = entry_price + mult * atr_val
-                else:
-                    tp = entry_price - mult * atr_val
-
-    risk_per_unit = None
-    if sl is not None:
-        if side == "long":
-            risk_per_unit = entry_price - sl
-        else:
-            risk_per_unit = sl - entry_price
-
-    return sl, tp, risk_per_unit
+    risk = None if sl is None else float(direction * (entry - sl))
+    return (None if sl is None else float(sl), None if tp is None else float(tp), risk)
 
 
 def _resolve_bar_exit(position: Position, row: pd.Series) -> Tuple[str | None, float | None]:
@@ -240,15 +221,20 @@ def _open_position(
         if not np.isfinite(reward) or reward <= 0:
             raise ValueError("Invalid target price")
     if policy.get("model") == "contracts":
-        tick = policy["tick"]
+        tick = Decimal(str(policy["tick"]))
         point_value = policy["multiplier"]
-        # Round protective distances outward relative to the modeled fill.
-        entry = float(row["close"])
+        entry = Decimal(str(row["close"]))
         sign = 1 if side == "long" else -1
-        risk_per_unit = max(1, np.ceil(risk_per_unit / tick - 1e-9)) * tick
-        sl = entry - sign * risk_per_unit
+
+        def outward(distance):
+            ticks = (distance / tick).to_integral_value(rounding=ROUND_CEILING)
+            return max(1, ticks) * tick
+
+        rounded = outward(Decimal(str(risk_per_unit)))
+        risk_per_unit = float(rounded)
+        sl = float(entry - sign * rounded)
         if tp is not None:
-            tp = entry + sign * max(1, np.ceil(abs(tp-entry)/tick-1e-9)) * tick
+            tp = float(entry + sign * outward(abs(Decimal(str(tp)) - entry)))
     if policy.get("model") == "fx":
         if policy.get("inverse") and sl <= 0:
             raise ValueError("Invalid FX stop")
