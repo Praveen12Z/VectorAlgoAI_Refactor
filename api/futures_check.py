@@ -113,6 +113,8 @@ def compare(prices, ref, frame, trades, confirmed):
     if confirmed:
         aligned = ref.iloc[where[hit]]
         wrong_month = (aligned.contract != aligned.primary_contract).to_numpy()
+        if "contract" in prices:
+            wrong_month |= aligned.contract.to_numpy() != prices.contract.to_numpy()[hit]
     bad[hit] = different | invalid | wrong_month
     count, sample = exposure(idx,trades,bad,extra)
     unchecked, _ = exposure(idx,trades,~hit,pd.DatetimeIndex([],tz="UTC"))
@@ -152,6 +154,9 @@ def verify(prices, market, frame, identity, trades, replay=None):
     report = dict(method="futures-ohlc-v1", market=market, timeframe=frame,
                   dataset_id=identity, bars=len(prices), verified=False,
                   status="unavailable", source=SOURCE, trades=len(trades))
+    legacy = market=="NQ" and "TGT Analytics" in str(prices.attrs.get("price_source",""))
+    if legacy:
+        report["construction"]="legacy-adjusted-risk"
     if market not in {"NQ","MNQ"} or frame not in LABEL:
         return report
     try:
@@ -182,11 +187,19 @@ def verify(prices, market, frame, identity, trades, replay=None):
                 report["aggregation"] = "four complete reference hours"
                 if ref.empty:
                     return report
+        if market == "NQ" and "contract" not in prices:
+            confirmed = False
+        if legacy:
+            if not root and frame=="1h":
+                from api.nq_audit import attribution
+                report["attribution"] = attribution(prices,ref)
         result, where, complete = compare(prices,ref,frame,trades,confirmed)
         report.update(result)
         if result["contract_confirmed"] and complete and replay and not result["off_tick"]:
             aligned = ref.iloc[where][OHLC+["volume"]].copy()
             aligned.index = prices.index
+            if "contract" in prices:
+                aligned["contract"] = prices.contract
             try:
                 report["reference_performance"] = replay(aligned)
             except Exception:
@@ -199,12 +212,17 @@ def verify(prices, market, frame, identity, trades, replay=None):
 
 def summary(r):
     text = f"Futures data {r['status']} · {r['source']}"
+    if r.get("construction")=="legacy-adjusted-risk":
+        text += " · legacy NQ, adjustment risk, exploratory only"
+    if "attribution" in r:
+        a = r["attribution"]
+        text += f" · {a['parallel']} parallel shifts, {a['roll_window']} in roll windows, {a['other']} other bars"
     if "matched" in r:
         text += f" · {r['matched']:,}/{r['bars']:,} bars compared"
     if r.get("matched"):
         text += (f" · {r['different']:,} OHLC differences, {r['reference_missing']:,} gaps in reference, "
                  f"{r['primary_missing']:,} gaps in primary · {r['exposed_trades']} trades intersect discrepancies")
-        if r.get("uniform_offsets"):
+        if r.get("uniform_offsets") and "attribution" not in r:
             text += f" · {r['uniform_offsets']:,} uniform shifts (check adjustment or rollover)"
         if r.get("exposed_trade_numbers"):
             text += " (first trade numbers " + ", ".join(map(str,r["exposed_trade_numbers"][:5])) + ")"

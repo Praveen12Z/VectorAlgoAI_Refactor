@@ -26,6 +26,7 @@ from api import statistical_audit
 from api.validation_lab import register as register_validation
 from api.intraday import catalog, load_snapshot, INDEX
 from core.history_store import archive_path
+from core.nq_contracts import segments, VERSION as NQ_VERSION
 from core.evidence_policy import RESEARCH_ENGINE_VERSION
 from api.repair import proposals, investigate
 from api.price_action import scan, candle_quality
@@ -202,6 +203,8 @@ def digest(idea, contract, user, slots):
     archive = None if idea.dataset_record else archive_path(idea.market,idea.timeframe)
     payload = [catalog(idea.market,idea.timeframe,idea.years)["sha256"] if idea.archive else None, idea.model_dump(), contract, user.user_id, slots, RESEARCH_ENGINE_VERSION,
                archive.stat().st_mtime_ns if archive else None]
+    if idea.market == "NQ":
+        payload.append(NQ_VERSION)
     if idea.repair:
         payload.append(["repair-v6", statistical_audit.VERSION, list(proposals(idea, contract))])
     return sha256(
@@ -213,7 +216,7 @@ def digest(idea, contract, user, slots):
 
 @app.get("/health")
 def health(db=db_dependency):
-    return {"futures_check":"futures-ohlc-v1","dataset_schema": datasets.SCHEMA, "validation":"validation-1","archive_series": len(INDEX), "engine": RESEARCH_ENGINE_VERSION, "status": "ready", "repair_version": 6, "diagnostics": statistical_audit.VERSION}
+    return {"nq_construction":NQ_VERSION,"futures_check":"futures-ohlc-v1","dataset_schema": datasets.SCHEMA, "validation":"validation-1","archive_series": len(INDEX), "engine": RESEARCH_ENGINE_VERSION, "status": "ready", "repair_version": 6, "diagnostics": statistical_audit.VERSION}
 
 
 @app.get("/markets")
@@ -229,6 +232,8 @@ def review(idea: Idea, user=user_dependency, db=db_dependency):
     c = d["strategy_contract"]
     archive = None if idea.dataset_record else archive_path(idea.market, idea.timeframe)
     pack = catalog(idea.market,idea.timeframe,idea.years) if idea.archive else None
+    if pack and idea.market == "NQ":
+        pack = dict(pack,notice="Legacy continuous prices show adjustment and roll differences. Exploratory only. No verified contract fills.")
     options = [label for label, _ in proposals(idea, d)] if idea.repair else []
     if idea.repair and idea.paired:
         options.append("Test up to three compatible pairs of the listed changes after testing each modification separately.")
@@ -262,10 +267,15 @@ def simulate(idea, d, attachment=None, *, pinned=None):
     ):
         raise ValueError("Invalid price history")
     prices = prepare(prices, cfg, idea.years, load_ohlcv, frozen=pinned is not None)
-    if len(prices) > 100000 and not idea.archive and not pinned:
+    if "contract" in prices and len(prices) > 165000:
+        raise MissingInputs("More than 165,000 contract bars. Select a shorter window.")
+    if len(prices) > 100000 and "contract" not in prices and not idea.archive and not pinned:
         raise MissingInputs("More than 100,000 bars. Select a shorter window.")
     trace = [] if idea.repair else None
-    features = apply_flexible(apply_all_indicators(prices, cfg), cfg, trace)
+    if "contract" in prices:
+        features = segments(prices, lambda part: apply_flexible(apply_all_indicators(part,cfg),cfg))
+    else:
+        features = apply_flexible(apply_all_indicators(prices, cfg), cfg, trace)
     costs = ExecutionCostModel(idea.spread, idea.slippage, idea.commission)
     validation = run_chronological_validation(
         features, cfg, costs, holdout_pct=idea.holdout
@@ -297,7 +307,7 @@ def simulate(idea, d, attachment=None, *, pinned=None):
             variant_raw = approve_strategy_contract(contract, assumptions_accepted=True)
             require_approved_strategy_contract(variant_raw)
             variant_cfg = parse_strategy_yaml(yaml.safe_dump(variant_raw, sort_keys=False))
-            return apply_flexible(apply_all_indicators(frame, variant_cfg), variant_cfg), variant_cfg
+            return segments(frame, lambda part: apply_flexible(apply_all_indicators(part, variant_cfg), variant_cfg)), variant_cfg
         try:
             repair = investigate(idea, prices, validation, list(proposals(idea, d)), costs, build, features, trace)
         except Exception:
@@ -319,7 +329,7 @@ def simulate(idea, d, attachment=None, *, pinned=None):
     if cfg.market in ("NQ", "MNQ"):
         def replay_reference(frame):
             from core.backtester_adapter import run_backtest_v2
-            indicators = apply_flexible(apply_all_indicators(frame, cfg), cfg)
+            indicators = segments(frame, lambda part: apply_flexible(apply_all_indicators(part, cfg), cfg))
             metrics, _, _, ledger = run_backtest_v2(indicators, cfg, costs)
             return dict(num_trades=len(ledger), total_return_pct=float(metrics["total_return_pct"]),
                         drawdown_pct=float(metrics["max_drawdown_pct"]))
@@ -339,6 +349,8 @@ def simulate(idea, d, attachment=None, *, pinned=None):
     )
     record["execution_assumptions"]["input"] = idea.model_dump()
     saved = snapshot(features, cfg, record["trade_records"])
+    if "contract" in prices:
+        saved["contract"] = prices.contract.tolist()
     saved["dataset_id"] = coverage["dataset"]["id"]
     for field in ("volume", "quote_usd"):
         if field in prices:
@@ -559,6 +571,8 @@ def history(body: History, user=user_dependency, price_action: bool = False):
     try:
         frame = (load_snapshot(symbol,body.timeframe,body.years,body.attachment) if body.archive
                  else load_ohlcv(symbol, body.timeframe, body.years))
+        if "contract" in frame:
+            frame = frame.loc[frame.contract == frame.contract.iloc[-1]]
         origin = str(frame.attrs.get("price_source", "Yahoo Finance"))
         if not body.archive and not archive_path(symbol,body.timeframe):
             origin += " · " + source_note(symbol)

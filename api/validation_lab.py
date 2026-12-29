@@ -99,7 +99,8 @@ def history(row, cfg, unpack):
 
 
 def build(frame, cfg):
-    return features(apply_all_indicators(frame.copy(), cfg), cfg)
+    from core.nq_contracts import segments
+    return segments(frame, lambda part: features(apply_all_indicators(part.copy(), cfg), cfg))
 
 
 def signature(cfg):

@@ -60,6 +60,9 @@ def verify_exits(frame, ledger, entries):
             j = frame.index.get_loc(trade.exit_time - pd.Timedelta(minutes=15))
         if j < i:
             raise ValueError("Missing or reversed exit candle")
+        if "contract" in frame:
+            if i < 1 or not frame.contract.iloc[i-1:j+1].eq(trade.contract).all():
+                raise ValueError("Fill crosses a contract boundary")
         sign = 1 if trade.direction == "long" else -1
         stop = sign * trade.initial_stop
         target = np.inf if trade.initial_target is None or np.isnan(trade.initial_target) else sign * trade.initial_target
@@ -77,6 +80,9 @@ def verify_exits(frame, ledger, entries):
                 expected = ("SL",sign*stop)
             elif max(sign*h,sign*l) >= target:
                 expected = ("TP",sign*target)
+            elif ("contract" in frame and k+1 < len(frame) and
+                  frame.contract.iat[k] != frame.contract.iat[k+1]):
+                expected = ("contract_roll",c)
             elif k == j and (trade.exit_reason == "session_close" or
                              (trade.exit_reason == "time_exit" and k == len(frame)-1)):
                 expected = (trade.exit_reason,c)

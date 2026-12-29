@@ -20,6 +20,13 @@ def manifest(frame, market, timeframe):
                 timezone=str(frame.index.tz) if frame.index.tz else None,
                 bars=len(frame), first=frame.index[0].isoformat(),
                 last=frame.index[-1].isoformat(), history_sha256=fingerprint(frame))
+    if "contract" in frame:
+        from core.nq_contracts import check, VERSION
+        if market != "NQ":
+            raise ValueError("Unexpected contract mapping")
+        check(frame)
+        meta.update(construction=VERSION,contract_sha256=sha256(
+            "\n".join(frame.contract).encode()).hexdigest())
     identity = json.dumps(meta, sort_keys=True, separators=(",", ":")).encode()
     return dict(meta, id=sha256(identity).hexdigest())
 
@@ -41,6 +48,10 @@ def restore(row, snap):
         for field in ("volume", "quote_usd"):
             if field in snap:
                 frame[field] = np.asarray(snap[field], dtype=float)
+        if "contract" in snap:
+            if not isinstance(snap["contract"],list):
+                raise ValueError()
+            frame["contract"] = snap["contract"]
         if (len(frame) != row["data_bars"]
                 or coverage["history_sha256"] != version["history_sha256"]
                 or manifest(frame, row["market"], row["timeframe"]) != version):

@@ -35,7 +35,10 @@ def validate(df):
 
 
 def read_archive(path, timeframe, years):
-    df = pd.read_csv(path, float_precision="round_trip", usecols=["timestamp",*FIELDS])
+    fields = ["timestamp", *FIELDS]
+    if Path(path).name.startswith("NQ_") and "contract" in pd.read_csv(path,nrows=0).columns:
+        fields.append("contract")
+    df = pd.read_csv(path, float_precision="round_trip", usecols=fields)
     times = df.pop("timestamp").astype(str)
     if not times.str.contains(r"(?:Z|[+-]\d\d:\d\d)$").all():
         raise ValueError("Archive requires timezone offsets")
@@ -49,6 +52,10 @@ def read_archive(path, timeframe, years):
         raise ValueError("No completed candles")
     df = df.loc[df.index > df.index[-1]-pd.DateOffset(years=years)].copy()
     df.attrs["price_source"] = f"Historical archive {path.name} ending {df.index[-1].date()}"
+    if "contract" in df:
+        from core.nq_contracts import check, VERSION
+        check(df)
+        df.attrs["price_source"] += " · " + VERSION + " · unadjusted, scheduled rolls"
     return df
 
 

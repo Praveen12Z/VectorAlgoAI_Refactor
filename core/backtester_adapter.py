@@ -373,10 +373,19 @@ def run_backtest_v2(
     blocked_through = -1
     diagnostics.update(blocked_cooldown=0, blocked_session=0, blocked_size=0)
     # Keep only closed bars in the history. Advance even on a skipped order.
+    roll_end = np.zeros(len(df),dtype=bool)
+    if "contract" in df:
+        roll_end[:-1] = df.contract.to_numpy()[:-1] != df.contract.to_numpy()[1:]
+        diagnostics["contract_rolls"] = int(roll_end.sum())
+        diagnostics["signal_bars_with_next_open"] -= int(roll_end.sum())
     previous_row = row = None
     columns = tuple(df.columns)
     for row_index, values in enumerate(df.itertuples(index=False, name=None)):
         ts = df.index[row_index]
+        if row_index and roll_end[row_index-1]:
+            if position is not None:
+                raise ValueError("Open position across NQ expiry")
+            previous_row = row = None
         before_signal, previous_row, row = previous_row, row, dict(zip(columns, values))
         # Evaluate the signal at the preceding close, never using this bar's
         # close/high/low/indicators to decide or size the entry at its open.
@@ -449,6 +458,8 @@ def run_backtest_v2(
                 exit_reason, exit_price = "session_close", float(row["close"])
                 exit_time = ts + BAR
 
+            if roll_end[row_index] and exit_reason is None:
+                exit_reason, exit_price = "contract_roll", float(row["close"])
             # simple time-based fail-safe: close at last bar
             is_last_bar = ts == df.index[-1]
 
@@ -472,6 +483,7 @@ def run_backtest_v2(
 
                 trades.append(
                     {
+                        **({"contract": row["contract"]} if "contract" in row else {}),
                         "signal_time": position.signal_time,
                         "entry_time": position.entry_time,
                         "exit_time": exit_time,

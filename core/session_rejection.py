@@ -77,6 +77,9 @@ def session_index(index):
 
 
 def rejection_features(df, buffer_points):
+    if "contract" in df and df.contract.nunique()>1:
+        from core.nq_contracts import segments
+        return segments(df, lambda part: rejection_features(part,buffer_points))
     local = session_index(df.index)
     local_time = local.time
     regular = (local_time >= MORNING_START) & (local_time < SESSION_END)
