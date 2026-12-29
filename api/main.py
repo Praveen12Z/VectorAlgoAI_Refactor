@@ -1,6 +1,6 @@
 """Authenticated adapter around the same contract and evidence engine used by Streamlit."""
 
-from api import datasets
+from api import datasets, futures_check
 import base64
 import gzip
 import io
@@ -213,7 +213,7 @@ def digest(idea, contract, user, slots):
 
 @app.get("/health")
 def health(db=db_dependency):
-    return {"dataset_schema": datasets.SCHEMA, "validation":"validation-1","archive_series": len(INDEX), "engine": RESEARCH_ENGINE_VERSION, "status": "ready", "repair_version": 6, "diagnostics": statistical_audit.VERSION}
+    return {"futures_check":"futures-ohlc-v1","dataset_schema": datasets.SCHEMA, "validation":"validation-1","archive_series": len(INDEX), "engine": RESEARCH_ENGINE_VERSION, "status": "ready", "repair_version": 6, "diagnostics": statistical_audit.VERSION}
 
 
 @app.get("/markets")
@@ -316,6 +316,17 @@ def simulate(idea, d, attachment=None, *, pinned=None):
         if plan["holdout_shortfall"] or plan["development_shortfall"]:
             repair.setdefault("diagnosis", []).append(plan["message"])
         validation["regime_analysis"]["repair_v1"] = repair
+    if cfg.market in ("NQ", "MNQ"):
+        def replay_reference(frame):
+            from core.backtester_adapter import run_backtest_v2
+            indicators = apply_flexible(apply_all_indicators(frame, cfg), cfg)
+            metrics, _, _, ledger = run_backtest_v2(indicators, cfg, costs)
+            return dict(num_trades=len(ledger), total_return_pct=float(metrics["total_return_pct"]),
+                        drawdown_pct=float(metrics["max_drawdown_pct"]))
+
+        report = futures_check.verify(prices, cfg.market, cfg.timeframe, coverage["dataset"]["id"],
+                                      validation["full"]["trades"], replay_reference)
+        futures_check.gate(validation, report)
     record = build_research_record(
         strategy_name=idea.name,
         strategy_yaml=raw,
@@ -497,6 +508,22 @@ def pinned_history(idea, user, db):
     return frame, coverage
 
 
+@app.post("/futures-check")
+def recheck_futures(body: Replay, user=user_dependency, db=db_dependency):
+    """Read-only check. Never spend a test slot or overwrite a frozen report."""
+    if not capacity.acquire(blocking=False):
+        raise HTTPException(429, "Research service busy.")
+    try:
+        row, _, frame = read_snapshot(body, user, db)
+        if frame is None or row.get("market") not in {"NQ","MNQ"}:
+            raise HTTPException(422, "Choose a versioned NQ or MNQ test.")
+        identity = row["full_metrics"]["data_coverage"]["dataset"]["id"]
+        return futures_check.verify(frame, row["market"], row["timeframe"], identity,
+                                    pd.DataFrame(row["trade_records"]))
+    finally:
+        capacity.release()
+
+
 @app.post("/replay")
 def replay(body: Replay, user=user_dependency, db=db_dependency):
     row, saved, frame = read_snapshot(body, user, db)
@@ -586,6 +613,8 @@ def guest_summary(starter, market, costs, hour):
     ]
     return {
         "source": (record["full_metrics"]["data_coverage"]["source"] if archive_path(market,"1d") or hourly_daily(market,"1d",1) else source_note(market)),
+        **({"futures_verification": record["full_metrics"]["data_coverage"]["futures_verification"]}
+           if market == "MNQ" else {}),
         "dataset_id": record["full_metrics"]["data_coverage"]["dataset"]["id"],
         "equity": list(accumulate((float(t["pnl"]) for t in record["trade_records"]), initial=0.0)),
         "dates": [record["data_start"], record["data_end"]],
