@@ -9,6 +9,7 @@ import pandas as pd
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
+from api.datasets import restore
 from api.flexible import features
 from api.robustness import equity, grid, portfolio, stress
 from core.auth import AccessServiceError
@@ -70,17 +71,19 @@ def history(row, cfg, unpack):
         raise ValueError(
             "No complete candle snapshot. Save a new test with executed trades."
         )
-    df = pd.DataFrame(
-        snap["bars"], columns=["timestamp", "open", "high", "low", "close"]
-    )
-    date = df.pop("timestamp")
-    aware = pd.Timestamp(date.iloc[0]).tz is not None
-    df.index = pd.to_datetime(date, utc=aware, format="mixed")
-    if not df.index.is_monotonic_increasing or df.index.has_duplicates:
-        raise ValueError("Invalid snapshot order.")
-    for name in ("volume", "quote_usd"):
-        if name in snap:
-            df[name] = snap[name]
+    df = restore(row, snap)
+    if df is None:
+        df = pd.DataFrame(
+            snap["bars"], columns=["timestamp", "open", "high", "low", "close"]
+        )
+        date = df.pop("timestamp")
+        aware = pd.Timestamp(date.iloc[0]).tz is not None
+        df.index = pd.to_datetime(date, utc=aware, format="mixed")
+        if not df.index.is_monotonic_increasing or df.index.has_duplicates:
+            raise ValueError("Invalid snapshot order.")
+        for name in ("volume", "quote_usd"):
+            if name in snap:
+                df[name] = snap[name]
     if cfg.raw["execution_v2"].get("pair") and "quote_usd" not in df:
         raise ValueError("No frozen conversion prices. Save a new test.")
     if "volume" not in df:

@@ -1,5 +1,6 @@
 """Authenticated adapter around the same contract and evidence engine used by Streamlit."""
 
+from api import datasets
 import base64
 import gzip
 import io
@@ -71,6 +72,7 @@ capacity = BoundedSemaphore(1)
 
 class Idea(BaseModel):
     archive: bool = False
+    dataset_record: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
     model_config = ConfigDict(
         extra="forbid", str_strip_whitespace=True, allow_inf_nan=False
     )
@@ -164,7 +166,10 @@ def compile_idea(idea):
 def base_idea(idea):
     if idea.market not in SYMBOLS:
         raise HTTPException(422, "Choose a supported market.")
-    if idea.archive:
+    if idea.dataset_record:
+        if idea.archive:
+            raise HTTPException(422, "Choose either frozen history or a new archive.")
+    elif idea.archive:
         catalog(idea.market,idea.timeframe,idea.years)
     elif idea.timeframe != "1d" and idea.years > 2 and not archive_path(idea.market, idea.timeframe):
         raise HTTPException(422, "Use daily bars for longer periods.")
@@ -194,7 +199,7 @@ def base_idea(idea):
 
 
 def digest(idea, contract, user, slots):
-    archive = archive_path(idea.market,idea.timeframe)
+    archive = None if idea.dataset_record else archive_path(idea.market,idea.timeframe)
     payload = [catalog(idea.market,idea.timeframe,idea.years)["sha256"] if idea.archive else None, idea.model_dump(), contract, user.user_id, slots, RESEARCH_ENGINE_VERSION,
                archive.stat().st_mtime_ns if archive else None]
     if idea.repair:
@@ -208,7 +213,7 @@ def digest(idea, contract, user, slots):
 
 @app.get("/health")
 def health(db=db_dependency):
-    return {"validation":"validation-1","archive_series": len(INDEX), "engine": RESEARCH_ENGINE_VERSION, "status": "ready", "repair_version": 6, "diagnostics": statistical_audit.VERSION}
+    return {"dataset_schema": datasets.SCHEMA, "validation":"validation-1","archive_series": len(INDEX), "engine": RESEARCH_ENGINE_VERSION, "status": "ready", "repair_version": 6, "diagnostics": statistical_audit.VERSION}
 
 
 @app.get("/markets")
@@ -220,8 +225,9 @@ def markets():
 def review(idea: Idea, user=user_dependency, db=db_dependency):
     d = compile_idea(idea)
     slots = allowance(db, user)
+    pinned = pinned_history(idea, user, db) if idea.dataset_record else None
     c = d["strategy_contract"]
-    archive = archive_path(idea.market, idea.timeframe)
+    archive = None if idea.dataset_record else archive_path(idea.market, idea.timeframe)
     pack = catalog(idea.market,idea.timeframe,idea.years) if idea.archive else None
     options = [label for label, _ in proposals(idea, d)] if idea.repair else []
     if idea.repair and idea.paired:
@@ -233,19 +239,21 @@ def review(idea: Idea, user=user_dependency, db=db_dependency):
         "risk": d["risk"],
         "assumptions": c["source"].get("assumptions", []),
         "direction": c["identity"]["direction"],
-        "source": (pack["source"] + " · " + pack["notice"]) if pack else f"Historical archive {archive.name}" if archive else (EUR_DAILY_SOURCE if hourly_daily(idea.market, idea.timeframe, idea.years) else source_note(idea.market)),
-        "period": (f"{idea.years}y archive ending {pack['end']}" if pack else f"{idea.years}y archive" if archive else
+        "source": f"Frozen dataset {pinned[1]['dataset']['id']}" if pinned else (pack["source"] + " · " + pack["notice"]) if pack else f"Historical archive {archive.name}" if archive else (EUR_DAILY_SOURCE if hourly_daily(idea.market, idea.timeframe, idea.years) else source_note(idea.market)),
+        "period": f"{pinned[0].index[0]} through {pinned[0].index[-1]}" if pinned else (f"{idea.years}y archive ending {pack['end']}" if pack else f"{idea.years}y archive" if archive else
                    f"60d download + available overlapping history up to {idea.years}y"
                    if idea.timeframe in ("5m","15m") else _safe_period(idea.timeframe, idea.years)),
     }
 
 
-def simulate(idea, d, attachment=None):
+def simulate(idea, d, attachment=None, *, pinned=None):
     approved = approve_strategy_contract(d, assumptions_accepted=True)
     require_approved_strategy_contract(approved)
     raw = yaml.safe_dump(approved, sort_keys=False)
     cfg = parse_strategy_yaml(raw)
-    prices = (load_snapshot(cfg.market,cfg.timeframe,idea.years,attachment) if idea.archive
+    if bool(idea.dataset_record) != (pinned is not None):
+        raise MissingInputs("Frozen dataset required.")
+    prices = pinned[0] if pinned else (load_snapshot(cfg.market,cfg.timeframe,idea.years,attachment) if idea.archive
               else load_ohlcv(cfg.market, cfg.timeframe, idea.years))
     if (
         prices.empty
@@ -253,8 +261,8 @@ def simulate(idea, d, attachment=None):
         or prices.index.has_duplicates
     ):
         raise ValueError("Invalid price history")
-    prices = prepare(prices,cfg,idea.years,load_ohlcv)
-    if len(prices) > 100000 and not idea.archive:
+    prices = prepare(prices, cfg, idea.years, load_ohlcv, frozen=pinned is not None)
+    if len(prices) > 100000 and not idea.archive and not pinned:
         raise MissingInputs("More than 100,000 bars. Select a shorter window.")
     trace = [] if idea.repair else None
     features = apply_flexible(apply_all_indicators(prices, cfg), cfg, trace)
@@ -269,6 +277,15 @@ def simulate(idea, d, attachment=None):
     if idea.archive:
         coverage = validation["full"]["metrics"]["data_coverage"]
         coverage.update(symbol=cfg.market,archive_id=catalog(cfg.market,cfg.timeframe,idea.years)["sha256"])
+    coverage = validation["full"]["metrics"]["data_coverage"]
+    coverage["dataset"] = datasets.manifest(prices, cfg.market, cfg.timeframe)
+    coverage["original_source"] = coverage["source"]
+    coverage["source"] += " · Frozen dataset " + coverage["dataset"]["id"][:12]
+    if pinned:
+        if coverage["dataset"] != pinned[1]["dataset"]:
+            raise MissingInputs("Frozen history changed.")
+        if "archive_id" in pinned[1]:
+            coverage["archive_id"] = pinned[1]["archive_id"]
     if idea.repair:
         def build(patch, frame):
             variant = Idea.model_validate({**idea.model_dump(), **patch, "repair": False})
@@ -309,16 +326,16 @@ def simulate(idea, d, attachment=None):
         validation["holdout"]["period"][0]
     )
     record["execution_assumptions"]["input"] = idea.model_dump()
-    if record["trade_records"]:
-        saved = snapshot(features, cfg, record["trade_records"])
-        if "quote_usd" in prices:
-            saved["quote_usd"] = prices.quote_usd.tolist()
-        if "vol" in json.dumps(cfg.raw.get("flex_v1",{})).lower():
-            saved["volume"] = prices.volume.tolist()
-        if idea.archive and len(features) > 18000:
-            record["regime_analysis"]["archive_replay_gz"] = pack_replay(saved)
-        else:
-            record["regime_analysis"]["replay_v1"] = saved
+    saved = snapshot(features, cfg, record["trade_records"])
+    saved["dataset_id"] = coverage["dataset"]["id"]
+    for field in ("volume", "quote_usd"):
+        if field in prices:
+            saved[field] = [float(v) if pd.notna(v) else None for v in prices[field]]
+    datasets.restore(record, saved)
+    if len(features) > 18000:
+        record["regime_analysis"]["archive_replay_gz"] = pack_replay(saved)
+    else:
+        record["regime_analysis"]["replay_v1"] = saved
     return record
 
 
@@ -402,7 +419,10 @@ def run(body: Run, user=user_dependency, db=db_dependency):
         try:
             if body.attachment and not body.idea.archive:
                 raise MissingInputs("Choose archive mode before attaching candles.")
-            record = simulate(body.idea, d, body.attachment) if body.idea.archive else simulate(body.idea, d)
+            if body.idea.dataset_record:
+                record = simulate(body.idea, d, pinned=pinned_history(body.idea, user, db))
+            else:
+                record = simulate(body.idea, d, body.attachment) if body.idea.archive else simulate(body.idea, d)
         except MissingInputs as exc:
             raise HTTPException(422, str(exc)+" No test saved.") from exc
         except Exception as exc:
@@ -449,8 +469,7 @@ class Replay(BaseModel):
     record_hash: str = Field(pattern=r"^[a-f0-9]{64}$")
 
 
-@app.post("/replay")
-def replay(body: Replay, user=user_dependency, db=db_dependency):
+def read_snapshot(body, user, db):
     try:
         row = db.research_record(user, body.record_hash)
     except AccessServiceError:
@@ -460,44 +479,32 @@ def replay(body: Replay, user=user_dependency, db=db_dependency):
     analysis = row.get("regime_analysis") or {}
     saved = (unpack_replay(analysis["archive_replay_gz"])
              if "archive_replay_gz" in analysis else analysis.get("replay_v1"))
-    if saved:
-        return {"snapshot": saved, "original": True}
-    if (row.get("execution_assumptions") or {}).get("input",{}).get("archive"):
-        raise HTTPException(422, "Archive snapshot unavailable. No replacement data used.")
-    if not capacity.acquire(blocking=False):
-        raise HTTPException(429, "Research service busy.")
     try:
-        idea = Idea(
-            name="Replay",
-            text=row["source_text"],
-            market=row["market"],
-            timeframe=row["timeframe"],
-            years=row["full_metrics"]["data_coverage"]["requested_years"],
-            spread=0,
-            slippage=0,
-            commission=0,
-            holdout=30,
-        )
-        approved = approve_strategy_contract(
-            base_idea(idea), assumptions_accepted=True
-        )
-        if (
-            not row.get("contract_fingerprint")
-            or approved["strategy_contract"]["machine_fingerprint"]
-            != row["contract_fingerprint"]
-        ):
-            raise ValueError("Changed rules")
-        cfg = parse_strategy_yaml(yaml.safe_dump(approved, sort_keys=False))
-        prices = load_ohlcv(cfg.market, cfg.timeframe, idea.years)
-        df = apply_all_indicators(
-            prices.loc[pd.Timestamp(row["data_start"]) : pd.Timestamp(row["data_end"])],
-            cfg,
-        )
-        return {"snapshot": snapshot(apply_flexible(df, cfg), cfg, row["trade_records"]), "original": False}
-    except Exception as e:
-        raise HTTPException(422, "Historical candles unavailable for this test.") from e
-    finally:
-        capacity.release()
+        return row, saved, datasets.restore(row, saved)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+def pinned_history(idea, user, db):
+    row, _, frame = read_snapshot(Replay(record_hash=idea.dataset_record), user, db)
+    if frame is None:
+        raise HTTPException(422, "This record predates versioned history.")
+    coverage = row["full_metrics"]["data_coverage"]
+    if (row["market"], row["timeframe"], coverage["requested_years"]) != (
+            idea.market, idea.timeframe, idea.years):
+        raise HTTPException(422, "Match the original market, interval and requested years.")
+    return frame, coverage
+
+
+@app.post("/replay")
+def replay(body: Replay, user=user_dependency, db=db_dependency):
+    row, saved, frame = read_snapshot(body, user, db)
+    if saved:
+        result = {"snapshot": saved, "original": True}
+        if frame is not None:
+            result["dataset"] = row["full_metrics"]["data_coverage"]["dataset"]
+        return result
+    raise HTTPException(422, "No original candles saved. No replacement data used.")
 
 
 class History(BaseModel):
@@ -578,6 +585,7 @@ def guest_summary(starter, market, costs, hour):
     ]
     return {
         "source": (record["full_metrics"]["data_coverage"]["source"] if archive_path(market,"1d") or hourly_daily(market,"1d",1) else source_note(market)),
+        "dataset_id": record["full_metrics"]["data_coverage"]["dataset"]["id"],
         "equity": list(accumulate((float(t["pnl"]) for t in record["trade_records"]), initial=0.0)),
         "dates": [record["data_start"], record["data_end"]],
         "status": record["validation_status"],

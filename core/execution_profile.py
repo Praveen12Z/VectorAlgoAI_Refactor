@@ -55,7 +55,7 @@ def configure(d, idea):
     return d
 
 
-def prepare(df,cfg,years,loader):
+def prepare(df,cfg,years,loader,*,frozen=False):
     p=cfg.raw["execution_v2"]
     if p["session"]!="Any" and df.index.tz is None:
         raise MissingInputs("Session filtering requires timestamps with a known timezone.")
@@ -65,6 +65,10 @@ def prepare(df,cfg,years,loader):
                     for group in spec.get(side,[]) for a,_,b in group for t in (a,b))
     if volume_used and ("volume" not in df or not np.isfinite(df.volume).all() or (df.volume<=0).any()):
         raise MissingInputs("This history has missing or zero volume. Remove the volume condition or change the feed.")
+    if frozen:
+        if p.get("pair") and "quote_usd" not in df:
+            raise MissingInputs("Missing original conversion prices.")
+        return df
     if p.get("pair"):
         try:
             # Match the same timestamp and only use a completed prior bar.
