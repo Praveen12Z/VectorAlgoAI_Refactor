@@ -8,8 +8,8 @@ import type {Candle} from "./stream-analysis";
 
 const palette:Record<string,string>={demand:"#008678",supply:"#dc3958",support:"#3467de",resistance:"#9040c7"};
 const stamp=(time:string)=>Math.floor(Date.parse(time.length===19?time+"Z":time)/1000) as UTCTimestamp;
-const fmt=(n:number)=>String(+n.toPrecision(8));
-function mount(node:HTMLDivElement,select:(time:string)=>void){
+import {displayPrice,priceDigits} from "./price-format";
+function mount(market:string|undefined,node:HTMLDivElement,select:(time:string)=>void){
  const chart=createChart(node,{autoSize:true,layout:{textColor:"#405776",fontSize:12},
   grid:{vertLines:{color:"#eff3f9"},horzLines:{color:"#e5edf6"}},
   timeScale:{timeVisible:true,secondsVisible:false,rightOffset:4,barSpacing:12,minBarSpacing:3},
@@ -81,7 +81,7 @@ function mount(node:HTMLDivElement,select:(time:string)=>void){
    if(rows!==next){
     const first=!rows.length,range=scale.getVisibleLogicalRange();
     const shift=first?0:next.findIndex(r=>r.time===rows[0].time);
-    const precision=Math.min(9,Math.max(2,...next.flatMap(r=>r.ohlc.map(v=>String(+v.toPrecision(8)).split(".")[1]?.length||0))));
+    const precision=next.reduce((d,r)=>Math.max(d,priceDigits(market,r.ohlc[3])),2);
     series.applyOptions({priceFormat:{type:"price",precision,minMove:10**-precision}});
     rows=next;
     series.setData(rows.map(({time,ohlc:[open,high,low,close]})=>({time:stamp(time),open,high,low,close})));
@@ -96,14 +96,15 @@ function mount(node:HTMLDivElement,select:(time:string)=>void){
   }};
 }
 export function Chart({rows,groups,market,frame,live}:{rows:Candle[];groups:Record<string,string[]>;market?:string;frame?:string;live?:boolean}){
+ const fmt=(n:number)=>displayPrice(market,n);
  const bars=useMemo(()=>rows.map(r=>[r.time,...r.ohlc] as Bar),[rows]);
  const levels=useMemo(()=>inspect(bars,rows[0]?.daySeed,rows[0]?.baseline),[bars,rows]);
  const flags=levels.flatMap((v,j)=>v.warning&&!rows[j].forming?[j]:[]);
  const plot=useRef<HTMLDivElement>(null),api=useRef<ReturnType<typeof mount>|null>(null);
  const [selected,select]=useState(""),[filter,setFilter]=useState(""),[hidden,hide]=useState<string[]>([]),[full,expand]=useState(false);
  const index=rows.findIndex(r=>r.time===selected),i=index<0?rows.length-1:index,r=rows[i];
- useEffect(()=>{const view=mount(plot.current!,select);api.current=view;return ()=>{api.current=null;view.dispose()}},[]);
- useEffect(()=>{api.current?.draw(rows,hidden,filter,levels)},[rows,hidden,filter,levels]);
+ useEffect(()=>{const view=mount(market,plot.current!,select);api.current=view;return ()=>{api.current=null;view.dispose()}},[market]);
+ useEffect(()=>{api.current?.draw(rows,hidden,filter,levels)},[rows,hidden,filter,levels,market]);
  useEffect(()=>{
   if(!full)return;
   const old=document.body.style.overflow,esc=(e:KeyboardEvent)=>{if(e.key==="Escape")expand(false)};

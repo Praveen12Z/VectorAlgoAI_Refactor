@@ -31,7 +31,7 @@ function StatisticalAudit({report}:{report:NonNullable<Run["repair"]>}) {
   return <div className="audit">
     <h3>Original strategy · Net result per trade</h3>
     <p>{verdict}</p>
-    <div className="scroll"><table>
+    <div className="scroll" tabIndex={0} role="region" aria-label="Results table, scroll horizontally for more columns"><table>
       <thead><tr><th>Period</th><th>Trades</th><th>Mean R</th><th>Mean R without best trade</th><th>95% bootstrap range (R)</th></tr></thead>
       <tbody>{[s.development,h].map((row,i)=><tr key={i}>
         <td>{i?"Holdout":"Development"}</td><td>{row.n}</td><td>{format(row.mean)}</td>
@@ -45,7 +45,7 @@ function StatisticalAudit({report}:{report:NonNullable<Run["repair"]>}) {
     <h3>Machine learning · Holdout check</h3>
     {m && [m.train,m.test,m.brier,m.base_brier,m.rmse,m.base_rmse].every(Number.isFinite) ? <>
       <p>Trained on {m.train} earlier trades and scored on {m.test} later trades. Lower error is better.</p>
-      <div className="scroll"><table><thead><tr><th>Prediction</th><th>Model error</th><th>Baseline error</th><th>Lower error</th></tr></thead>
+      <div className="scroll" tabIndex={0} role="region" aria-label="Results table, scroll horizontally for more columns"><table><thead><tr><th>Prediction</th><th>Model error</th><th>Baseline error</th><th>Lower error</th></tr></thead>
       <tbody>{([["Win probability · Brier",m.brier,m.base_brier],["Net R · RMSE",m.rmse,m.base_rmse]] as const).map(([name,a,b])=>
         <tr key={name}><td>{name}</td><td>{format(a)}</td><td>{format(b)}</td><td>{format(a)===format(b)?"Similar":a<b?"Model":"Baseline"}</td></tr>)}</tbody></table></div>
       <p>Logistic and ridge regression use direction, price changes, volatility and candle range at the signal. Baselines use the earlier win rate and mean R. A lower error alone does not establish profitability. These checks never change trades.</p>
@@ -70,7 +70,7 @@ function RepairEvidence({report}:{report:NonNullable<Run["repair"]>}) {
     {([["hour_utc","Entry hour (UTC)"],["exit_reason","Exit reason"],["direction","Direction"]] as const).map(([key,title])=>{
       const rows=Object.entries(breakdown?.[key]??{}).filter(([,v])=>v && [v.net,v.trades,v.losses].every(Number.isFinite));
       return rows.length ? <details key={key}><summary>Development results by {title.toLowerCase().replace("utc","UTC")}</summary>
-        <div className="scroll"><table><thead><tr><th>{title}</th><th>Trades</th><th>Losses</th><th>Net (account units)</th></tr></thead>
+        <div className="scroll" tabIndex={0} role="region" aria-label="Results table, scroll horizontally for more columns"><table><thead><tr><th>{title}</th><th>Trades</th><th>Losses</th><th>Net (account units)</th></tr></thead>
         <tbody>{rows.sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=><tr key={k}><td>{key==="hour_utc"?k+":00":k}</td><td>{v.trades}</td><td>{v.losses}</td><td>{v.net.toFixed(2)}</td></tr>)}</tbody></table></div>
       </details> : null;
     })}
@@ -95,7 +95,7 @@ function Table({ rows }: { rows: [string, Scores][] }) {
   return (
     <>
     {rows.map(([name,m])=>typeof m?.num_trades==="number"&&m.num_trades<30?<p key={name} style={{color:"#884615"}}><strong>{name} · {m.num_trades} {m.num_trades===1?"trade":"trades"}.</strong> Fewer than 30 trades. Treat this sample as preliminary.</p>:null)}
-    <div className="scroll">
+    <div className="scroll" tabIndex={0} role="region" aria-label="Results table, scroll horizontally for more columns">
       <table>
         <thead>
           <tr>
@@ -324,8 +324,8 @@ export function Audit({
             ? reason
             : "Check the trade count and net return in each period before drawing conclusions."}
         </p>
-        <SampleMeters run={run}/>
-        <Table rows={[["Full",run.full_metrics],["Development",run.development_metrics],["Holdout",run.holdout_metrics]]}/>
+        <details><summary>Compare trade counts and returns by period</summary><SampleMeters run={run}/>
+        <Table rows={[["Full",run.full_metrics],["Development",run.development_metrics],["Holdout",run.holdout_metrics]]}/></details>
         <strong>
           Run #{older} on this{" "}
           {run.execution_assumptions?.holdout_start
@@ -341,9 +341,9 @@ export function Audit({
         )}
       </div>
       {run.repair && <section>
-        <h2>Strategy repair{run.repair.version===6?" · V6":""}</h2>
+        <h2>Did changing the rules help?</h2>
         <strong>{run.repair.conclusion}</strong>
-        <RepairEvidence report={run.repair}/>
+        <details><summary>See the {run.repair.trials.length} changes tested</summary><RepairEvidence report={run.repair}/>
         <RepairBars run={run}/>
         {run.repair.diagnosis?.length ? <><h3>What happened during development</h3>
           <ul>{run.repair.diagnosis.map((note,i)=><li key={i}>{note}</li>)}</ul></>:null}
@@ -351,7 +351,7 @@ export function Audit({
         {run.repair.paired===true && <p>A pair must earn more than either change alone with no deeper drawdown than either. Differences below are in percentage points (pp). Positive drawdown differences mean more risk.</p>}
         {run.repair.trials.length>0 && <>
           {run.repair.exploratory?<p>Compare trade counts only. No candidate can advance from this sample.</p>:<p>Requires 30 trades, positive net return, profit factor of at least 1.10 and drawdown within 25%. A change must raise return without deepening drawdown. {(run.repair.version??1)>=2?"We rank eligible changes by their median return improvement across three chronological windows.":"Highest eligible return wins."}</p>}
-          <div className="scroll"><table><thead><tr>{["Development","Net","Drawdown","Trades","Trades/week","Profit factor","Decision"].map(h=><th key={h}>{h}</th>)}</tr></thead>
+          <div className="scroll" tabIndex={0} role="region" aria-label="Results table, scroll horizontally for more columns"><table><thead><tr>{["Development","Net","Drawdown","Trades","Trades/week","Profit factor","Decision"].map(h=><th key={h}>{h}</th>)}</tr></thead>
           <tbody>{run.repair.trials.map((t,i)=><tr key={i}><td>{i+1}. {t.label}
           {t.parents && <div><b>Pair of {t.parents[0]+1} and {t.parents[1]+1}</b>
             {typeof t.return_gain_pp==="number"&&typeof t.drawdown_change_pp==="number"&&<div>Return vs higher return {t.return_gain_pp.toFixed(2)} pp<br/>Drawdown vs smaller drawdown {t.drawdown_change_pp.toFixed(2)} pp</div>}</div>}
@@ -361,12 +361,13 @@ export function Audit({
           <summary>How the checks work</summary>
           <p>We split development into three periods, starting each flat. Both strategies need ten trades per period. The change must earn a positive return and beat the original in at least two periods. We also check doubled costs and remove the best trade from net profit to see if the remaining trades still made money.</p>
           <p>Only one candidate reaches the holdout. Both versions need 30 trades there. These are screening rules, not a guarantee of future performance.</p>
-          {run.repair.windows && <div className="scroll"><table>
+          {run.repair.windows && <div className="scroll" tabIndex={0} role="region" aria-label="Results table, scroll horizontally for more columns"><table>
             <thead><tr><th>Net return</th><th>First third</th><th>Middle third</th><th>Last third</th><th>2× costs · full development</th></tr></thead>
             <tbody>{[{label:"Original",windows:run.repair.windows,stress:undefined},...run.repair.trials].map(t=>t.windows && <tr key={t.label}><td>{t.label}</td>{t.windows.map((w,i)=><td key={i}>{metric(w,"total_return_pct","%")} · {metric(w,"num_trades","")} trades</td>)}<td>{metric(t.stress??{},"total_return_pct","%")}</td></tr>)}</tbody>
           </table></div>}
           {run.repair.data_sha256 && <small style={{overflowWrap:"anywhere"}}>Repair v{run.repair.version} · Price data SHA-256 · {run.repair.data_sha256}</small>}
         </details>}
+        </details>
         {run.repair.selected && <h3>{run.repair.selected}</h3>}
         {run.repair.holdout && <Table rows={[["Original holdout",run.holdout_metrics],["Candidate holdout",run.repair.holdout],...(run.repair.stress?[["Candidate · 2× costs",run.repair.stress] as [string,Scores]]:[])]}/>}
         {run.repair.patch && run.execution_assumptions?.input && <button className="btn" onClick={()=>copy({...run,execution_assumptions:{...run.execution_assumptions,input:{...run.execution_assumptions!.input!,...run.repair!.patch,repair:false,paired:false}}})}>Review candidate in builder</button>}

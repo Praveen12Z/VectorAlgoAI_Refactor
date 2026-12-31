@@ -160,7 +160,7 @@ export function Account({
           info@vectoralgoai.com.
         </p>
       )}
-        <p className="entryTerms">Explorer stays free. Upgrade to Trader for €18.99/month when you need more tests.</p>
+        <p className="entryTerms">Explorer includes two saved tests. Trader costs €18.99/month with no fixed monthly backtest limit. <a href="/policies.html#plans">Early pricing and refunds</a></p>
         <a href="mailto:info@vectoralgoai.com?subject=Sign-in%20help">Need help signing in?</a>
       </div>
     </section>

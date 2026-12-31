@@ -666,7 +666,7 @@ export default function Page() {
                       </label>
                     )}
                   </div>
-                  <div className="scroll">
+                  <div className="scroll" tabIndex={0} role="region" aria-label="Results table, scroll horizontally for more columns">
                     <table>
                       <thead>
                         <tr>
@@ -782,6 +782,12 @@ export default function Page() {
             </>
           )}
         </div>
+        <nav className="policyLinks" aria-label="Customer information">
+          <a href="/policies.html#plans">Plans and early pricing</a>
+          <a href="/policies.html#terms">Terms</a>
+          <a href="/policies.html#privacy">Privacy</a>
+          <a href="/policies.html#refunds">Refunds</a>
+        </nav>
       </main>
       <dialog ref={dialog} onClose={() => setModal("")}>
         <div className="between">

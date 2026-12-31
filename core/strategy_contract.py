@@ -182,6 +182,15 @@ def rules_fingerprint(rules: list[dict[str, Any]]) -> str:
 def _rule_statement(component: dict[str, Any]) -> str:
     name = str(component.get("component", "unknown_rule")).replace("_", " ")
     params = component.get("params", {}) or {}
+    if name == "atr filter":
+        return (f"Average true range (ATR) measures volatility over {params.get('period', 14)} bars. "
+                "It sets the scale for ATR stops or targets and does not block entries by itself.")
+    if name == "atr relative filter" and params.get("op") in ("<", ">") and {"period","average_period"} <= params.keys():
+        direction = "below" if params["op"] == "<" else "above"
+        return (f"Only enter when average true range (ATR) over {params['period']} bars "
+                f"is {direction} its {params['average_period']}-bar average.")
+    if name == "rr target" and "rr" in params:
+        return f"Profit target of {params['rr']}R ({params['rr']} times the initial stop distance)."
     if not params:
         return name.title()
     rendered = ", ".join(f"{key.replace('_', ' ')}={value}" for key, value in sorted(params.items()))

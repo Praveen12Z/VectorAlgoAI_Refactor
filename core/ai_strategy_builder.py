@@ -272,7 +272,7 @@ def build_strategy_from_text(text: str) -> dict:
         schema.add_component("risk", "rr_target", {"rr": float(rr_match.group(1))})
     elif target_mentioned:
         schema.add_component("risk", "rr_target", {"rr": 2.0})
-        _assume(assumptions, "Profit target", "2R", "No executable reward/risk target was supplied.")
+        _assume(assumptions, "Profit target", "2R", "You asked for a target without a usable amount. We suggest twice the initial stop distance (2R). Edit the rules to change it.")
 
     percentages = re.findall(
         r"\brisk(?:ing)?\b(?:\s+per\s+trade)?(?:\s+(?:of|is|at))?\s*[:=]?\s*"
@@ -286,8 +286,8 @@ def build_strategy_from_text(text: str) -> dict:
     else:
         if re.search(r"\brisk(?:ing)?\s*(?:[:=]|per trade|\d)", txt):
             raise UnsupportedInstruction("Include a percent sign for position risk.")
-        risk_pct = 1.0
-        _assume(assumptions, "Risk per trade", "1%", "No position-risk percentage was supplied.")
+        risk_pct = 0.5
+        _assume(assumptions, "Risk per trade", "0.5%", "We suggest risking 0.5% per trade because you left risk blank.")
 
     explicit_capital = _extract_research_capital(txt)
     capital = explicit_capital if explicit_capital is not None else 10000.0

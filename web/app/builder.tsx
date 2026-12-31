@@ -377,6 +377,7 @@ export function Builder({
                 onChange={(e) => update({ text: e.target.value })}
               />
             </label>
+            <small>Leave risk blank to use 0.5% per trade. You can edit the rules before approval.</small>
             {starters.slice(1).map(
               (s) =>
                 s.prompt === idea.text && (
@@ -498,9 +499,10 @@ export function Builder({
                   Starting balance {review.risk.capital} · Risk{" "}
                   {review.risk.risk_per_trade_pct}% per trade
                 </p>
+                {review.assumptions.length > 0 && <h3>Defaults to review</h3>}
                 {review.assumptions.map((a, i) => (
                   <p key={i}>
-                    {a.field} = {JSON.stringify(a.value)} · {a.reason}
+                    <strong>{a.field} · {typeof a.value==="string"?a.value:JSON.stringify(a.value)}</strong> — {a.reason}
                   </p>
                 ))}
                 <label className="approve">

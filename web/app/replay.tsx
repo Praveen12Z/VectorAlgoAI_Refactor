@@ -12,10 +12,7 @@ type Result = {
   original: boolean;
   snapshot: { bars: Bar[]; trades: (Match | null)[] };
 };
-const fmt = (n?: number) =>
-  typeof n === "number"
-    ? n.toLocaleString("en-US", { maximumFractionDigits: 8 })
-    : "—";
+import {displayPrice} from "./price-format";
 const green = "#008677",
   red = "#cb3556",
   blue = "#255cdb";
@@ -33,6 +30,7 @@ export function Replay({
   index: number;
   choose: (n: number) => void;
 }) {
+  const fmt=(n?:number)=>displayPrice(run.market,n);
   const [result, set] = useState<Result>(),
     [failed, fail] = useState(false),
     [attempt, retry] = useState(0);
@@ -161,7 +159,7 @@ export function Replay({
               ? "Candles saved with this backtest"
               : "Reconstructed from current historical data · values may differ from the original test"}
           </p>
-          <Candles bars={result.snapshot.bars} t={t} m={match} key={index} />
+          <Candles market={run.market} bars={result.snapshot.bars} t={t} m={match} key={index} />
           <FeedCheck key={run.record_hash} bars={result.snapshot.bars} market={run.market} frame={run.timeframe}/>
           <div
             style={{
@@ -198,7 +196,8 @@ export function Replay({
     </section>
   );
 }
-export function Candles({ bars, t, m }: { bars: Bar[]; t: Fill; m: Match }) {
+export function Candles({ bars, t, m, market }: { market?:string; bars: Bar[]; t: Fill; m: Match }) {
+  const fmt=(n?:number)=>displayPrice(market,n);
   const range=useMemo(()=>inspect(bars),[bars]);
   const [daily,toggle]=useState(true);
   const home = Math.min(bars.length, Math.max(42, m.exit - m.entry + 18));
@@ -323,7 +322,7 @@ export function Candles({ bars, t, m }: { bars: Bar[]; t: Fill; m: Match }) {
               <g key={i}>
                 <path stroke="#e0e8f4" d={"M10 " + y(v) + "h690"} />
                 <text x="805" y={y(v) + 4} textAnchor="end" fill="#546885">
-                  {fmt(+v.toPrecision(7))}
+                  {fmt(v)}
                 </text>
               </g>
             );

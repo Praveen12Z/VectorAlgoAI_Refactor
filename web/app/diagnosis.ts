@@ -25,12 +25,12 @@ export function diagnose(m:Evidence={}) {
  }).sort((a,b)=>b.count-a.count);
  const findings:string[]=[];
  if(!valid(n))findings.push("Trade count unavailable for this period.");
- else if(n===0)findings.push(d?.qualifying_signal_bars===0?"No completed bar met the entry rules with a following bar available. Check the entry conditions and history.":"No trades closed. Review the signal and entry counts before changing the rules.");
- else if(n<30)findings.push("Only "+n+(n===1?" trade":" trades")+" closed. Collect more observations before judging this period.");
+ else if(n===0)findings.push(d?.qualifying_signal_bars===0?"No completed bar met your rules in time to enter on the next bar.":"No trades closed. Review the signal and entry counts before changing the rules.");
+ else if(n<30)findings.push("Only "+n+(n===1?" trade":" trades")+" closed. Test more trades before drawing conclusions.");
  if(m.costs_included===false)findings.push("Costs were excluded. Add broker estimates before comparing results.");
  if(valid(net)&&valid(cost)&&net<=0&&net+cost>0)findings.push("Modeled costs of "+units(cost)+" erased a gross gain of "+units(net+cost)+" account units.");
  else if(valid(net)&&valid(cost)&&net+cost<0)findings.push("The strategy lost "+units(-net-cost)+" account units before trading costs. Inspect entries and exits first.");
  if(valid(n)&&n>0&&valid(m.profit_factor)&&m.profit_factor<1.1)findings.push("Profit factor was below the 1.10 research threshold.");
- if(blocked.length)findings.push("Most frequent entry block · "+blocked[0].label+" ("+blocked[0].count+" bars).");
+ if(blocked.length)findings.push("Most common reason for skipping an entry · "+blocked[0].label+" ("+blocked[0].count+" bars).");
  return {net,average,months,blocked,findings};
 }

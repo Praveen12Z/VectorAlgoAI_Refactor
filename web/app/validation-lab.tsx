@@ -100,7 +100,7 @@ function Table({
   rows: (number | string)[][];
 }) {
   return (
-    <div className="vl-scroll">
+    <div className="vl-scroll" tabIndex={0} role="region" aria-label="Results table, scroll horizontally for more columns">
       <table>
         <thead>
           <tr>

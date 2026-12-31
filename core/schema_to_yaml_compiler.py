@@ -153,7 +153,7 @@ def compile_schema_to_yaml(schema: dict, market="XAUUSD", timeframe="1h") -> str
         "exit": {"long": exit_long, "short": []},
         "risk": {
             "capital": float(risk.get("capital", 10000)),
-            "risk_per_trade_pct": float(risk.get("risk_per_trade_pct", 1.0)),
+            "risk_per_trade_pct": float(risk.get("risk_per_trade_pct", 0.5)),
         },
         "interpretation": {
             "assumptions": schema.get("assumptions", []),

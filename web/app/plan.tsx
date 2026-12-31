@@ -194,11 +194,9 @@ export function Plan({
               ? "Each new saved test counts, including zero-trade runs. Reviewing rules is free."
               : "Subscribe to run more tests. Your saved results and Indicator Lab stay available."}
         </small>
-        {!tier.manage && !waiting && <details>
-          <summary>What does Trader add?</summary>
-          <p>Run and save more backtests after your two free tests. Compare changes to your rules, inspect trades and check results on later data.</p>
-          <p>€18.99 per month until you cancel in Plan &amp; billing → Manage billing. Explorer stays free unless you subscribe.</p>
-        </details>}
+        <p><strong>Trader · €18.99/month</strong> · No fixed monthly backtest limit while active. Individual run limits apply.</p>
+        <p>The first 100 paying subscribers keep €18.99/month while continuously subscribed. Request a full refund within 14 days of your first payment.</p>
+        <p>Renews monthly. Cancel in Manage billing. <a href="/policies.html" target="_blank" rel="noopener">Plans, terms, refunds and privacy</a></p>
         {waiting && <p role="status">{delayed
           ? "Access is still pending. If you have a receipt, contact support with its reference. Please do not pay twice."
           : "Confirming your payment with Stripe. Access will refresh automatically."}</p>}

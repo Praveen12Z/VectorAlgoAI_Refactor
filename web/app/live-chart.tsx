@@ -1,4 +1,5 @@
 "use client";
+import {displayPrice} from "./price-format";
 import {useEffect,useState} from "react";
 import {ExternalLink, Maximize2, Minimize2, RefreshCw} from "lucide-react";
 import {chartSymbol, intervals} from "./live-market";
@@ -21,8 +22,8 @@ function DailyRange({market}:{market:string}){
   document.addEventListener("visibilitychange",refresh);
   return ()=>{clearInterval(timer);controller.abort();document.removeEventListener("visibilitychange",refresh)};
  },[market]);
- return <div className="paQuote">{range?<><b style={{color:"#00756a"}}>Day high {range.high.toLocaleString("en-US",{maximumSignificantDigits:9})}</b>
- <b style={{color:"#ae355e"}}>Day low {range.low.toLocaleString("en-US",{maximumSignificantDigits:9})}</b>
+ return <div className="paQuote">{range?<><b style={{color:"#00756a"}}>Day high {displayPrice(market,range.high)}</b>
+ <b style={{color:"#ae355e"}}>Day low {displayPrice(market,range.low)}</b>
  <span>Yahoo Finance · {range.symbol} · {range.day} · provider day, may be delayed or use a different instrument</span></>:range===null?"Daily reference unavailable":"Loading daily range…"}</div>
 }
 

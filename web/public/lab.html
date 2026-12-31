@@ -56,7 +56,7 @@ dialog{border:none;color:#102546;border-radius:20px;padding:22px;width:min(820px
 #boxB{background:#ecfaf7;border-radius:12px;padding:12px;margin-top:12px}#reading{white-space:pre-line}
 #pick,#boxB{scroll-margin:20px}#indicators{grid-column:1/-1}
 @media(min-width:851px){.layout{grid-template-columns:350px minmax(0,1fr)}}
-#addB{display:none!important}main{padding:8px 4px}body{background:#f4f7fb} .quick{margin:0 0 15px} </style><main><div class="quick"><button class="cta" id="browse">Browse all 140 studies</button><button id="plus">+ Add second indicator</button><span id="slots"></span></div>
+#addB{display:none!important}main{padding:8px 4px}body{background:#f4f7fb} .quick{margin:0 0 15px} article,.scroll{min-width:0;max-width:100%}@media(max-width:680px){.scroll:before{content:"Swipe for more columns";font-size:12px;color:#42587a}} </style><main><div class="quick"><button class="cta" id="browse">Browse all 140 studies</button><button id="plus">+ Add second indicator</button><span id="slots"></span></div>
 <dialog id="library" aria-labelledby="libtitle"><div class="row"><h2 id="libtitle">Indicator library</h2><button id="closeLib">Close ×</button></div>
 <div class="two"><label>Apply to<select id="slot"><option value="">Indicator 1</option><option value="B">Indicator 2</option></select></label><label>Category<select id="category"><option value="">All categories</option></select></label></div>
 <input type="search" aria-label="Search all studies" placeholder="Search RSI, MACD, volume…" id="query"><small id="found"></small><div id="choices"></div></dialog><p hidden></p>
@@ -116,7 +116,7 @@ dialog{border:none;color:#102546;border-radius:20px;padding:22px;width:min(820px
 <label class="eaCheck"><input type="checkbox" id="eaOK">I accept these rules for the development brief.</label>
 <button id="eaSave" class="cta" disabled>Download EA brief ↓</button><small id="eaStatus" role="status">JSON only · No orders or broker connection</small>
 </article>
-<article><div class="row"><h2>Simulated trades</h2><button id="export">Export CSV ↓</button></div><small>Latest 250 shown · Export includes all trades</small><div class="scroll"><table><thead><tr><th>Entry</th><th>Side</th><th>Price</th><th>Exit</th><th>Price</th><th>Reason</th><th>Net %</th></tr></thead><tbody id="ledger"></tbody></table></div></article>
+<article><div class="row"><h2>Simulated trades</h2><button id="export">Export CSV ↓</button></div><small>Latest 250 shown · Export includes all trades</small><div class="scroll" tabindex="0" role="region" aria-label="Trades, scroll for more columns"><table><thead><tr><th>Entry</th><th>Side</th><th>Price</th><th>Exit</th><th>Price</th><th>Reason</th><th>Net %</th></tr></thead><tbody id="ledger"></tbody></table></div></article>
 </div></div></div>
 </main>
 <script>/* @ixjb94/indicators 1.2.6
@@ -483,7 +483,7 @@ function run(){
  plot(res.curve,base?.curve);
  txt('pin',base?'Clear pin':'Pin result');txt('pininfo',base?'Gold dashed line · Pinned '+pct(base.ret)+' · Change '+((res.ret-base.ret)*100).toFixed(2)+' percentage points. '+base.desc:'');
  const rows=t.map(x=>[data[x.entry][0],x.position>0?'Long':'Short',+p[x.entry].toPrecision(8),data[x.exit][0],+p[x.exit].toPrecision(8),x.reason,(x.net*100).toFixed(3)]);
- $('ledger').innerHTML=rows.slice(-250).reverse().map(row=>'<tr><td>'+row.join('</td><td>')+'</td></tr>').join('')||'<tr><td colspan="7">No closed trades</td></tr>';
+ $('ledger').innerHTML=rows.slice(-250).reverse().map(row=>'<tr><td>'+row.map((v,i)=>[2,4].includes(i)?Number(v).toLocaleString('en-US',{maximumFractionDigits:Math.abs(v)>=10?2:Math.abs(v)>=1?5:8}):v).join('</td><td>')+'</td></tr>').join('')||'<tr><td colspan="7">No closed trades</td></tr>';
  txt('export',L>250?'Export all '+L+' trades':'Export CSV ↓');$('export').disabled=!L;last={...res,desc,key,rows};
  eaSync({market:$('asset').textContent,range:$('range').textContent,rules:desc,closedTrades:L,netReturn:pct(res.ret),maxDrawdown:pct(res.dd),settings:Object.fromEntries([...$('settings').querySelectorAll('select,input[type=number]')].filter(el=>el.id&&!el.disabled&&!el.closest('[hidden]')).map(el=>[el.id,el.value]))})
 }

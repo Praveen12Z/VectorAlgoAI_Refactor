@@ -1223,3 +1223,17 @@ main {
 .vl-heat button{padding:15px 0;border:2px solid transparent;color:#142f3e;cursor:pointer;font-weight:650;border-radius:8px;font-size:clamp(12px,2vw,17px)}
 .vl-heat button[aria-pressed=true]{border-color:#143f52}
 .vl-heat small{display:block;font-size:11px;font-weight:500;margin-top:3px}
+
+.policyLinks{display:flex;justify-content:center;flex-wrap:wrap;gap:12px 22px;padding:18px 16px 38px;font-size:14px}
+.policyLinks a,.tier a,.entryTerms a{color:#1b52b2;text-decoration:underline;text-underline-offset:3px}
+.personal :is(section,details,.audit,.vaDiagnosis,.vl-scroll),.wrap :has(> .scroll),.scroll,.vl-scroll{min-width:0;max-width:100%}
+.scroll,.vl-scroll{display:block;width:100%;overflow:auto;overscroll-behavior-x:contain}
+.scroll:focus-visible,.vl-scroll:focus-visible{outline:2px solid #225acd;outline-offset:2px}
+.personal summary{cursor:pointer;color:#174eac;padding:10px 0;font-weight:600;white-space:normal}
+@media(max-width:700px){
+ .wrap :is(.scroll,.vl-scroll)::before{content:"Swipe for more columns";display:block;width:max-content;position:sticky;left:0;padding:6px;color:#435875;font-size:12px}
+ .wrap :is(.scroll,.vl-scroll) :is(td,th){padding:10px;max-width:200px;white-space:normal;overflow-wrap:anywhere;min-width:88px}
+ .wrap :is(.scroll,.vl-scroll) :is(td,th):first-child{position:sticky;left:0;z-index:1;background:#f4f7fc;min-width:90px;width:100px;max-width:110px;box-shadow:1px 0 #dde6f3}
+ .wrap :is(.scroll,.vl-scroll) table{border-collapse:separate;border-spacing:0}
+ .personal :is(details,section,.audit){overflow-wrap:anywhere}
+}

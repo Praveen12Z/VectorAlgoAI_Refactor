@@ -1,4 +1,5 @@
 "use client";
+import {displayPrice} from "./price-format";
 import { StressPanel } from "./stress-panel";
 import { Replay } from "./replay";
 import { useEffect, useState } from "react";
@@ -19,7 +20,7 @@ import type { Run } from "./research";
 const stamp = (x?: string) =>
   x?.replace("T", " ").replace(/:\d\d(?:\.\d+)?(?=[+-]\d\d:\d\d$|Z$)/, "") ??
   "—";
-const price = (v?: number) =>
+const quantity = (v?: number) =>
   typeof v === "number"
     ? v.toLocaleString("en-US", { maximumFractionDigits: 8 })
     : "—";
@@ -247,12 +248,12 @@ export function Journal({
                   ["Signal", stamp(t.signal_time)],
                   ["Entry", stamp(t.entry_time)],
                   ["Exit", stamp(t.exit_time)],
-                  ["Entry price", price(t.entry_price)],
-                  ["Exit price", price(t.exit_price)],
-                  ["Size", price(t.size)],
-                  ["Initial stop", price(t.initial_stop)],
-                  ["Initial target", price(t.initial_target)],
-                  ["Trading cost", price(t.trading_cost)],
+                  ["Entry price", displayPrice(run.market,t.entry_price)],
+                  ["Exit price", displayPrice(run.market,t.exit_price)],
+                  ["Size", quantity(t.size)],
+                  ["Initial stop", displayPrice(run.market,t.initial_stop)],
+                  ["Initial target", displayPrice(run.market,t.initial_target)],
+                  ["Trading cost", quantity(t.trading_cost)],
                   [
                     "Return in R",
                     typeof t.rr === "number" ? signed(t.rr) : "—",
